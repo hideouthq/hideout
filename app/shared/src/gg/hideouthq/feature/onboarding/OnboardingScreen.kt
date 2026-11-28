@@ -37,6 +37,7 @@ import gg.hideouthq.core.designsystem.component.ButtonVariant
 import gg.hideouthq.core.designsystem.component.HideoutButton
 import gg.hideouthq.core.designsystem.component.ScrollColumn
 import gg.hideouthq.core.designsystem.theme.HideoutTheme
+import gg.hideouthq.core.ui.windowDragArea
 import gg.hideouthq.feature.imports.ImportActions
 import gg.hideouthq.feature.imports.ImportContent
 import gg.hideouthq.feature.imports.ImportPreviewPanel
@@ -68,7 +69,7 @@ fun OnboardingScreen(state: OnboardingUiState, actions: OnboardingActions, impor
                 Modifier.width(SetupWidth).fillMaxHeight().background(MaterialTheme.colorScheme.surface, PanelShape)
                     .padding(start = SidePadding, end = SidePadding, top = TopPadding, bottom = BottomPadding),
             ) {
-                Row(Modifier.fillMaxWidth().height(40.dp), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
+                Row(Modifier.fillMaxWidth().height(40.dp).windowDragArea(), horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Image(painterResource(Res.drawable.hideout_logo), contentDescription = null, modifier = Modifier.size(28.dp))
                     Text(stringResource(Res.string.app_name), style = HideoutTheme.typography.titleBrand, color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
                 }
@@ -94,6 +95,7 @@ fun OnboardingScreen(state: OnboardingUiState, actions: OnboardingActions, impor
             }
             ArtPanel(ArtScene.Skyline, Modifier.weight(1f).fillMaxHeight()) {
                 if (step == SetupStep.Mods) PreviewStage { ImportPreviewPanel(state.mods) }
+                Box(Modifier.fillMaxWidth().height(TopPadding + 40.dp).windowDragArea())
                 FrameWindowControls(Modifier.align(Alignment.TopEnd).padding(12.dp))
             }
         }
