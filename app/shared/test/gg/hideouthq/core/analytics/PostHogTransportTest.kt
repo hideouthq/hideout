@@ -47,8 +47,9 @@ class PostHogTransportTest {
             transport.send("random-id", UsageEvent.AppActive)
             for (operation in UsageOperation.entries) {
                 transport.send("random-id", UsageEvent.Started(operation))
-                transport.send("random-id", UsageEvent.Result(operation, UsageOutcome.Failed, DurationBucket.UnderMinute, UsageStage.Download, failure = UsageFailure.Network))
+                transport.send("random-id", UsageEvent.Result(operation, UsageOutcome.Failed, DurationBucket.UnderMinute, UsageStage.Prepare, failure = UsageFailure.Unavailable, refusal = UsageRefusal.MenusBlocked))
             }
+            transport.send("random-id", UsageEvent.Entered(UsagePlayRole.Host, listed = false))
             val mode = PublicUsageMode.from(FakeCustomGamesFeed.SampleMode)!!
             transport.send("random-id", UsageEvent.PlayStarted(mode, UsagePlayRole.Host))
             transport.send("random-id", UsageEvent.PlayTime(mode, UsagePlayRole.Guest, PlayedMinutes.Five))
@@ -62,10 +63,16 @@ class PostHogTransportTest {
                 val eventFields = when {
                     event == "custom_game_play_started" -> setOf("mode_id", "mode_name", "role")
                     event == "custom_game_play_time" -> setOf("mode_id", "mode_name", "role", "play_minutes")
-                    event.endsWith("_result") -> setOf("outcome", "duration_bucket", "stage", "failure")
+                    event == "custom_game_entered" -> setOf("role", "mode_listed")
+                    event.endsWith("_result") -> setOf("outcome", "duration_bucket", "stage", "failure", "refusal")
                     else -> emptySet()
                 }
                 assertEquals(common + eventFields, properties.keys)
+                if (event.endsWith("_result")) assertEquals("menus_blocked", properties.getValue("refusal").jsonPrimitive.content)
+                if (event == "custom_game_entered") {
+                    assertEquals("host", properties.getValue("role").jsonPrimitive.content)
+                    assertEquals(JsonPrimitive(false), properties["mode_listed"])
+                }
                 if (event.startsWith("custom_game_play_")) {
                     assertEquals(mode.id, properties.getValue("mode_id").jsonPrimitive.content)
                     assertEquals(mode.name, properties.getValue("mode_name").jsonPrimitive.content)

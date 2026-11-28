@@ -237,9 +237,11 @@ class CustomGamesTest {
         run.link.say(LinkEvent.Server(ServerEvent.Ready("street")))
         run.settle()
         assertIs<Session.Hosting>(run.session)
-        assertTrue(sent.filterIsInstance<UsageEvent.PlayStarted>().isEmpty())
+        assertTrue(sent.none { it is UsageEvent.PlayStarted || it is UsageEvent.Entered }, "a running server is not the host in their game")
         run.link.say(LinkEvent.Game(GameTraffic.Flowing))
         run.settle()
+        val entered = sent.indexOf(UsageEvent.Entered(UsagePlayRole.Host, listed = true))
+        assertTrue(entered >= 0 && entered < sent.indexOfFirst { it is UsageEvent.PlayStarted })
         val started = sent.filterIsInstance<UsageEvent.PlayStarted>().single()
         assertEquals("arena", started.mode.id)
         assertEquals(FakeCustomGamesFeed.SampleMode.listing.name, started.mode.name)
@@ -257,6 +259,7 @@ class CustomGamesTest {
         run.wait(2.minutes)
         run.games.stop(); run.settle()
         assertEquals(1, sent.filterIsInstance<UsageEvent.PlayStarted>().size)
+        assertEquals(1, sent.filterIsInstance<UsageEvent.Entered>().size, "reconnects in one game enter it once")
         assertEquals(9, sent.filterIsInstance<UsageEvent.PlayTime>().sumOf { it.minutes.value })
         assertFalse(sent.toString().contains("private"))
         assertFalse(sent.toString().contains(Friend.shown))
@@ -300,6 +303,7 @@ class CustomGamesTest {
         run.wait(6.minutes)
         run.games.stop(); run.settle()
         assertTrue(sent.none { it is UsageEvent.PlayStarted || it is UsageEvent.PlayTime })
+        assertEquals(listOf(UsageEvent.Entered(UsagePlayRole.Host, listed = false)), sent.filterIsInstance<UsageEvent.Entered>())
         assertFalse(sent.toString().contains("private prototype"))
     }
 
@@ -814,6 +818,24 @@ class CustomGamesTest {
         assertEquals(Session.Ended(EndReason.Refused(Refusal.Library(LibraryProblem.Busy))), session)
         assertEquals(emptyList(), platform.links)
         assertNull(journal.read())
+    }
+
+    @Test
+    fun analyticsSaysWhichRefusalEndedAHostWithoutItsWords() = scenario {
+        val sent = mutableListOf<UsageEvent>()
+        val run = Run(this, analytics = playAnalytics(sent))
+        run.opened()
+        files.admission = SessionAdmission.Refused(LibraryProblem.ProcessesUnknown("a private reason"))
+        run.games.host(Source, Choices.None, null)
+        run.settle()
+        assertIs<Session.Ended>(run.session)
+        val result = sent.filterIsInstance<UsageEvent.Result>().single()
+        assertEquals(UsageOutcome.Failed, result.outcome)
+        assertEquals(UsageStage.Prepare, result.stage)
+        assertEquals(UsageFailure.Unavailable, result.failure)
+        assertEquals(UsageRefusal.ProcessesUnknown, result.refusal)
+        assertTrue(sent.none { it is UsageEvent.Entered })
+        assertFalse(sent.toString().contains("private reason"))
     }
 
     @Test

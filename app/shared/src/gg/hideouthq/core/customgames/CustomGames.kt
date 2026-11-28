@@ -122,7 +122,7 @@ class CustomGames(
     private val inGame: Flow<InGameConsent> = flowOf(InGameConsent.Unanswered),
     private val saveInGame: suspend (Boolean) -> Unit = {},
 ) : AutoCloseable {
-    private class UsageRun(val attempt: UsageAttempt, var stage: UsageStage = UsageStage.Prepare, var play: UsagePlay? = null)
+    private class UsageRun(val attempt: UsageAttempt, var stage: UsageStage = UsageStage.Prepare, var play: UsagePlay? = null, var entered: Boolean = false)
     private var usage: UsageRun? = null
 
     private val publishedLive = MutableStateFlow(LiveSession())
@@ -595,15 +595,18 @@ class CustomGames(
         }
         usage?.let { run ->
             val playing = step.session.own == OwnGame.In
-            if (playing && run.play == null) {
-                val role = record?.role
-                val mode = when (role) {
-                    is Role.Host -> role.mode
-                    is Role.Guest -> role.offer?.let(publishedModes.value::forGuest)
-                    null -> null
-                }?.let(PublicUsageMode::from)
-                if (mode != null) run.play = analytics?.beginPlay(mode, if (role is Role.Host) UsagePlayRole.Host else UsagePlayRole.Guest)
+            val role = record?.role?.takeIf { playing }
+            val mode = when (role) {
+                is Role.Host -> role.mode
+                is Role.Guest -> role.offer?.let(publishedModes.value::forGuest)
+                null -> null
+            }?.let(PublicUsageMode::from)
+            val playRole = if (role is Role.Host) UsagePlayRole.Host else UsagePlayRole.Guest
+            if (role != null && !run.entered) {
+                run.entered = true
+                analytics?.entered(playRole, listed = mode != null)
             }
+            if (mode != null && run.play == null) run.play = analytics?.beginPlay(mode, playRole)
             run.play?.setPlaying(playing)
             run.stage = when (step.session) {
                 is Session.HostPreparing, is Session.GuestPreparing, is Session.SettingUp,
@@ -617,7 +620,8 @@ class CustomGames(
         if (step.session is Session.Ended && before.session !is Session.Ended) {
             usage?.attempt?.finish(if (step.session.reason == EndReason.PlayerStopped) UsageOutcome.Cancelled else UsageOutcome.Failed,
                 usage?.stage ?: UsageStage.Unknown,
-                when (step.session.reason) { is EndReason.TimedOut -> UsageFailure.Timeout; is EndReason.LinkFailed -> UsageFailure.Network; is EndReason.Refused -> UsageFailure.Unavailable; EndReason.PlayerStopped -> null; else -> UsageFailure.Other })
+                when (step.session.reason) { is EndReason.TimedOut -> UsageFailure.Timeout; is EndReason.LinkFailed -> UsageFailure.Network; is EndReason.Refused -> UsageFailure.Unavailable; EndReason.PlayerStopped -> null; else -> UsageFailure.Other },
+                (step.session.reason as? EndReason.Refused)?.problem?.usage())
             usage?.play?.close()
             usage = null
         }
@@ -904,6 +908,34 @@ class CustomGames(
     private fun Exception.described(): String = message ?: this::class.simpleName.orEmpty()
 
     private val Session.admitting: Boolean get() = this is Session.HostAdmitting || this is Session.GuestAdmitting
+
+    private fun Refusal.usage(): UsageRefusal = when (this) {
+        Refusal.ContentNotStaged -> UsageRefusal.ContentNotStaged
+        Refusal.MenusUnavailable -> UsageRefusal.MenusUnavailable
+        is Refusal.MenusBlocked -> UsageRefusal.MenusBlocked
+        is Refusal.Library -> when (problem) {
+            LibraryProblem.Busy -> UsageRefusal.Busy
+            LibraryProblem.GameRunning -> UsageRefusal.GameRunning
+            LibraryProblem.CustomGameRunning -> UsageRefusal.CustomGameRunning
+            LibraryProblem.GameNotFound -> UsageRefusal.GameNotFound
+            is LibraryProblem.ProcessesUnknown -> UsageRefusal.ProcessesUnknown
+            LibraryProblem.AnotherToolLoadsMods -> UsageRefusal.AnotherToolLoadsMods
+            is LibraryProblem.GameInfo, LibraryProblem.GameInfoChanged, is LibraryProblem.GameInfoConflict, is LibraryProblem.GameInfoWriteFailed -> UsageRefusal.GameInfo
+            else -> UsageRefusal.Library
+        }
+        is Refusal.Preflight -> when (problem) {
+            PreflightProblem.SteamNotFound -> UsageRefusal.SteamNotFound
+            PreflightProblem.SteamUnsupported -> UsageRefusal.SteamUnsupported
+            PreflightProblem.NoSteamAccount -> UsageRefusal.NoSteamAccount
+            PreflightProblem.FolderMissing -> UsageRefusal.FolderMissing
+            PreflightProblem.NoModeList -> UsageRefusal.NoModeList
+            PreflightProblem.NothingToHostWithHere -> UsageRefusal.NothingToHostWith
+            PreflightProblem.ModeNotListed -> UsageRefusal.ModeNotListed
+            PreflightProblem.ListUnreachable -> UsageRefusal.ListUnreachable
+            is PreflightProblem.Download -> UsageRefusal.Download
+        }
+        is Refusal.Other -> UsageRefusal.Other
+    }
 
     private companion object {
         const val LeftoversStand = "some of the files this game left could not be removed"

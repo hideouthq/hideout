@@ -32,13 +32,24 @@ enum class UsageOperation(val wire: String) {
 enum class UsageOutcome(val wire: String) { Completed("completed"), Failed("failed"), Cancelled("cancelled"), Skipped("skipped") }
 enum class UsageStage(val wire: String) { Setup("setup"), Download("download"), Install("install"), Import("import"), Preview("preview"), Manifest("manifest"), Prepare("prepare"), Connect("connect"), Unknown("unknown") }
 enum class UsageFailure(val wire: String) { Network("network"), InvalidContent("invalid_content"), Storage("storage"), Unavailable("unavailable"), Timeout("timeout"), Other("other") }
+/** Why a custom game was refused before it started, as a fixed category with no paths, names or messages. */
+enum class UsageRefusal(val wire: String) {
+    ContentNotStaged("content_not_staged"), MenusUnavailable("menus_unavailable"), MenusBlocked("menus_blocked"),
+    Busy("busy"), GameRunning("game_running"), CustomGameRunning("custom_game_running"), GameNotFound("game_not_found"),
+    ProcessesUnknown("processes_unknown"), AnotherToolLoadsMods("another_tool_loads_mods"), GameInfo("game_info"), Library("library"),
+    SteamNotFound("steam_not_found"), SteamUnsupported("steam_unsupported"), NoSteamAccount("no_steam_account"),
+    FolderMissing("folder_missing"), NoModeList("no_mode_list"), NothingToHostWith("nothing_to_host_with"),
+    ModeNotListed("mode_not_listed"), ListUnreachable("list_unreachable"), Download("download"), Other("other")
+}
 enum class UsageSource(val wire: String) { DeadlockModManager("deadlock_mod_manager"), Grimoire("grimoire"), Bundle("bundle") }
 enum class DurationBucket(val wire: String) { UnderSecond("under_1s"), UnderTenSeconds("1_10s"), UnderMinute("10_60s"), UnderFiveMinutes("1_5m"), Longer("over_5m") }
 
 sealed interface UsageEvent {
     data object AppActive : UsageEvent
     data class Started(val operation: UsageOperation, val source: UsageSource? = null) : UsageEvent
-    data class Result(val operation: UsageOperation, val outcome: UsageOutcome, val duration: DurationBucket, val stage: UsageStage, val source: UsageSource? = null, val failure: UsageFailure? = null) : UsageEvent
+    data class Result(val operation: UsageOperation, val outcome: UsageOutcome, val duration: DurationBucket, val stage: UsageStage, val source: UsageSource? = null, val failure: UsageFailure? = null, val refusal: UsageRefusal? = null) : UsageEvent
+    /** The player is in the custom game's server. [listed] says the mode is from Hideout's list, not a local folder. */
+    data class Entered(val role: UsagePlayRole, val listed: Boolean) : UsageEvent
     data class PlayStarted(val mode: PublicUsageMode, val role: UsagePlayRole) : UsageEvent
     data class PlayTime(val mode: PublicUsageMode, val role: UsagePlayRole, val minutes: PlayedMinutes) : UsageEvent
 }
@@ -47,10 +58,10 @@ fun interface UsageTransport {
     suspend fun send(installation: String, event: UsageEvent)
 }
 
-class UsageAttempt internal constructor(private val complete: (UsageOutcome, UsageStage, UsageFailure?) -> Unit) {
+class UsageAttempt internal constructor(private val complete: (UsageOutcome, UsageStage, UsageFailure?, UsageRefusal?) -> Unit) {
     private val finished = MutableStateFlow(false)
-    fun finish(outcome: UsageOutcome, stage: UsageStage = UsageStage.Unknown, failure: UsageFailure? = null) {
-        if (finished.compareAndSet(false, true)) complete(outcome, stage, failure)
+    fun finish(outcome: UsageOutcome, stage: UsageStage = UsageStage.Unknown, failure: UsageFailure? = null, refusal: UsageRefusal? = null) {
+        if (finished.compareAndSet(false, true)) complete(outcome, stage, failure, refusal)
     }
 }
 
@@ -104,16 +115,20 @@ class UsageAnalytics(
     }
 
     fun begin(operation: UsageOperation, source: UsageSource? = null): UsageAttempt {
-        val delivery = control.value.delivery ?: return UsageAttempt { _, _, _ -> }
+        val delivery = control.value.delivery ?: return UsageAttempt { _, _, _, _ -> }
         val start = time.markNow()
         if (operation != UsageOperation.PreviewLoad && operation != UsageOperation.ManagerImport) delivery.queue.trySend(UsageEvent.Started(operation, source))
-        return UsageAttempt { outcome, stage, failure ->
+        return UsageAttempt { outcome, stage, failure, refusal ->
             if (control.value.delivery === delivery) {
                 val seconds = start.elapsedNow().inWholeSeconds
                 val duration = when { seconds < 1 -> DurationBucket.UnderSecond; seconds < 10 -> DurationBucket.UnderTenSeconds; seconds < 60 -> DurationBucket.UnderMinute; seconds < 300 -> DurationBucket.UnderFiveMinutes; else -> DurationBucket.Longer }
-                delivery.queue.trySend(UsageEvent.Result(operation, outcome, duration, stage, source, failure))
+                delivery.queue.trySend(UsageEvent.Result(operation, outcome, duration, stage, source, failure, refusal))
             }
         }
+    }
+
+    fun entered(role: UsagePlayRole, listed: Boolean) {
+        control.value.delivery?.queue?.trySend(UsageEvent.Entered(role, listed))
     }
 
     fun beginPlay(mode: PublicUsageMode, role: UsagePlayRole): UsagePlay {
