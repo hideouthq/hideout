@@ -100,7 +100,7 @@ class World internal constructor(val library: LibraryState, val provenance: Prov
 /** One mod's set as the game mounted it. */
 internal class MountedSet(val record: ManifestRecord, val set: InstalledSet)
 
-/** [check] reads the sets where the library places them as it checks; null when one no longer holds the bytes it held as the game ran. */
+/** [check] reads the sets where the library places them as it checks; null when one no longer holds the bytes it held as the game ran, or moved or changed during the read. */
 internal class Lookups(val index: suspend (Mounted) -> ResourceIndex, val check: suspend (List<MountedSet>, Depth) -> IntegrityReport?)
 
 /**

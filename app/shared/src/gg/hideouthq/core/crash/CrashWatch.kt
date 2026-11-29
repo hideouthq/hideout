@@ -1,6 +1,9 @@
 package gg.hideouthq.core.crash
 
 import gg.hideouthq.core.data.CacheStorage
+import gg.hideouthq.core.data.FileStamp
+import gg.hideouthq.core.data.FolderListing
+import gg.hideouthq.core.data.GameInventory
 import gg.hideouthq.core.library.ChoiceSync
 import gg.hideouthq.core.library.GameActivity
 import gg.hideouthq.core.library.GameRoot
@@ -19,6 +22,7 @@ import gg.hideouthq.core.library.ProfileSeed
 import gg.hideouthq.core.library.ResourceIndex
 import gg.hideouthq.core.library.ResourceIndexCache
 import gg.hideouthq.core.library.RewrittenBy
+import gg.hideouthq.core.library.SetFolder
 import gg.hideouthq.core.library.freeProfileName
 import gg.hideouthq.core.library.mountedNow
 import kotlinx.coroutines.CancellationException
@@ -150,6 +154,7 @@ internal data class CrashRecord(
  */
 class CrashWatch(
     private val library: ModLibrary,
+    private val inventory: GameInventory,
     private val dumps: CrashDumps,
     private val integrity: IntegrityCheck,
     private val indexes: ResourceIndexCache?,
@@ -472,15 +477,33 @@ class CrashWatch(
         return file to null
     }
 
-    /** The files a blame reads; one that fails to read leaves its index unread or its check cut short, so the dialog still answers. */
+    /**
+     * The files a blame reads; one that fails to read leaves its index unread or its check cut short, so the dialog still
+     * answers. A check reads while the library is free to change, so it looks at the records and the files' stamps before
+     * and after: any difference, and what it read may not be what the records place there.
+     */
     private fun lookups(root: GameRoot, world: World) = Lookups(
         index = { by -> readOr(ResourceIndex.Unavailable) { indexes?.of(by, world.records, root) ?: ResourceIndex.Unavailable } },
         check = { sets, depth ->
-            readOr<IntegrityReport?>(IntegrityReport.Partial(emptyMap(), 0, sets.size)) {
-                library.readingPlaced { records -> placedNow(sets, records)?.let { integrity.verify(root, it, depth) } }
+            val unread = IntegrityReport.Partial(emptyMap(), 0, sets.size)
+            readOr<IntegrityReport?>(unread) {
+                val (placed, before) = library.readingPlaced { records -> placedNow(sets, records)?.let { it to stamps(root, it) } } ?: return@readOr null
+                if (before == null) return@readOr unread
+                val report = integrity.verify(root, placed, depth)
+                val after = library.readingPlaced { records -> if (placedNow(sets, records) == placed) stamps(root, placed) else null }
+                report.takeIf { after == before }
             }
         },
     )
+
+    /** Each file of [sets] as its folder lists it; nothing when a folder cannot be listed. */
+    private suspend fun stamps(root: GameRoot, sets: List<CheckedSet>): List<FileStamp?>? {
+        val paths = sets.flatMap { listOf(it.directory) + it.chunks.values }
+        val folders = paths.map { it.substringBeforeLast('/') }.distinct().associateWith { folder ->
+            (inventory.list(root, folder.removePrefix(SetFolder.GameSegments.joinToString("/", postfix = "/"))) as? FolderListing.Listed)?.entries ?: return null
+        }
+        return paths.map { path -> folders.getValue(path.substringBeforeLast('/')).firstOrNull { it.name == path.substringAfterLast('/') }?.stamp }
+    }
 
     private suspend fun <T> readOr(unread: T, read: suspend () -> T): T = try {
         read()

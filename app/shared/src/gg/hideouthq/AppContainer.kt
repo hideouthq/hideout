@@ -275,7 +275,7 @@ class AppContainer(
                 library.state.modsBusy(), scope, ports.log,
             ).apply { start() }
             library.refuseSessionsWhen { appUpdates.restartBegun }
-            val crashes = CrashWatch(library, crashDumps, integrity, indexes, data, scope, log = ports.log).apply { start() }
+            val crashes = CrashWatch(library, inventory, crashDumps, integrity, indexes, data, scope, log = ports.log).apply { start() }
             val customGames = customGamesPlatform?.let {
                 CustomGames(it, LibrarySessionFiles(library, launcher), customGamesFeed, scope, ports.log, preferences.hostFolders(), analytics, preferences.inGameAnswer(), preferences::answerInGameUi, preferences.emptyStops()).apply { start() }
             }
@@ -386,7 +386,7 @@ class AppContainer(
                 library.state.modsBusy(), gameScope,
             ).apply { start() }
             library.refuseSessionsWhen { appUpdates.restartBegun }
-            val crashes = CrashWatch(library, crashDumps, integrity, indexes, crashData, gameScope).apply { start() }
+            val crashes = CrashWatch(library, files, crashDumps, integrity, indexes, crashData, gameScope).apply { start() }
             val customGames = CustomGames(customGamesPlatform, LibrarySessionFiles(library, launcher), FakeCustomGamesFeed(answer = CustomGamesFetch.Fresh(customGamesFeed)), gameScope, hostFolders = preferences.hostFolders(), analytics = analytics, inGame = preferences.inGameAnswer(), saveInGame = preferences::answerInGameUi, emptyStop = preferences.emptyStops()).apply { start() }
             return AppContainer(
                 analytics = analytics,

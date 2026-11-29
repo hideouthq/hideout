@@ -14,9 +14,11 @@ import gg.hideouthq.core.library.ModLibrary
 import gg.hideouthq.core.library.ModLoading
 import gg.hideouthq.core.library.Slot
 import gg.hideouthq.core.library.VpkPart
+import gg.hideouthq.core.library.relativePath
 import gg.hideouthq.core.library.withoutHideoutBlock
 import gg.hideouthq.feature.shell.ShellViewModel
 import gg.hideouthq.feature.withViewModels
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.TestScope
@@ -60,7 +62,7 @@ internal class Watched(
     }
     val library: ModLibrary = world.open(test.backgroundScope)
     val log = mutableListOf<String>()
-    val watch = CrashWatch(library, dumps, integrity, world.indexes, storage, test.backgroundScope, clock, log = { log += it })
+    val watch = CrashWatch(library, world.files, dumps, integrity, world.indexes, storage, test.backgroundScope, clock, log = { log += it })
 
     fun start() {
         library.start()
@@ -98,6 +100,49 @@ internal class Watched(
         val Base: Instant = Instant.parse("2026-11-29T01:00:00Z")
     }
 }
+
+/** An integrity check that waits to read until its [gate] opens: what the files' owner does meanwhile happens during the read. */
+internal class HeldCheck(private val inner: IntegrityCheck) : IntegrityCheck {
+    val gate = CompletableDeferred<Unit>()
+    var waiting = false
+        private set
+
+    override suspend fun verify(root: GameRoot, sets: List<CheckedSet>, depth: Depth, budget: Budget): IntegrityReport {
+        waiting = true
+        gate.await()
+        return inner.verify(root, sets, depth, budget).also { waiting = false }
+    }
+}
+
+/** [mods] after a crash whose check of their sets is held, still reading, until [release]. */
+internal class Held(test: TestScope, mods: List<TestMod>) {
+    private val world = CrashLibrary(mods)
+    val integrity = HeldCheck(world.files.integrity)
+    val watched = Watched(test, mods, world = world, integrity = integrity)
+
+    fun crash() {
+        watched.start()
+        watched.play()
+        watched.end(CrashFixtures.gameDump("proton/vpk-tree-truncated"))
+        assertTrue(integrity.waiting, "the check has begun")
+    }
+
+    fun release() {
+        integrity.gate.complete(Unit)
+        watched.settle()
+    }
+
+    fun reorder() {
+        val view = watched.library.state.value.orderView!!
+        watched.library.reorder(view, view.sets.reversed())
+        watched.settle()
+    }
+
+    fun slots(): Map<String, Int> = (watched.library.state.value.library as LibraryStatus.Ready).records.filter { it.enabled }
+        .associate { record -> record.installId to record.sets.mapNotNull(record::numberOf).single().value }
+}
+
+private val truncated = FakeVpk.of(mapOf("scripts/heroes.vdata_c" to ByteArray(64))).copyOf(40)
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class CrashWatchTest {
@@ -237,7 +282,6 @@ class CrashWatchTest {
 
     @Test
     fun aCheckAfterAReorderReadsEachModWhereItIsNow() = runTest {
-        val truncated = FakeVpk.of(mapOf("scripts/heroes.vdata_c" to ByteArray(64))).copyOf(40)
         val watched = Watched(this, listOf(TestMod("fine", "Fine", 11), TestMod("moved", "Moved", 12), TestMod("cut", "Cut Short", 13, installed = truncated)))
         watched.start()
         watched.play()
@@ -252,6 +296,42 @@ class CrashWatchTest {
         val slots = records.associate { record -> record.installId to record.sets.mapNotNull(record::numberOf).single().value }
         assertTrue(slots.getValue("moved") != 12, "the reorder moved the sets once Deadlock closed: $slots")
         assertEquals(Blame.Damaged(Culprit.Mod("cut", "Cut Short"), Damage.TreeUnreadable), watched.report.blame, "Moved is whole wherever it is now")
+    }
+
+    @Test
+    fun aReorderDuringTheCheckBlamesNoMod() = runTest {
+        val held = Held(this, listOf(TestMod("fine", "Fine", 11), TestMod("cut", "Cut Short", 12, installed = truncated)))
+        held.crash()
+        held.reorder()
+        assertTrue(held.slots().getValue("fine") != 11, "the reorder moved Fine's file during the check: ${held.slots()}")
+        held.release()
+        assertEquals(Blame.Unattributed(Why.ChangedSince, canSearch = true), held.watched.report.blame, "Fine's file moved from where the check read it")
+    }
+
+    @Test
+    fun aFileRewrittenDuringTheCheckBlamesNoMod() = runTest {
+        val held = Held(this, listOf(TestMod("fine", "Fine", 11), TestMod("other", "Other", 12)))
+        held.crash()
+        val record = held.watched.world.records.first()
+        held.watched.world.files.putBytes(held.watched.world.root, record.files.single().relativePath(record), truncated)
+        held.release()
+        assertEquals(Blame.Unattributed(Why.ChangedSince, canSearch = true), held.watched.report.blame, "Fine's file was cut short after the crash")
+    }
+
+    @Test
+    fun theLibraryChangesItsFilesWhileACheckReads() = runTest {
+        val held = Held(this, listOf(TestMod("a", "A", 11), TestMod("b", "B", 12), TestMod("c", "C", 13)))
+        held.crash()
+        held.watched.library.setEnabled("c", false)
+        held.watched.settle()
+        val slots = held.slots()
+        held.reorder()
+        assertTrue(held.integrity.waiting, "the check is still reading")
+        val records = (held.watched.library.state.value.library as LibraryStatus.Ready).records
+        assertFalse(records.single { it.installId == "c" }.enabled, "C turned off during the check")
+        assertTrue(held.slots() != slots, "the reorder moved files during the check: $slots, then ${held.slots()}")
+        held.release()
+        assertEquals(Blame.Unattributed(Why.ChangedSince, canSearch = true), held.watched.report.blame)
     }
 
     @Test
