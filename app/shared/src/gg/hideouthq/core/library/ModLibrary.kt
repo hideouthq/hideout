@@ -2888,11 +2888,9 @@ class ModLibrary(
         }
     }
 
-    /** Lists the loading folders again, so a set another tool put there shows in [LibraryStatus.Ready.leftovers]. One look runs at a time. */
-    fun refreshLeftovers() {
-        if (leftoverLook?.isActive == true) return
-        leftoverLook = scope.launch { underLock { (state.value.game as? GameStatus.Ready)?.let { onListing(it.root) } } }
-    }
+    /** Lists the loading folders again, so a set another tool put there shows in [LibraryStatus.Ready.leftovers]. One look runs at a time; the job ends with it. */
+    fun refreshLeftovers(): Job = leftoverLook?.takeIf { it.isActive }
+        ?: scope.launch { underLock { (state.value.game as? GameStatus.Ready)?.let { onListing(it.root) } } }.also { leftoverLook = it }
 
     @Volatile
     private var leftoverLook: Job? = null

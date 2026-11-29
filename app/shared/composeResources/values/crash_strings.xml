@@ -15,6 +15,7 @@
     <string name="crash_fix_turn_off_suspect">Turning it off is the quickest way to check.</string>
     <string name="crash_fix_move_out">Moving it out of the way lets the game start. You can put it back later.</string>
     <string name="crash_fix_done">It’s off now, so you can play.</string>
+    <string name="crash_fix_refused">Hideout couldn’t move it out. %1$s</string>
     <string name="crash_none">None of your mods look responsible. It may just have been the game.</string>
     <string name="crash_none_game_file">One of Deadlock’s own files is damaged, not a mod.</string>
     <string name="crash_none_no_mods">No mods were on, so it was the game itself.</string>

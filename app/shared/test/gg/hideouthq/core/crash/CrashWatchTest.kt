@@ -3,9 +3,11 @@ package gg.hideouthq.core.crash
 import gg.hideouthq.core.data.CacheStorage
 import gg.hideouthq.core.data.ProcessScan
 import gg.hideouthq.core.data.fake.FakeGameLauncher
+import gg.hideouthq.core.data.fake.FakeVpk
 import gg.hideouthq.core.data.fake.MemoryStorage
 import gg.hideouthq.core.library.GameActivity
 import gg.hideouthq.core.library.GameRoot
+import gg.hideouthq.core.library.LibraryProblem
 import gg.hideouthq.core.library.LibraryStatus
 import gg.hideouthq.core.library.LoadingOwner
 import gg.hideouthq.core.library.ModLibrary
@@ -23,6 +25,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import java.io.IOException
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
@@ -279,6 +282,48 @@ class CrashWatchTest {
         watched.watch.act(CrashAction.Dismiss)
         watched.settle()
         assertNull(watched.watch.dialog.value)
+    }
+
+    private val pak11 = "game/citadel/addons/pak11_dir.vpk"
+
+    private fun TestScope.withForeignPak11(): Watched {
+        val mine = TestMod("mine", "Mine", 12)
+        val watched = Watched(this, listOf(mine), world = CrashLibrary(listOf(mine), mapOf("pak11_dir.vpk" to FakeVpk.of(mapOf("materials/x.vtex_c" to byteArrayOf(1))))))
+        watched.start()
+        watched.play()
+        watched.end(directory)
+        assertIs<Fix.MoveOut>(watched.report.fixes(watched.library.state.value).single())
+        return watched
+    }
+
+    @Test
+    fun moveItOutLeavesAFileThatReplacedTheOneThatCrashed() = runTest {
+        val watched = withForeignPak11()
+        val healthy = FakeVpk.of(mapOf("materials/y.vtex_c" to byteArrayOf(2)))
+        watched.world.files.putBytes(watched.world.root, pak11, healthy)
+        watched.settle(15.seconds)
+        watched.watch.act(CrashAction.Fix)
+        watched.settle()
+        assertContentEquals(healthy, watched.world.files.bytes(watched.world.root, pak11), "the file there now is not the one that crashed")
+    }
+
+    @Test
+    fun aRefusedMoveItOutStaysOfferedToTryAgain() = runTest {
+        val watched = withForeignPak11()
+        watched.world.processes.scan = ProcessScan.Seen(game = true)
+        watched.settle()
+        watched.watch.act(CrashAction.Fix)
+        watched.settle()
+        val refused = assertIs<CrashDialog.Ready>(watched.watch.dialog.value, "Deadlock started again before it could move")
+        assertEquals(LibraryProblem.GameRunning, refused.problem)
+        assertTrue(watched.world.files.bytes(watched.world.root, pak11) != null)
+
+        watched.world.processes.scan = ProcessScan.Seen()
+        watched.settle()
+        watched.watch.act(CrashAction.Fix)
+        watched.settle()
+        assertNull(watched.watch.dialog.value)
+        assertNull(watched.world.files.bytes(watched.world.root, pak11), "moved out once the game closed")
     }
 
     @Test

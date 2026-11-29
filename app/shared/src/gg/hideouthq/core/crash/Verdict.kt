@@ -1,5 +1,6 @@
 package gg.hideouthq.core.crash
 
+import gg.hideouthq.core.data.FileStamp
 import gg.hideouthq.core.library.GameRoot
 import gg.hideouthq.core.library.GameStatus
 import gg.hideouthq.core.library.Leftover
@@ -36,8 +37,8 @@ enum class Why { NothingNamed, GamesOwnFile, NoModHoldsIt, IndexUnreadable, File
 sealed interface Culprit {
     data class Mod(val installId: String, val title: String) : Culprit
 
-    /** A set Hideout does not own, at [slot]. */
-    data class Foreign(val slot: Slot, val name: String) : Culprit
+    /** A set Hideout does not own, at [slot] of the game at [root], its directory [name] as [stamp] listed it while the game ran. */
+    data class Foreign(val slot: Slot, val name: String, val root: GameRoot?, val stamp: FileStamp?) : Culprit
 }
 
 sealed interface Fix {
@@ -56,7 +57,8 @@ sealed interface Fix {
 
 /**
  * The one button for [culprit], from the library as it is now: Turn off becomes Reinstall once a check finds the files
- * changed, and the button is gone once the mod is off or uninstalled.
+ * changed, and the button is gone once the mod is off or uninstalled. A foreign set is moved out only while the file at
+ * its slot is still the one the game ran with.
  */
 fun fixFor(culprit: Culprit, library: LibraryState): Fix? {
     val ready = library.library as? LibraryStatus.Ready ?: return null
@@ -65,7 +67,11 @@ fun fixFor(culprit: Culprit, library: LibraryState): Fix? {
             val restorable = ready.damaged[record.installId] != null && (record.reinstallFrom == ReinstallFrom.Source || record.installId in ready.stored)
             if (restorable) Fix.Reinstall(record.installId) else Fix.TurnOff(record.installId)
         }
-        is Culprit.Foreign -> ready.leftovers.firstOrNull { it.slot == culprit.slot }?.let(Fix::MoveOut)
+        is Culprit.Foreign -> {
+            val same = culprit.stamp != null && culprit.root == (library.game as? GameStatus.Ready)?.root &&
+                ready.loading?.any { it.mounted == culprit.slot && it.entry.name == culprit.name && it.entry.stamp == culprit.stamp } == true
+            ready.leftovers.firstOrNull { it.slot == culprit.slot && it.name == culprit.name }?.takeIf { same }?.let(Fix::MoveOut)
+        }
     }
 }
 
@@ -153,7 +159,7 @@ private suspend fun checked(world: World, how: Lookups, depths: List<Depth>): Bl
 
 private fun culprit(mount: Mount, world: World): Culprit? = when (val by = mount.by) {
     is Mounted.Managed -> world.records.firstOrNull { it.installId == by.installId }?.let { Culprit.Mod(it.installId, it.title) }
-    is Mounted.Foreign -> Culprit.Foreign(mount.number, by.name)
+    is Mounted.Foreign -> Culprit.Foreign(mount.number, by.name, world.root, by.stamp)
 }
 
 /** An access violation in the resource system before the first frame: what a set whose bytes fail their CRC-32 does. */

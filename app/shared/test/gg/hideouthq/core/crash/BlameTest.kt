@@ -71,7 +71,8 @@ class BlameTest {
     fun aFileHideoutDoesNotOwnIsNamedAndMovedOut() = runTest {
         val seen = installed(TestMod("mine", "Mine", 12), foreign = mapOf("pak11_dir.vpk" to FakeVpk.of(mapOf("materials/x.vtex_c" to byteArrayOf(1)))))
         val blame = assertIs<Blame.Named>(seen.blame("proton/vpk-directory-corrupt"))
-        assertEquals(Culprit.Foreign(Slot(11), "pak11_dir.vpk"), blame.culprit)
+        val culprit = assertIs<Culprit.Foreign>(blame.culprit)
+        assertEquals(Slot(11) to "pak11_dir.vpk", culprit.slot to culprit.name)
         assertEquals(Slot(11), assertIs<Fix.MoveOut>(fixFor(blame.culprit, seen.state)).leftover.slot)
     }
 

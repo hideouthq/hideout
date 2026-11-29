@@ -82,6 +82,7 @@ import gg.hideouthq.resources.crash_details_copy
 import gg.hideouthq.resources.crash_details_hide
 import gg.hideouthq.resources.crash_fix_done
 import gg.hideouthq.resources.crash_fix_move_out
+import gg.hideouthq.resources.crash_fix_refused
 import gg.hideouthq.resources.crash_fix_reinstall
 import gg.hideouthq.resources.crash_fix_turn_off
 import gg.hideouthq.resources.crash_fix_turn_off_suspect
@@ -189,7 +190,7 @@ private class DialogButton(val label: String, val action: CrashAction?, val vari
 @Composable
 private fun contentOf(dialog: CrashDialog, library: LibraryState, cover: (String) -> String?): Content = when (dialog) {
     is CrashDialog.Looking -> Content(stringResource(Res.string.crash_title), listOf(stringResource(Res.string.crash_looking)), null, emptyList(), null)
-    is CrashDialog.Ready -> reportContent(dialog.report, library, cover)
+    is CrashDialog.Ready -> reportContent(dialog, library, cover)
     is CrashDialog.Round -> roundContent(dialog)
     is CrashDialog.Found -> foundContent(dialog, library, cover)
     is CrashDialog.NotAMod -> Content(
@@ -258,7 +259,8 @@ private fun foundContent(found: CrashDialog.Found, library: LibraryState, cover:
 }
 
 @Composable
-private fun reportContent(report: CrashReport, library: LibraryState, cover: (String) -> String?): Content {
+private fun reportContent(ready: CrashDialog.Ready, library: LibraryState, cover: (String) -> String?): Content {
+    val report = ready.report
     val fixes = report.fixes(library)
     val blame = report.blame
     val culprit = report.culprits().firstOrNull()
@@ -314,7 +316,8 @@ private fun reportContent(report: CrashReport, library: LibraryState, cover: (St
         )
         else -> listOf(DialogButton(stringResource(Res.string.crash_button_ok), CrashAction.Dismiss, ButtonVariant.Primary))
     }
-    return Content(title, listOfNotNull("$what${fixLine?.let { " $it" }.orEmpty()}", aftermath), view, buttons, report.details)
+    val refused = ready.problem?.takeIf { fixes.isNotEmpty() }?.let { stringResource(Res.string.crash_fix_refused, LibraryLabels.problem(it)) }
+    return Content(title, listOfNotNull("$what${fixLine?.let { " $it" }.orEmpty()}", aftermath, refused), view, buttons, report.details)
 }
 
 @Composable

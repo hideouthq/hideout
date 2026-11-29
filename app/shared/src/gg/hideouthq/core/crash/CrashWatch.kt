@@ -5,6 +5,7 @@ import gg.hideouthq.core.library.ChoiceSync
 import gg.hideouthq.core.library.GameActivity
 import gg.hideouthq.core.library.GameRoot
 import gg.hideouthq.core.library.GameStatus
+import gg.hideouthq.core.library.LeftoverOutcome
 import gg.hideouthq.core.library.LibraryProblem
 import gg.hideouthq.core.library.LibraryState
 import gg.hideouthq.core.library.LibraryStatus
@@ -50,7 +51,8 @@ sealed interface CrashDialog {
     /** The dump named no file, so the mounted sets are being checked. */
     data class Looking(val dump: DumpName) : CrashDialog
 
-    data class Ready(val report: CrashReport) : CrashDialog
+    /** [problem] is why the last fix asked for was refused; it stays offered to try again. */
+    data class Ready(val report: CrashReport, val problem: LibraryProblem? = null) : CrashDialog
 
     /**
      * Launch [number] of about [estimate] in the search for the mods behind a crash, with [modsOn] of the [modsTotal] mods
@@ -211,9 +213,14 @@ class CrashWatch(
                     when (val shownNow = published.value) {
                         is CrashDialog.Ready -> when (action) {
                             CrashAction.Fix, CrashAction.Dismiss -> {
-                                if (action == CrashAction.Fix) shownNow.report.fixes(library.state.value).forEach { apply(it) }
-                                remember(shownNow.report.dump)
-                                close()
+                                // The library lists the loading folders only on its own changes, so a file swapped in since would still look like the one that crashed.
+                                if (action == CrashAction.Fix && shownNow.report.culprits().any { it is Culprit.Foreign }) library.refreshLeftovers().join()
+                                val refused = if (action == CrashAction.Fix) shownNow.report.fixes(library.state.value).mapNotNull { apply(it) }.firstOrNull() else null
+                                if (refused != null) published.value = shownNow.copy(problem = refused)
+                                else {
+                                    remember(shownNow.report.dump)
+                                    close()
+                                }
                             }
                             CrashAction.FindTheMod -> if ((shownNow.report.blame as? Blame.Unattributed)?.canSearch == true) begin(shownNow.report)
                             else -> Unit
@@ -246,13 +253,15 @@ class CrashWatch(
         }
     }
 
-    private suspend fun apply(fix: Fix) {
-        when (fix) {
-            is Fix.TurnOff -> library.setEnabled(fix.installId, false)
-            is Fix.Reinstall -> library.reinstall(fix.installId)
-            is Fix.MoveOut -> library.moveOut(listOf(fix.leftover))
+    /** Null once [fix] is under way; else why it was refused. Turning off and reinstalling report through the library. */
+    private suspend fun apply(fix: Fix): LibraryProblem? {
+        val refused = when (fix) {
+            is Fix.TurnOff -> null.also { library.setEnabled(fix.installId, false) }
+            is Fix.Reinstall -> null.also { library.reinstall(fix.installId) }
+            is Fix.MoveOut -> (library.moveOut(listOf(fix.leftover)) as? LeftoverOutcome.Refused)?.problem
         }
-        log("Crash fix: $fix")
+        log("Crash fix: $fix" + refused?.let { ", refused: $it" }.orEmpty())
+        return refused
     }
 
     private fun close() {
