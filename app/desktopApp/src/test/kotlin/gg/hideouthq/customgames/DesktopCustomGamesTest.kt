@@ -182,6 +182,15 @@ class DesktopCustomGamesTest {
     }
 
     @Test
+    fun aSoloHostAsksTheHelperForAGameWithoutTheRelay() {
+        games("exit 0").startHost(prepared.copy(solo = true), game, 1, setup).tracked().let(::events)
+        assertTrue("--solo" in record.readLines().takeWhile { it != "--" })
+        Files.delete(record)
+        games("exit 0").startHost(prepared, game, 1, setup).tracked().let(::events)
+        assertFalse("--solo" in record.readLines().takeWhile { it != "--" }, "a game others join opens to them")
+    }
+
+    @Test
     fun aHostThatSharesAPackNamesItToTheHelper() {
         games("exit 0").startHost(prepared.copy(share = "/rt/pack.zip"), game, 1, setup).tracked().let(::events)
         assertEquals(listOf("--share", "/rt/pack.zip"), record.readLines().dropWhile { it != "--share" }.take(2))
@@ -374,6 +383,9 @@ class DesktopCustomGamesTest {
         val feed = CustomGamesFeed(1, ModeRuntime(mapOf(DesktopOs.Linux to artifact("cli")), artifact("host"), artifact("mod"), artifact("mod")), listOf(mode))
         val prepared = assertIs<RuntimePrepared>(runBlocking { games().prepareHost(mode, picks, feed) {} })
         assertEquals(InviteOffer.of(mode, picks, LocalPlayer("1001", DisplayName.parse("nori"))), prepared.host.offer)
+        assertFalse(prepared.host.solo, "a mode for several players opens to them")
+        val solo = mode.copy(listing = mode.listing.copy(players = 1..1))
+        assertTrue(assertIs<RuntimePrepared>(runBlocking { games().prepareHost(solo, picks, feed) {} }).host.solo, "a mode for one player starts alone")
         assertNull(prepared.host.share, "a feed mode's guests take its content from their own feed")
         assertEquals(setOf(mode.id), runBlocking { games().installed() }.keys, "a hosted feed mode is installed")
         assertTrue(prepared.port in 1..65535)

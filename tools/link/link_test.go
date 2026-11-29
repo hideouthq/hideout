@@ -1272,6 +1272,28 @@ func TestRelayUnavailable(t *testing.T) {
 	}
 }
 
+func TestASoloGameStartsWithoutTheRelay(t *testing.T) {
+	closed, err := net.Listen("tcp4", "127.0.0.1:0")
+	if err != nil {
+		t.Fatal(err)
+	}
+	url := "http://" + closed.Addr().String() + "/derpmap.json"
+	closed.Close()
+
+	port := freeUDPPort(t)
+	host := hostSessionOf(t, HostConfig{Solo: true, ServerPort: port, ServerArgv: childArgv("child-modlock", strconv.Itoa(int(port))), DERPMapURL: url})
+	host.stream.until("server")
+	dialGame(t, fmt.Sprintf("127.0.0.1:%d", port)).exchange("join 1001")
+	if st := host.end(t); st.Reason != ReasonStdinClosed {
+		t.Fatalf("stopped with %+v", st)
+	}
+	for _, l := range host.stream.seen() {
+		if l.Type == "invite" {
+			t.Errorf("a solo game opened to others: %s", l.Raw)
+		}
+	}
+}
+
 type helper struct {
 	gameListen   string
 	screenListen string

@@ -40,6 +40,8 @@ type HostConfig struct {
 
 	Region     *tailcfg.DERPRegion
 	DERPMapURL string
+	// Solo is a game for the host alone, which opens no tunnel and so needs no relay.
+	Solo bool
 }
 
 func runHost(ctx context.Context, cfg HostConfig, emit Sink) Stopped {
@@ -73,23 +75,28 @@ func hostSession(ctx context.Context, cfg HostConfig, lines <-chan string, emit 
 	go watchOwnGame(ctx, feed, cfg.Account, emit)
 	secret := newSecret()
 	goodbye := &goodbyes{untilRead: map[net.Conn]chan struct{}{}}
-	tunnel := newHostTunnel(cfg, deriveKeys(secret), feed, goodbye, emit)
-	if err := startWithin(ctx, tunnel, cfg.DERPMapURL); err != nil {
-		if ctx.Err() != nil {
-			return stoppedBy(ctx)
+	var tunnel *tailcat.Server
+	if !cfg.Solo {
+		tunnel = newHostTunnel(cfg, deriveKeys(secret), feed, goodbye, emit)
+		if err := startWithin(ctx, tunnel, cfg.DERPMapURL); err != nil {
+			if ctx.Err() != nil {
+				return stoppedBy(ctx)
+			}
+			fmt.Fprintln(os.Stderr, "relay:", err)
+			return Stopped{Reason: ReasonRelayUnavailable}
 		}
-		fmt.Fprintln(os.Stderr, "relay:", err)
-		return Stopped{Reason: ReasonRelayUnavailable}
 	}
 	console := newConsoleWatch(cfg.DeadAfter)
 	server, err := startServer(cfg.ServerArgv, console.watching(ctx, modeLogs(feed.filter(emit), os.Stderr)))
 	if err != nil {
-		closeWithin(tunnel.Close)
+		closeTunnel(tunnel)
 		return Stopped{Reason: ReasonServerStartFailed, Message: err.Error()}
 	}
-	emit(Invite{Code: inviteCode(secret, tunnel.Region.RegionID), Region: Region{ID: int(tunnel.Region.RegionID), Code: tunnel.Region.RegionCode}})
 	guestsCtx, stopGuests := context.WithCancel(ctx)
-	go watchGuests(guestsCtx, tunnel.Status, emit)
+	if tunnel != nil {
+		emit(Invite{Code: inviteCode(secret, tunnel.Region.RegionID), Region: Region{ID: int(tunnel.Region.RegionID), Code: tunnel.Region.RegionCode}})
+		go watchGuests(guestsCtx, tunnel.Status, emit)
+	}
 
 	var stopped Stopped
 	select {
@@ -112,7 +119,7 @@ func hostSession(ctx context.Context, cfg HostConfig, lines <-chan string, emit 
 	page.close()
 	stopGuests()
 	<-said
-	closeWithin(tunnel.Close)
+	closeTunnel(tunnel)
 	server.stop(cfg.KillAfter)
 	if stopped.Reason == ReasonServerExited {
 		stopped.Message = server.stderr.lastLine()
@@ -146,6 +153,13 @@ func newHostTunnel(cfg HostConfig, keys tunnelKeys, feed *screenFeed, goodbye *g
 			}
 			return nil
 		},
+	}
+}
+
+// closeTunnel closes the tunnel, if the game opened one.
+func closeTunnel(tunnel *tailcat.Server) {
+	if tunnel != nil {
+		closeWithin(tunnel.Close)
 	}
 }
 

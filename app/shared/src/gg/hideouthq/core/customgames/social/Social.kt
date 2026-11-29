@@ -193,20 +193,22 @@ private fun deliveries(state: SocialState, live: LiveSession, fresh: () -> Strin
     val hosting = live.session as? Session.Hosting
     val role = live.game?.role as? Role.Host
     val offer = role?.offer
-    if (hosting == null || offer == null) return (if (state.hosted == null) state else state.copy(hosted = null)) to emptyList()
-    val hosted = state.hosted?.takeIf { it.code == hosting.code } ?: Hosted(hosting.code, ListingToken(fresh()))
+    val code = hosting?.code
+    if (code == null || offer == null) return (if (state.hosted == null) state else state.copy(hosted = null)) to emptyList()
+    val hosted = state.hosted?.takeIf { it.code == code } ?: Hosted(code, ListingToken(fresh()))
     val owed = role.outreach.invitees - hosted.deliveries.keys
-    val ticket = JoinTicket(hosting.code, offer)
+    val ticket = JoinTicket(code, offer)
     val players = hosting.players.size.coerceAtLeast(1)
     val next = hosted.copy(deliveries = hosted.deliveries + owed.associateWith { Delivery.Sending })
-    return state.copy(hosted = next) to owed.map { SocialEffect.Deliver(hosting.code, it, checkNotNull(InvitationId.parse(fresh())), ticket, players) }
+    return state.copy(hosted = next) to owed.map { SocialEffect.Deliver(code, it, checkNotNull(InvitationId.parse(fresh())), ticket, players) }
 }
 
 fun listingWanted(state: SocialState, live: LiveSession): ListingWanted? {
     val hosting = live.session as? Session.Hosting ?: return null
     val record = live.game ?: return null
     val role = record.role as? Role.Host ?: return null
-    val hosted = state.hosted?.takeIf { it.code == hosting.code } ?: return null
+    val code = hosting.code ?: return null
+    val hosted = state.hosted?.takeIf { it.code == code } ?: return null
     if (role.outreach.listing != Listing.Public || role.mode.origin !is ModeOrigin.Feed) return null
     val offer = role.offer ?: return null
     val region = hosting.region ?: return null
@@ -216,7 +218,7 @@ fun listingWanted(state: SocialState, live: LiveSession): ListingWanted? {
         record.reported.isNotEmpty() -> GameStatus.Match
         else -> GameStatus.Lobby
     }
-    return ListingWanted(hosted.token, JoinTicket(hosting.code, offer), region, players, status)
+    return ListingWanted(hosted.token, JoinTicket(code, offer), region, players, status)
 }
 
 fun mailboxOwner(state: SocialState, now: Instant, me: SteamId?): SteamId? {

@@ -155,6 +155,23 @@ class SessionTest {
     )
 
     @Test
+    fun aSoloGameStartsOnceItsServerIsReadyWithNoInviteToWaitFor() {
+        val solo = prepared.copy(solo = true)
+        walk(
+            startingClient = GameActivity.Running,
+            rows = listOf(
+                Row(HostRequested(FakeCustomGamesFeed.SoloMode, Choices.None), Session.HostPreparing(t(1)), listOf(Arm(Deadline.HostPreparing, t(1)), PrepareRuntime(FakeCustomGamesFeed.SoloMode, Choices.None))),
+                Row(RuntimePrepared(solo, port), Session.SettingUp(Prepared.Host(solo, port)), listOf(SetUpGame(renderer))),
+                Row(ready, Session.HostAdmitting(solo, port, setup, t(3)), listOf(JournalBegin, Arm(Deadline.HostAdmitting, t(3)), Admit(content))),
+                Row(Admitted(game), Session.HostStarting(null, null, t(4), solo = true), listOf(Arm(Deadline.HostStarting, t(4)), SpawnHost(solo, port, game, setup))),
+                Row(server(ServerEvent.Ready("street")), Session.Hosting(null, "street", own = OwnGame.Sending(startingDeadlock = false)), sendRunning),
+                Row(LinkEvent.Entered, Session.Hosting(null, "street", own = OwnGame.Joining(t(6))), listOf(Arm(Deadline.Joining, t(6)))),
+                Row(flowing, Session.Hosting(null, "street", own = OwnGame.In)),
+            ),
+        )
+    }
+
+    @Test
     fun aHostWithDeadlockClosedSetsItUpAndStartsItIntoTheGame() = walk(
         startingClient = GameActivity.Closed,
         rows = listOf(

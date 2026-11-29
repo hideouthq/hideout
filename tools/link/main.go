@@ -101,13 +101,14 @@ func parseHostArgs(args []string, stdin io.Reader) (HostConfig, error) {
 	page := fs.String("page", "", "the bridge page's address")
 	share := fs.String("share", "", "a pack guests fetch over the tunnel")
 	offer := fs.String("offer", "", "what a guest reads before it says yes, base64url")
+	solo := fs.Bool("solo", false, "a game for the host alone, started without the relay")
 	var mods repeated
 	fs.Var(&mods, "mod", "a built mod the server runs; repeat for several")
 	if err := fs.Parse(args); err != nil {
 		return HostConfig{}, err
 	}
 	if *serverPort == 0 || *serverPort > 65535 || *account == 0 || fs.NArg() == 0 || !validPage(*page) || !offerShape.MatchString(*offer) || len(*offer) > 1024 {
-		err := errors.New("usage: hideout-link host --server-port P --steam-id ID --page URL --offer TEXT [--screen-listen A] [--share FILE] [--mod DIR]... -- <server argv...>")
+		err := errors.New("usage: hideout-link host --server-port P --steam-id ID --page URL --offer TEXT [--solo] [--screen-listen A] [--share FILE] [--mod DIR]... -- <server argv...>")
 		fmt.Fprintln(os.Stderr, err)
 		return HostConfig{}, err
 	}
@@ -120,6 +121,7 @@ func parseHostArgs(args []string, stdin io.Reader) (HostConfig, error) {
 		PageURL:      *page,
 		Share:        *share,
 		Offer:        *offer,
+		Solo:         *solo,
 		Stdin:        stdin,
 		KillAfter:    killAfter,
 		DeadAfter:    serverDeadAfter,

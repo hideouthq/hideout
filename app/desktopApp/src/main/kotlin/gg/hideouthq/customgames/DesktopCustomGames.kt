@@ -44,6 +44,7 @@ import gg.hideouthq.core.customgames.StageResult
 import gg.hideouthq.core.customgames.Transfer
 import gg.hideouthq.core.customgames.parseListing
 import gg.hideouthq.core.customgames.plainListing
+import gg.hideouthq.core.customgames.solo
 import gg.hideouthq.core.data.CacheStorage
 import gg.hideouthq.core.library.DeadlockAppId
 import gg.hideouthq.core.library.GameRoot
@@ -226,7 +227,7 @@ class DesktopCustomGames internal constructor(
         val offer = InviteOffer.of(mode, choices, me, shared)
         val modlock = store.folderOf(cli.sha256).resolve(modlockName).pathString
         val server = serverHome.take(store.folderOf(runtime.host.sha256), runtime.host.sha256)?.pathString ?: return@withContext refused(PreflightProblem.Download(FetchProblem.Disk))
-        val host = PreparedHost(modlock, server, mods, ModeContent(content), offer, me, shared?.let { localContent.pathString }, ifFetched(runtime.renderer.sha256))
+        val host = PreparedHost(modlock, server, mods, ModeContent(content), offer, me, shared?.let { localContent.pathString }, ifFetched(runtime.renderer.sha256), mode.listing.solo)
         RuntimePrepared(host, freeUdpPort())
     }
 
@@ -322,7 +323,8 @@ class DesktopCustomGames internal constructor(
         val page = listOf("--page", setup.page, "--screen-listen", "127.0.0.1:${setup.screen}")
         val share = prepared.share?.let { listOf("--share", it) }.orEmpty()
         val offer = listOf("--offer", prepared.offer.encoded)
-        return start(listOf(helper.pathString, "host", "--server-port", port.toString(), "--steam-id", prepared.me.steamId) + offer + page + share + mods + "--" + server, environment)
+        val solo = listOf("--solo").takeIf { prepared.solo }.orEmpty()
+        return start(listOf(helper.pathString, "host", "--server-port", port.toString(), "--steam-id", prepared.me.steamId) + offer + solo + page + share + mods + "--" + server, environment)
     }
 
     override fun startJoin(code: InviteCode): LinkProcess {

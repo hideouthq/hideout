@@ -41,20 +41,23 @@ sealed interface Session {
     /** Holding the files and staging the mode, before the server reads it. */
     data class HostAdmitting(val host: PreparedHost, val port: Int, val setup: GameSetup, override val deadline: DeadlineToken) : Session
 
+    /** A [solo] game opens to nobody, so it waits for no [code]. */
     data class HostStarting(
         val code: InviteCode?,
         val map: String?,
         override val deadline: DeadlineToken,
         val guests: GuestPaths = GuestPaths(),
         val region: RelayRegion? = null,
+        val solo: Boolean = false,
     ) : Session
 
     /**
-     * [players] holds who signed on, by slot. Humans only, the host's own game among them, since `joined` cannot tell
-     * them apart. [own] is this computer's own game. [empty] runs while nobody is on the server and [EmptyStop] is on.
+     * [code] is null for a solo game, which nobody else joins. [players] holds who signed on, by slot. Humans only, the
+     * host's own game among them, since `joined` cannot tell them apart. [own] is this computer's own game. [empty] runs
+     * while nobody is on the server and [EmptyStop] is on.
      */
     data class Hosting(
-        val code: InviteCode,
+        val code: InviteCode?,
         val map: String,
         val players: Map<Int, Player> = emptyMap(),
         val own: OwnGame,
@@ -493,7 +496,7 @@ fun reduce(session: Session, event: SessionEvent, client: GameActivity, token: D
 
         is Session.HostAdmitting -> when (event) {
             is Admitted -> Step(
-                Session.HostStarting(code = null, map = null, token),
+                Session.HostStarting(code = null, map = null, token, solo = session.host.solo),
                 listOf(Arm(Deadline.HostStarting, token), SpawnHost(session.host, session.port, event.game, session.setup)),
             )
             is AdmissionRefused -> ended(EndReason.Refused(event.problem))
@@ -658,7 +661,7 @@ private fun entering(client: GameActivity, booting: Boolean): Pair<OwnGame, List
     }
 
 private fun Session.HostStarting.arrived(code: InviteCode?, map: String?, client: GameActivity, booting: Boolean, emptyStop: EmptyStop, token: DeadlineToken): Step =
-    if (code == null || map == null) {
+    if ((code == null && !solo) || map == null) {
         Step(copy(code = code, map = map))
     } else {
         val (own, commands) = entering(client, booting)

@@ -173,6 +173,8 @@ data class PreparedHost(
     val me: LocalPlayer,
     val share: String? = null,
     val renderer: Sha256? = null,
+    /** A mode for one player, whose game opens to nobody, so it starts without the relay. */
+    val solo: Boolean = false,
 )
 
 /** A mode's files for the game, by folder. [shared] is a host's pack the guest's helper fetches, which admission unpacks into its folder first. */
