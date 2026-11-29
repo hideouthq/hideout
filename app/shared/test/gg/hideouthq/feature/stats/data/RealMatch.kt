@@ -134,7 +134,7 @@ internal object RealMatch {
         objective(10, 1, 0),
     )
     val midBoss = listOf(MidBossEvent(1, 1, 1873), MidBossEvent(1, 1, 2415))
-    val mugiItems = listOf(
+    val tamsinItems = listOf(
         item(12, 3612874202L, 0, 0, 0, 65536),
         item(54, 2829638276L, 1, 892, 1, 65536),
         item(56, 3612874202L, 625022953, 0, 0, 196608),
@@ -175,7 +175,7 @@ internal object RealMatch {
 
     val detail = MatchDetail(
         matchId = Id, durationS = Duration, matchOutcome = 0, winningTeam = 1, startTime = 1_792_260_852, gameMode = 1, matchMode = 1,
-        players = players.map { if (it.accountId == Tamsin) it.copy(items = mugiItems) else it },
+        players = players.map { if (it.accountId == Tamsin) it.copy(items = tamsinItems) else it },
         objectives = objectives, midBoss = midBoss,
     )
 

@@ -84,8 +84,8 @@ test('a friend in a match gets a disabled In match, and pressing it does nothing
   assert.deepEqual(before.state.draft.invitees, [TAMSIN])
 
   const hosting = snapshotOf('hello-on.json', 'catalog.json', 'game-invites.json')
-  const mugiPlaying = friendsOf([{ steamid: TAMSIN, name: 'Tamsin', status: 'Picking Hero', presence: 'playing', currentUser: false }])
-  const invites = runWith(mugiPlaying, hosting, { kind: 'friend', id: TAMSIN })
+  const tamsinPlaying = friendsOf([{ steamid: TAMSIN, name: 'Tamsin', status: 'Picking Hero', presence: 'playing', currentUser: false }])
+  const invites = runWith(tamsinPlaying, hosting, { kind: 'friend', id: TAMSIN })
   assert.deepEqual(invites.effects, [])
   assert.equal(invites.view.friends[0]?.button, 'in-match')
   const notReached = '76561198000000008' as SteamId
