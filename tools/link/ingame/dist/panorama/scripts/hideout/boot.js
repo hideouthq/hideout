@@ -551,13 +551,12 @@
     const mode2 = snapshot.catalog?.modes.find((m) => m.id === host2.mode);
     const art2 = mode2 ? mode2.art.tile ?? mode2.art.card : null;
     const name = mode2?.name ?? "your game";
-    const alone = host2.solo;
     if (host2.phase === "notin") {
-      return { art: art2, line: [[mode2?.name ?? "Your game", true], ["is still running", false]], sub: alone ? null : inIt(host2), buttons: outButtons(host2.actions, "Stop", pressed, pointer) };
+      return { art: art2, line: [[mode2?.name ?? "Your game", true], ["is still running", false]], sub: host2.solo ? null : inIt(host2), buttons: outButtons(host2.actions, "Stop", pressed, pointer) };
     }
     const buttons = !host2.actions.includes("stop") || pressed ? { kind: "spinner" } : pointer ? { kind: "acts", acts: [{ action: "stop", label: "Stop", primary: false }] } : { kind: "esc", words: "to stop" };
     if (host2.phase === "ready") {
-      if (alone) return { art: art2, line: [["Playing", false], [name, true]], sub: null, buttons };
+      if (host2.solo) return { art: art2, line: [["Playing", false], [name, true]], sub: null, buttons };
       const players = host2.players ? [[`\xB7 ${host2.players[0]} of ${host2.players[1]}`, false]] : [];
       return { art: art2, line: [["Hosting", false], [name, true], ...players], sub: null, buttons };
     }

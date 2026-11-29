@@ -43,13 +43,12 @@ function hostStrip(snapshot: Snapshot, host: HostCard, pressed: boolean, pointer
   const mode = snapshot.catalog?.modes.find((m) => m.id === host.mode)
   const art = mode ? (mode.art.tile ?? mode.art.card) : null
   const name = mode?.name ?? 'your game'
-  const alone = host.solo
   if (host.phase === 'notin') {
-    return { art, line: [[mode?.name ?? 'Your game', true], ['is still running', false]], sub: alone ? null : inIt(host), buttons: outButtons(host.actions, 'Stop', pressed, pointer) }
+    return { art, line: [[mode?.name ?? 'Your game', true], ['is still running', false]], sub: host.solo ? null : inIt(host), buttons: outButtons(host.actions, 'Stop', pressed, pointer) }
   }
   const buttons: StripButtons = !host.actions.includes('stop') || pressed ? { kind: 'spinner' } : pointer ? { kind: 'acts', acts: [{ action: 'stop', label: 'Stop', primary: false }] } : { kind: 'esc', words: 'to stop' }
   if (host.phase === 'ready') {
-    if (alone) return { art, line: [['Playing', false], [name, true]], sub: null, buttons }
+    if (host.solo) return { art, line: [['Playing', false], [name, true]], sub: null, buttons }
     const players = host.players ? ([[`· ${host.players[0]} of ${host.players[1]}`, false]] as [string, boolean][]) : []
     return { art, line: [['Hosting', false], [name, true], ...players], sub: null, buttons }
   }
