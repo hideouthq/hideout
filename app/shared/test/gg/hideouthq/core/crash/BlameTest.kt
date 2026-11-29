@@ -10,6 +10,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import java.util.zip.CRC32
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
@@ -133,6 +134,27 @@ class BlameTest {
         val intact = installed(TestMod("neon", "Neon Skins", 11, heroes))
         assertEquals(Blame.Unattributed(Why.NothingNamed, canSearch = true), intact.blame("proton/vpk-chunk-corrupt-access-violation"))
         assertEquals(Blame.Unattributed(Why.CheckIncomplete, canSearch = true), broken.blame("proton/vpk-chunk-corrupt-access-violation", budget = Budget(bytes = 10)))
+    }
+
+    @Test
+    fun aFileKeptWhollyInTheTreeNeedsNoChunk() = runTest {
+        val heroes = ByteArray(64) { it.toByte() }
+        val seen = installed(TestMod("neon", "Neon Skins", 11, installed = preloadedInto(unusedChunk = 3, heroes)))
+        assertEquals(Blame.Unattributed(Why.NothingNamed, canSearch = true), seen.blame("proton/vpk-chunk-corrupt-access-violation"))
+    }
+
+    /** One file, all of it preloaded in the tree, its entry naming chunk [unusedChunk] it reads no byte from. */
+    private fun preloadedInto(unusedChunk: Int, contents: ByteArray): ByteArray {
+        val tree = buildList {
+            listOf("vdata_c", "scripts", "heroes").forEach { addAll(it.encodeToByteArray().toList()); add(0) }
+            fun u16(value: Int) = repeat(2) { add((value shr (8 * it)).toByte()) }
+            fun u32(value: Long) = repeat(4) { add((value shr (8 * it)).toByte()) }
+            u32(CRC32().apply { update(contents) }.value); u16(contents.size); u16(unusedChunk); u32(0); u32(0); u16(0xFFFF)
+            addAll(contents.toList())
+            repeat(3) { add(0) }
+        }
+        val header = listOf(0x55AA1234L, 2L, tree.size.toLong(), 0L, 0L, 0L, 0L).flatMap { value -> List(4) { (value shr (8 * it)).toByte() } }
+        return (header + tree).toByteArray()
     }
 
     @Test

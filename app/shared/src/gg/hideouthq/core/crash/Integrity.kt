@@ -96,8 +96,8 @@ suspend fun checkSet(directory: Sized, chunk: (Int) -> Sized?, depth: Depth, met
     val entries = VpkFormat.entries(head, directory.size) ?: return SetCheck.Damaged(Damage.TreeUnreadable)
     for (entry in entries) {
         if (entry.crc == 0L) continue
-        val file = if (entry.chunk == null) directory else chunk(entry.chunk) ?: return SetCheck.Damaged(Damage.TreeUnreadable)
         val crc = CRC32().apply { update(entry.preload) }
+        val file = if (entry.chunk == null || entry.length == 0L) directory else chunk(entry.chunk) ?: return SetCheck.Damaged(Damage.TreeUnreadable)
         var at = 0L
         while (at < entry.length) {
             currentCoroutineContext().ensureActive()
