@@ -157,7 +157,7 @@ private fun Script.firewallAskThrough(name: String) {
 private fun Script.optInShown() {
     waitForLocalImages()
     check(hasText(OptInTitle)) { "the page asks before Hideout's UI goes into Deadlock" }
-    check(hasText("Hideout games show up in Custom Match")) { "the first point" }
+    check(hasText("Hideout games show up on the Play page and in Custom Match")) { "the first point" }
     check(hasText("Friends’ invites pop up in game")) { "the second point" }
     check(hasText("Stop or Leave from the Esc menu")) { "the third point" }
     check(hasText("Hideout adds a small menus file to Deadlock’s folder. Turn it off any time in Settings.")) { "what it changes" }
