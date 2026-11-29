@@ -387,16 +387,17 @@ class CrashWatch(
     /**
      * A launch of the search ended: its own dump, or none after long enough, answers it; anything else asks or tries
      * again. Without a game seen running, as at start or when the put-back check looks, only a new dump says anything;
-     * a game that started with other mods than the launch's says nothing, and its dumps are passed over.
+     * a game that started with other mods than the launch's says nothing, and its dumps are passed over. [fresh] is null
+     * when the dumps could not be listed, so the player is asked.
      */
-    private suspend fun roundEnded(journal: SearchJournal, session: Seen?, fresh: List<DumpFile>, root: GameRoot): Boolean {
+    private suspend fun roundEnded(journal: SearchJournal, session: Seen?, fresh: List<DumpFile>?, root: GameRoot): Boolean {
         val on = journal.pending ?: return false
         if (session != null && session.trial != journal) {
-            if (fresh.isNotEmpty()) save(loaded().copy(handled = loaded().handled + fresh.map { it.name.value }))
+            if (!fresh.isNullOrEmpty()) save(loaded().copy(handled = loaded().handled + fresh.map { it.name.value }))
             if (session.trial == null) log("Deadlock ran with other mods than search launch ${journal.history.size + 1} wants, so it answers nothing")
             return true
         }
-        val newest = fresh.maxByOrNull { it.stamp.modifiedAt }
+        val newest = fresh?.maxByOrNull { it.stamp.modifiedAt }
         if (newest != null) {
             val dump = Dump.parse(newest, readSettled(root, newest).second)
             if (dump.signature != journal.signature && journal.strays >= MaxStrays) return !finish(journal.copy(pending = null, stopped = true))
@@ -411,7 +412,7 @@ class CrashWatch(
         }
         if (session == null) return true
         val played = clock.now() - session.at
-        if (played.inWholeMilliseconds >= journal.playForMs) advance(journal.answered(on, false))
+        if (fresh != null && played.inWholeMilliseconds >= journal.playForMs) advance(journal.answered(on, false))
         else published.value = round(journal, RoundStep.AskDidItCrash, played.inWholeSeconds.toInt())
         return true
     }
@@ -421,12 +422,12 @@ class CrashWatch(
         endAftermath(session)
         val listed = when (val listing = dumps.list(root)) {
             is DumpListing.Listed -> listing.files
-            is DumpListing.Unreadable -> return@withLock log("Couldn't list Deadlock's crash dumps: ${listing.reason}")
+            is DumpListing.Unreadable -> null.also { log("Couldn't list Deadlock's crash dumps: ${listing.reason}") }
         }
         val now = clock.now()
-        val fresh = listed.filter { it.stamp.modifiedAt > record.baselineMs && it.name.value !in record.handled && it.name != shown && now - it.writtenAt < MaxAge }
+        val fresh = listed?.filter { it.stamp.modifiedAt > record.baselineMs && it.name.value !in record.handled && it.name != shown && now - it.writtenAt < MaxAge }
         record.search?.let { journal -> if (roundEnded(journal, session, fresh, root)) return@withLock }
-        val newest = fresh.maxByOrNull { it.stamp.modifiedAt } ?: return@withLock
+        val newest = fresh?.maxByOrNull { it.stamp.modifiedAt } ?: return@withLock
         val passedOver = fresh.filter { it != newest }.map { it.name.value }
         if (passedOver.isNotEmpty()) save(record.copy(handled = record.handled + passedOver))
         val (file, parts) = readSettled(root, newest)
@@ -459,10 +460,20 @@ class CrashWatch(
         return file to null
     }
 
+    /** The files a blame reads; one that fails to read leaves its index unread or its check cut short, so the dialog still answers. */
     private fun lookups(root: GameRoot, world: World) = Lookups(
-        index = { by -> indexes?.of(by, world.records, root) ?: ResourceIndex.Unavailable },
-        check = { sets, depth -> integrity.verify(root, sets, depth) },
+        index = { by -> readOr(ResourceIndex.Unavailable) { indexes?.of(by, world.records, root) ?: ResourceIndex.Unavailable } },
+        check = { sets, depth -> readOr(IntegrityReport.Partial(emptyMap(), 0, sets.size)) { integrity.verify(root, sets, depth) } },
     )
+
+    private suspend fun <T> readOr(unread: T, read: suspend () -> T): T = try {
+        read()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        log("Couldn't read the mods' files after the crash: ${e.message ?: e::class.simpleName}")
+        unread
+    }
 
     private suspend fun endAftermath(session: Seen?) {
         val since = loaded().aftermathSinceMs ?: return

@@ -128,6 +128,20 @@ class SearchDriverTest {
     }
 
     @Test
+    fun aLaunchWhoseDumpsCannotBeListedIsAsked() = runTest {
+        val watched = crashedOnce()
+        watched.watch.act(CrashAction.FindTheMod)
+        watched.settle()
+        watched.play()
+        watched.settle(75.seconds)
+        watched.dumps.listing = DumpListing.Unreadable("Permission denied")
+        watched.end()
+        val asked = assertIs<CrashDialog.Round>(watched.watch.dialog.value)
+        assertEquals(RoundStep.AskDidItCrash, asked.step, "with no listing to say it did not crash, the player is asked")
+        assertEquals(1, asked.number)
+    }
+
+    @Test
     fun aLaunchItCannotSetUpSaysWhyAndTriesAgain() = runTest {
         val watched = crashedOnce()
         val record = watched.world.records.first()

@@ -5,6 +5,7 @@ import gg.hideouthq.core.data.ProcessScan
 import gg.hideouthq.core.data.fake.FakeGameLauncher
 import gg.hideouthq.core.data.fake.MemoryStorage
 import gg.hideouthq.core.library.GameActivity
+import gg.hideouthq.core.library.GameRoot
 import gg.hideouthq.core.library.LibraryStatus
 import gg.hideouthq.core.library.LoadingOwner
 import gg.hideouthq.core.library.ModLibrary
@@ -20,6 +21,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -48,13 +50,14 @@ internal class Watched(
     val storage: CountingStorage = CountingStorage(),
     val dumps: FixtureDumps = FixtureDumps(),
     val world: CrashLibrary = CrashLibrary(mods),
+    integrity: IntegrityCheck = world.files.integrity,
 ) {
     val clock = object : Clock {
         override fun now(): Instant = Base + test.testScheduler.currentTime.milliseconds
     }
     val library: ModLibrary = world.open(test.backgroundScope)
     val log = mutableListOf<String>()
-    val watch = CrashWatch(library, dumps, world.files.integrity, world.indexes, storage, test.backgroundScope, clock, log = { log += it })
+    val watch = CrashWatch(library, dumps, integrity, world.indexes, storage, test.backgroundScope, clock, log = { log += it })
 
     fun start() {
         library.start()
@@ -261,6 +264,21 @@ class CrashWatchTest {
         assertEquals(Blame.Unattributed(Why.NoModHoldsIt, canSearch = true), watched.report.blame)
         steamChecksTheFiles(watched)
         assertEquals(ModLoading.Loads(LoadingOwner.Hideout), watched.library.state.value.loading)
+    }
+
+    @Test
+    fun aCheckThatCannotReadTheFilesStillAnswers() = runTest {
+        val unreadable = object : IntegrityCheck {
+            override suspend fun verify(root: GameRoot, sets: List<CheckedSet>, depth: Depth, budget: Budget): IntegrityReport = throw IOException("Input/output error")
+        }
+        val watched = Watched(this, listOf(TestMod("fine", "Fine", 11), TestMod("cut", "Cut Short", 12), TestMod("later", "Later", 13)), integrity = unreadable)
+        watched.start()
+        watched.play()
+        assertTrue(watched.end(CrashFixtures.gameDump("proton/vpk-tree-truncated")) != null, "the dialog moved past checking: ${watched.watch.dialog.value}")
+        assertEquals(Blame.Unattributed(Why.CheckIncomplete, canSearch = true), watched.report.blame)
+        watched.watch.act(CrashAction.Dismiss)
+        watched.settle()
+        assertNull(watched.watch.dialog.value)
     }
 
     @Test
