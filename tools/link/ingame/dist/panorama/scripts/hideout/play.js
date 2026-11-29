@@ -48,7 +48,7 @@
     const option = $.CreatePanel("Button", row, "HideoutGamesOption");
     option.BLoadLayout("file://{resources}/layout/hideout/play.xml", false, false);
     row.MoveChildAfter(option, lobby);
-    mark(option.FindChildTraverse("HPlayMark"), 84);
+    mark(option.FindChildTraverse("HPlayMark"), 110);
     option.SetPanelEvent("onactivate", openGames);
   }
 })();

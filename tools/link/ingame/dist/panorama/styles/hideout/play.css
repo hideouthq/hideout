@@ -1,3 +1,8 @@
+.HPlay .backgroundImg
+{
+	background-image: url("s2r://panorama/images/main_menu/play/card_sandbox_psd.vtex");
+}
+
 .HPlayMark
 {
 	width: 100%;
@@ -8,13 +13,13 @@
 .HPlayMark .Mark
 {
 	horizontal-align: center;
-	margin-top: 34px;
+	margin-top: 12px;
 	transition-property: transform, pre-transform-scale2d;
 	transition-duration: 0.1s;
 }
 
 .HPlay:hover .HPlayMark .Mark
 {
-	pre-transform-scale2d: 1.06;
-	transform: rotateZ(-8deg);
+	pre-transform-scale2d: 1.02;
+	transform: rotateZ(-10deg);
 }
