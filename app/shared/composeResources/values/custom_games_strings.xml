@@ -356,6 +356,8 @@
     <string name="cg_problem_reach_title">Couldn’t reach %1$s’s PC</string>
     <string name="cg_problem_reach_title_friend">Couldn’t reach your friend’s PC</string>
     <string name="cg_problem_reach_body">Hideout couldn’t connect, directly or by the backup route. Check you’re both online, then try again.</string>
+    <string name="cg_problem_reach_host_title">Couldn’t open your game to friends</string>
+    <string name="cg_problem_reach_host_body">Hideout couldn’t reach the service your friends connect through. Check you’re online, then try again.</string>
     <string name="cg_problem_not_found_title">No game found</string>
     <string name="cg_problem_not_found_body">Check the code with your friend. Their game may have ended.</string>
     <string name="cg_problem_friend_ended_body">They ended it before you got in. Ask them for a new code if they host again.</string>

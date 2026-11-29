@@ -587,7 +587,11 @@ fun problemWords(problem: Problem, host: Boolean, hostName: DisplayName?, mode: 
         Problem.MenusUnavailable -> Res.string.cg_problem_menus_title to Res.string.cg_problem_menus_body
         Problem.MenusBlocked -> Res.string.cg_problem_menus_blocked_title to Res.string.cg_problem_menus_blocked_body
         Problem.TookTooLong -> Res.string.cg_problem_slow_title to Res.string.cg_problem_slow_body
-        Problem.CouldNotReach -> (if (hostName != null) Res.string.cg_problem_reach_title else Res.string.cg_problem_reach_title_friend) to Res.string.cg_problem_reach_body
+        Problem.CouldNotReach -> when {
+            host -> Res.string.cg_problem_reach_host_title to Res.string.cg_problem_reach_host_body
+            hostName != null -> Res.string.cg_problem_reach_title to Res.string.cg_problem_reach_body
+            else -> Res.string.cg_problem_reach_title_friend to Res.string.cg_problem_reach_body
+        }
         Problem.GameNotFound -> Res.string.cg_problem_not_found_title to Res.string.cg_problem_not_found_body
         Problem.FriendEnded -> (if (hostName != null) Res.string.cg_friend_ended_title else Res.string.cg_friend_ended_title_friend) to Res.string.cg_problem_friend_ended_body
         Problem.InviteNotWorking -> Res.string.cg_problem_invite_title to Res.string.cg_problem_invite_body
