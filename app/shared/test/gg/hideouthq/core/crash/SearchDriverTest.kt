@@ -110,6 +110,21 @@ class SearchDriverTest {
     }
 
     @Test
+    fun aCheckBeforeModsGoBackLeavesAnUnansweredLaunchAlone() = runTest {
+        val watched = crashedOnce()
+        watched.watch.act(CrashAction.FindTheMod)
+        watched.settle()
+        watched.play()
+        watched.end()
+        assertEquals(RoundStep.AskDidItCrash, assertIs<CrashDialog.Round>(watched.watch.dialog.value).step)
+        watched.watch.awaitReapplyAllowed()
+        watched.settle()
+        val still = assertIs<CrashDialog.Round>(watched.watch.dialog.value)
+        assertEquals(RoundStep.AskDidItCrash, still.step, "nothing answered the question")
+        assertEquals(1, still.number)
+    }
+
+    @Test
     fun aLaunchItCannotSetUpSaysWhyAndTriesAgain() = runTest {
         val watched = crashedOnce()
         val record = watched.world.records.first()

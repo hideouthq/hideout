@@ -326,7 +326,10 @@ class CrashWatch(
         if (journal.pending == null) advance(journal) else prepare(journal)
     }
 
-    /** A launch of the search ended: its own dump, or none after long enough, answers it; anything else asks or tries again. */
+    /**
+     * A launch of the search ended: its own dump, or none after long enough, answers it; anything else asks or tries
+     * again. Without a game seen running, as at start or when the put-back check looks, only a new dump says anything.
+     */
     private suspend fun roundEnded(journal: SearchJournal, session: Seen?, fresh: List<DumpFile>, root: GameRoot): Boolean {
         val on = journal.pending ?: return false
         val newest = fresh.maxByOrNull { it.stamp.modifiedAt }
@@ -345,10 +348,7 @@ class CrashWatch(
             }
             return true
         }
-        if (session == null) {
-            published.value = round(journal, RoundStep.ReadyToStart)
-            return true
-        }
+        if (session == null) return true
         val played = clock.now() - session.at
         if (played.inWholeMilliseconds >= journal.playForMs) advance(journal.answered(on, false))
         else published.value = round(journal, RoundStep.AskDidItCrash, played.inWholeSeconds.toInt())
