@@ -66,8 +66,11 @@ sealed interface CrashDialog {
     /** The search found [mods]: one, or several that crash only together. */
     data class Found(val mods: List<Culprit.Mod>) : CrashDialog
 
-    /** It still crashed with every mod off. */
-    data class NotAMod(val repro: Repro) : CrashDialog
+    /**
+     * It still crashed with every one of Hideout's mods off. [foreign] are the sets Hideout did not install that load
+     * from `addons`, which the search never turns off.
+     */
+    data class NotAMod(val repro: Repro, val foreign: List<String> = emptyList()) : CrashDialog
 
     /** The search is over but the player's own profile is not active again, for [problem]; its answer waits until it is. */
     data class ProfileNotBack(val problem: LibraryProblem) : CrashDialog
@@ -332,7 +335,7 @@ class CrashWatch(
         val titles = (library.state.value.library as? LibraryStatus.Ready)?.records.orEmpty().associate { it.installId to it.title }
         when (step) {
             is Step.Found -> published.value = CrashDialog.Found(journal.all.filter { it in step.mods }.map { Culprit.Mod(it, titles[it] ?: it) })
-            Step.NotAMod -> published.value = CrashDialog.NotAMod(journal.repro)
+            Step.NotAMod -> published.value = CrashDialog.NotAMod(journal.repro, library.state.value.mountedNow().orEmpty().mapNotNull { (it.by as? Mounted.Foreign)?.name })
             is Step.Run, null -> close()
         }
         return true

@@ -61,6 +61,11 @@
     <string name="crash_button_turn_off_together">Turn them off</string>
     <string name="crash_not_a_mod_title">It’s not a mod</string>
     <string name="crash_not_a_mod">Deadlock crashed even with every mod off, so a mod isn’t the cause. Your profile is back as it was. Verifying the game’s files in Steam may help.</string>
+    <string name="crash_not_a_mod_foreign_title">It’s not one of Hideout’s mods</string>
+    <plurals name="crash_not_a_mod_foreign">
+        <item quantity="one">Deadlock crashed even with all of Hideout’s mods off. %1$s in the addons folder stayed on, since Hideout didn’t install it, so it may be the cause. Your profile is back as it was.</item>
+        <item quantity="other">Deadlock crashed even with all of Hideout’s mods off. %1$s in the addons folder stayed on, since Hideout didn’t install them, so one of them may be the cause. Your profile is back as it was.</item>
+    </plurals>
     <string name="crash_profile_not_back_title">Your profile isn’t back yet</string>
     <string name="crash_profile_not_back">The search is over, but Hideout couldn’t switch back to your own profile. %1$s Hideout tells you what it found once it has. It tries again the next time it starts.</string>
 </resources>

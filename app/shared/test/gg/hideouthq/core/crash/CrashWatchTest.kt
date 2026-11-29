@@ -327,6 +327,21 @@ class CrashWatchTest {
     }
 
     @Test
+    fun aGamePlayedWithoutModsBlamesNoMod() = runTest {
+        val hud = TestMod("hud", "HUDlock", 11, mapOf("panorama/layout/hud.vxml_c" to "hud".encodeToByteArray()))
+        val watched = Watched(this, listOf(hud))
+        watched.start()
+        assertNull(watched.library.launch(modded = false) {})
+        watched.settle()
+        assertEquals(ModLoading.Off(1, vanilla = true), watched.library.state.value.loading)
+        watched.play()
+        val real = CrashFixtures.gameDump("proton/panorama-layout-broken")
+        val unlisted = FixtureDump(real.fileName, real.comment.lines().filterNot { Regex("""\d+\([0-9.]+\):\s+GAME\s+""").containsMatchIn(it) }.joinToString("\n"), real.fault, real.sizeBytes, real.writtenAt)
+        watched.end(unlisted)
+        assertEquals(Blame.Unattributed(Why.NoModHoldsIt, canSearch = false), watched.report.blame, "the game loaded none of the mods")
+    }
+
+    @Test
     fun aChunkTheGameCouldNotReadLeavesSteamAlone() = runTest {
         val watched = Watched(this, listOf(neon))
         watched.start()

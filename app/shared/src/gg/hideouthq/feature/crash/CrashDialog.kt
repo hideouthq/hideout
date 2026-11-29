@@ -99,6 +99,8 @@ import gg.hideouthq.resources.crash_none_custom_game
 import gg.hideouthq.resources.crash_none_game_file
 import gg.hideouthq.resources.crash_none_no_mods
 import gg.hideouthq.resources.crash_not_a_mod
+import gg.hideouthq.resources.crash_not_a_mod_foreign
+import gg.hideouthq.resources.crash_not_a_mod_foreign_title
 import gg.hideouthq.resources.crash_not_a_mod_title
 import gg.hideouthq.resources.crash_profile_not_back
 import gg.hideouthq.resources.crash_profile_not_back_title
@@ -127,6 +129,7 @@ import gg.hideouthq.resources.crash_title_damaged_file
 import gg.hideouthq.resources.crash_title_suspect
 import gg.hideouthq.resources.notice_try_again
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -194,7 +197,12 @@ private fun contentOf(dialog: CrashDialog, library: LibraryState, cover: (String
     is CrashDialog.Round -> roundContent(dialog)
     is CrashDialog.Found -> foundContent(dialog, library, cover)
     is CrashDialog.NotAMod -> Content(
-        stringResource(Res.string.crash_not_a_mod_title), listOf(stringResource(Res.string.crash_not_a_mod)), null,
+        stringResource(if (dialog.foreign.isEmpty()) Res.string.crash_not_a_mod_title else Res.string.crash_not_a_mod_foreign_title),
+        listOf(
+            if (dialog.foreign.isEmpty()) stringResource(Res.string.crash_not_a_mod)
+            else pluralStringResource(Res.plurals.crash_not_a_mod_foreign, dialog.foreign.size, listed(dialog.foreign)),
+        ),
+        null,
         listOf(DialogButton(stringResource(Res.string.crash_button_ok), CrashAction.Dismiss, ButtonVariant.Primary)), null,
     )
     is CrashDialog.ProfileNotBack -> Content(
@@ -241,8 +249,7 @@ private fun roundContent(round: CrashDialog.Round): Content {
 private fun foundContent(found: CrashDialog.Found, library: LibraryState, cover: (String) -> String?): Content {
     val fixes = found.mods.mapNotNull { fixFor(it, library) }
     val one = found.mods.singleOrNull()
-    val quoted = found.mods.map { "“${it.title}”" }
-    val names = "${quoted.dropLast(1).joinToString()} and ${quoted.last()}"
+    val names = listed(found.mods.map { "“${it.title}”" })
     val buttons = if (fixes.isEmpty()) listOf(DialogButton(stringResource(Res.string.crash_button_ok), CrashAction.Dismiss, ButtonVariant.Primary)) else listOf(
         DialogButton(stringResource(Res.string.crash_button_not_now), CrashAction.Dismiss, ButtonVariant.Text),
         DialogButton(
@@ -330,6 +337,8 @@ private fun fixLabel(fixes: List<Fix>, report: CrashReport): String {
         null -> stringResource(Res.string.crash_button_fix_all, fixes.size)
     }
 }
+
+private fun listed(names: List<String>): String = if (names.size < 2) names.joinToString() else "${names.dropLast(1).joinToString()} and ${names.last()}"
 
 @Composable
 private fun resourceLabel(path: String): String =

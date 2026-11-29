@@ -7,6 +7,7 @@ import gg.hideouthq.core.library.Leftover
 import gg.hideouthq.core.library.LibraryState
 import gg.hideouthq.core.library.LibraryStatus
 import gg.hideouthq.core.library.ManifestRecord
+import gg.hideouthq.core.library.ModLoading
 import gg.hideouthq.core.library.Mount
 import gg.hideouthq.core.library.Mounted
 import gg.hideouthq.core.library.ReinstallFrom
@@ -81,7 +82,11 @@ class World internal constructor(val library: LibraryState, val provenance: Prov
 
     val root: GameRoot? get() = (library.game as? GameStatus.Ready)?.root
 
-    val mounts: List<Mount> = library.mountedNow().orEmpty()
+    /**
+     * What the game loaded from the loading folders: nothing when it started while `gameinfo.gi` did not load them, as
+     * when played without mods. Read after the crash, how `gameinfo.gi` stands now says nothing of how it stood then.
+     */
+    val mounts: List<Mount> = if (provenance == Provenance.FrozenAtStart && library.loading is ModLoading.Off) emptyList() else library.mountedNow().orEmpty()
 
     /** A hosted or joined custom game stages the game's files its own way. */
     val customGame: Boolean get() = library.sessionHold != null

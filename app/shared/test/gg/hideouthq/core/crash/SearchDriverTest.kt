@@ -1,6 +1,7 @@
 package gg.hideouthq.core.crash
 
 import gg.hideouthq.core.data.CacheStorage
+import gg.hideouthq.core.data.fake.FakeVpk
 import gg.hideouthq.core.data.fake.MemoryStorage
 import gg.hideouthq.core.library.LibraryStatus
 import gg.hideouthq.core.library.relativePath
@@ -96,6 +97,16 @@ class SearchDriverTest {
         assertEquals(CrashDialog.NotAMod(Repro("new_player_basics", 42)), watched.watch.dialog.value)
         assertEquals(1, watched.profiles.profiles.size)
         assertEquals(setOf("a", "b", "c", "d"), watched.on)
+    }
+
+    @Test
+    fun aCrashWithEveryModOffNamesTheFilesHideoutDidNotInstall() = runTest {
+        val foreign = mapOf("pak05_dir.vpk" to FakeVpk.of(mapOf("materials/z.vtex_c" to byteArrayOf(3))))
+        val watched = crashedOnce(Watched(this, mods, world = CrashLibrary(mods, foreign)))
+        watched.watch.act(CrashAction.FindTheMod)
+        watched.settle()
+        watched.launch(emptySet())
+        assertEquals(CrashDialog.NotAMod(Repro("new_player_basics", 42), foreign = listOf("pak05_dir.vpk")), watched.watch.dialog.value, "it stayed on for every launch")
     }
 
     @Test
