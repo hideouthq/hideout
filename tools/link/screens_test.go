@@ -470,6 +470,38 @@ func TestTheHostsOwnGameReadsItsOwnScreen(t *testing.T) {
 	}
 }
 
+func TestEveryPlayerSeesTheGamePauseAndResume(t *testing.T) {
+	address := freeTCPAddress(t)
+	m := startMatch(t, "--steam-id", strconv.FormatUint(accountA, 10), "--screen-listen", address)
+	own := dialGame(t, fmt.Sprintf("127.0.0.1:%d", m.port))
+	own.exchange(fmt.Sprintf("join %d", accountA))
+	b := m.join(accountB)
+	pages := []*pageReader{openPage(t, address, originOf(m.page)), m.pageOf(b)}
+	pages[0].until(markText(accountA))
+	pages[1].until(markText(accountB))
+
+	for _, step := range []string{"pause", "resume", "pause"} {
+		own.exchange(step)
+		for i, page := range pages {
+			if !page.pausedBecomes(step == "pause") {
+				t.Fatalf("after %s, player %d's screen never showed paused = %v", step, i, step == "pause")
+			}
+		}
+	}
+}
+
+func (r *pageReader) pausedBecomes(paused bool) bool {
+	for deadline := time.Now().Add(eventWait); time.Now().Before(deadline); time.Sleep(10 * time.Millisecond) {
+		r.mu.Lock()
+		last := r.last
+		r.mu.Unlock()
+		if last != nil && last.GetPaused() == paused {
+			return true
+		}
+	}
+	return false
+}
+
 func TestOnlyTheGamesPageReadsTheScreen(t *testing.T) {
 	m := startMatch(t)
 	a := m.join(accountA)
@@ -516,11 +548,11 @@ func applyFrames(t testing.TB, stream io.Reader, screen *guestScreen, frames *in
 		if err != nil {
 			t.Fatal(err)
 		}
-		changes, reset, err := decodeFrame(chunk)
+		changes, reset, paused, err := decodeFrame(chunk)
 		if err != nil {
 			t.Fatal(err)
 		}
-		screen.mirror.Apply(changes, reset, false)
+		screen.mirror.Apply(changes, reset, paused)
 		*frames++
 	}
 }
@@ -752,13 +784,13 @@ func TestFramesSurviveTheWireAndBadOnesAreRefused(t *testing.T) {
 		"b": {Reset_: true, Generation: 7, Set: []*ui.Node{{Id: "n", Kind: ui.Kind_KIND_LABEL, Text: "é"}}},
 		"a": {Removed: []string{"x"}},
 	}
-	frame, err := encodeFrame(changes, true)
+	frame, err := encodeFrame(changes, true, true)
 	if err != nil {
 		t.Fatal(err)
 	}
-	decoded, reset, err := decodeFrame(frame)
-	if err != nil || !reset || len(decoded) != 2 {
-		t.Fatalf("decoded %v, reset %v, %v", decoded, reset, err)
+	decoded, reset, paused, err := decodeFrame(frame)
+	if err != nil || !reset || !paused || len(decoded) != 2 {
+		t.Fatalf("decoded %v, reset %v, paused %v, %v", decoded, reset, paused, err)
 	}
 	for mod, change := range changes {
 		if !change.EqualVT(decoded[mod]) {
@@ -768,7 +800,7 @@ func TestFramesSurviveTheWireAndBadOnesAreRefused(t *testing.T) {
 	for cut := 2; cut < len(frame); cut++ {
 		decodeFrame(frame[:cut])
 	}
-	if _, _, err := decodeFrame(nil); err == nil {
+	if _, _, _, err := decodeFrame(nil); err == nil {
 		t.Error("an empty frame was accepted")
 	}
 	huge := binary.BigEndian.AppendUint32(nil, maxChunk+1)

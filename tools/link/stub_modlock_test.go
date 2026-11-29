@@ -133,6 +133,8 @@ func runStubModlock(port string) {
 				panic(err)
 			}
 			show(sender.slot, &ui.Change{Set: []*ui.Node{{Id: fields[1], Kind: ui.Kind_KIND_LABEL, Text: markerOf(sender.account) + " " + strings.Repeat("é", count)}}})
+		case fields[0] == "pause" || fields[0] == "resume":
+			say(&control.HostEvent{Body: &control.HostEvent_Paused{Paused: &control.GamePaused{Paused: fields[0] == "pause"}}})
 		case fields[0] == "leave" && sender != nil:
 			say(&control.HostEvent{Body: &control.HostEvent_Left{Left: &control.PlayerLeft{Slot: sender.slot}}})
 			delete(players, address)

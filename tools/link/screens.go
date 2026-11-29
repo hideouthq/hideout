@@ -31,7 +31,8 @@ const (
 	screenRetry = time.Second
 	maxChunk    = 16 << 20
 
-	frameReset byte = 1
+	frameReset  byte = 1
+	framePaused byte = 2
 )
 
 type greeting struct {
@@ -115,6 +116,8 @@ func (f *screenFeed) take(raw []byte) bool {
 			f.screens.Handle(event)
 		}
 		return true
+	case event.GetPaused() != nil:
+		f.screens.Handle(event)
 	}
 	return false
 }
@@ -187,8 +190,8 @@ func (f *screenFeed) serveGuest(conn net.Conn) {
 	var lastFrame time.Time
 	for reset := true; ; reset = false {
 		screen, _, changed := f.screens.Player(account)
-		if changes := modlock.Changes(sent, screen); reset || len(changes) != 0 {
-			frame, err := encodeFrame(changes, reset)
+		if changes := modlock.Changes(sent, screen); reset || len(changes) != 0 || screen.GetPaused() != sent.GetPaused() {
+			frame, err := encodeFrame(changes, reset, screen.GetPaused())
 			if err != nil {
 				fmt.Fprintln(os.Stderr, "screens:", err)
 				return
@@ -270,11 +273,11 @@ func (g *guestScreen) read(conn net.Conn, account uint64) error {
 		if err != nil {
 			return err
 		}
-		changes, reset, err := decodeFrame(chunk)
+		changes, reset, paused, err := decodeFrame(chunk)
 		if err != nil {
 			return err
 		}
-		g.mirror.Apply(changes, reset, false)
+		g.mirror.Apply(changes, reset, paused)
 	}
 }
 
@@ -304,10 +307,13 @@ func readChunk(r io.Reader) ([]byte, error) {
 	return chunk, err
 }
 
-func encodeFrame(changes map[string]*ui.Change, reset bool) ([]byte, error) {
+func encodeFrame(changes map[string]*ui.Change, reset, paused bool) ([]byte, error) {
 	var flags byte
 	if reset {
-		flags = frameReset
+		flags |= frameReset
+	}
+	if paused {
+		flags |= framePaused
 	}
 	frame := []byte{flags}
 	for _, mod := range slices.Sorted(maps.Keys(changes)) {
@@ -323,9 +329,9 @@ func encodeFrame(changes map[string]*ui.Change, reset bool) ([]byte, error) {
 	return frame, nil
 }
 
-func decodeFrame(frame []byte) (map[string]*ui.Change, bool, error) {
+func decodeFrame(frame []byte) (changes map[string]*ui.Change, reset, paused bool, err error) {
 	if len(frame) == 0 {
-		return nil, false, errors.New("an empty frame")
+		return nil, false, false, errors.New("an empty frame")
 	}
 	rest := bytes.NewReader(frame[1:])
 	field := func() ([]byte, error) {
@@ -340,21 +346,21 @@ func decodeFrame(frame []byte) (map[string]*ui.Change, bool, error) {
 		_, err = io.ReadFull(rest, value)
 		return value, err
 	}
-	changes := make(map[string]*ui.Change)
+	changes = make(map[string]*ui.Change)
 	for rest.Len() > 0 {
 		mod, err := field()
 		if err != nil {
-			return nil, false, err
+			return nil, false, false, err
 		}
 		value, err := field()
 		if err != nil {
-			return nil, false, err
+			return nil, false, false, err
 		}
 		change := &ui.Change{}
 		if err := change.UnmarshalVT(value); err != nil {
-			return nil, false, err
+			return nil, false, false, err
 		}
 		changes[string(mod)] = change
 	}
-	return changes, frame[0]&frameReset != 0, nil
+	return changes, frame[0]&frameReset != 0, frame[0]&framePaused != 0, nil
 }
