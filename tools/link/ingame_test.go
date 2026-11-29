@@ -295,20 +295,7 @@ func TestAShadowStartsFromTheLayoutThatWouldLoadWithoutHideout(t *testing.T) {
 	stock := stockLayouts(t)
 	modded := func(panel string) string {
 		layout := bytes.Replace(stock[overlaySource].Data, []byte("<CitadelTooltipManager"), []byte(`<Panel id="`+panel+`" />`+"\n\t\t<CitadelTooltipManager"), 1)
-		compiled, err := s2panorama.CompileTree("mod", fstest.MapFS{overlaySource: {Data: layout}}, nil)
-		if err != nil {
-			t.Fatal(err)
-		}
-		path := filepath.Join(t.TempDir(), "pak01_dir.vpk")
-		file, err := os.Create(path)
-		if err != nil {
-			t.Fatal(err)
-		}
-		defer file.Close()
-		if err := vpk.Write(file, compiled); err != nil {
-			t.Fatal(err)
-		}
-		return path
+		return modLayer(t, fstest.MapFS{overlaySource: {Data: layout}})
 	}
 	first, second := modded("FirstMod"), modded("SecondMod")
 	out := filepath.Join(t.TempDir(), "menus.part")
@@ -329,6 +316,54 @@ func TestAShadowStartsFromTheLayoutThatWouldLoadWithoutHideout(t *testing.T) {
 	}
 	if err := json.Unmarshal([]byte(said[0].Raw), &built); err != nil || !slices.Equal(built.Shadows, []string{overlayLayout, popupLayout, playLayout}) {
 		t.Errorf("built names the layouts it holds copies of as %v, want the overlay, popup and Play page: %s", built.Shadows, said[0].Raw)
+	}
+}
+
+// modLayer writes a mod's pack holding layouts, compiled as the game loads them.
+func modLayer(t testing.TB, layouts fstest.MapFS) string {
+	t.Helper()
+	compiled, err := s2panorama.CompileTree("mod", layouts, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	path := filepath.Join(t.TempDir(), "pak01_dir.vpk")
+	file, err := os.Create(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer file.Close()
+	if err := vpk.Write(file, compiled); err != nil {
+		t.Fatal(err)
+	}
+	return path
+}
+
+func TestAPlayPageHideoutCannotPatchLeavesOnlyThePlayCardOut(t *testing.T) {
+	const playSource = "panorama/layout/citadel_db_page_play.xml"
+	layer := modLayer(t, fstest.MapFS{playSource: {Data: []byte(`<root><CitadelPlayPage class="DashboardPage"><Panel id="ModdedPlay" /></CitadelPlayPage></root>`)}})
+	out := filepath.Join(t.TempDir(), "menus.part")
+	said, code := runVerb(t, "menus", "--game", writeStockGame(t, stockLayouts(t)), "--renderer", writeRenderer(t), "--page", "https://menus.example/bridge/", "--screen-port", "29700", "--layer", layer, "--out", out)
+	if code != 0 || len(said) != 2 || said[0].Type != "built" || said[1].Reason != "done" {
+		t.Fatalf("exit %d, said %v", code, said)
+	}
+	files := readPack(t, out)
+	for name, want := range map[string]string{overlayLayout: "scripts/hideout/boot.vjs", popupLayout: "scripts/hideout/popup.vjs", newsCompiled: "scripts/hideout/escmenu.vjs"} {
+		if layout := decompiled(t, files, name); !strings.Contains(layout, want) {
+			t.Errorf("%s lacks %s:\n%s", name, want, layout)
+		}
+	}
+	if files[playLayout] != nil {
+		t.Errorf("the pack holds a Play page, which would hide the mod's:\n%s", decompiled(t, files, playLayout))
+	}
+	var built struct {
+		Shadows   []string          `json:"shadows"`
+		Unpatched map[string]string `json:"unpatched"`
+	}
+	if err := json.Unmarshal([]byte(said[0].Raw), &built); err != nil || built.Unpatched[playLayout] == "" {
+		t.Errorf("built does not say why it left the Play page alone: %s", said[0].Raw)
+	}
+	if !slices.Contains(built.Shadows, playLayout) {
+		t.Errorf("built stops following the Play page, so a fix to the mod would not bring the card back: %s", said[0].Raw)
 	}
 }
 

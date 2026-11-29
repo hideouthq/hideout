@@ -558,11 +558,11 @@ class DesktopCustomGamesTest {
         assertEquals(FolderRead.NotAMode, runBlocking { games.readFolder(root.resolve("bebop").pathString) })
     }
 
-    private fun writesPack(token: String? = Token, shadows: List<String> = emptyList()) = """
+    private fun writesPack(token: String? = Token, shadows: List<String> = emptyList(), unpatched: Map<String, String> = emptyMap()) = """
         out=""; last=""
         for a in "${'$'}@"; do [ "${'$'}last" = "--out" ] && out="${'$'}a"; last="${'$'}a"; done
         echo pack > "${'$'}out"
-        ${token?.let { "echo '{\"type\":\"built\",\"token\":\"$it\",\"shadows\":${Json.encodeToString(shadows)}}'" }.orEmpty()}
+        ${token?.let { "echo '{\"type\":\"built\",\"token\":\"$it\",\"shadows\":${Json.encodeToString(shadows)},\"unpatched\":${Json.encodeToString(unpatched)}}'" }.orEmpty()}
         echo '{"type":"stopped","reason":"done"}'
     """.trimIndent()
 
@@ -605,6 +605,15 @@ class DesktopCustomGamesTest {
     private fun updateGameTo(revision: Long) {
         Files.createDirectories(Path.of(game.path, "game", "citadel"))
         Files.writeString(Path.of(game.path, "game", "citadel", "steam.inf"), "SourceRevision=$revision\n")
+    }
+
+    @Test
+    fun aPlayPageTheMenusLeftAloneIsLoggedAndTheRestShips() {
+        val renderer = rendererHere('c')
+        val play = "panorama/layout/citadel_db_page_play.vxml_c"
+        val games = games(writesPack(shadows = listOf(play), unpatched = mapOf(play to "want one styles block, found 0")))
+        assertNotNull(runBlocking { games.menus(game, renderer, rebuild = true, inGame = true) }?.inGame, "the in-game menus still ship")
+        assertTrue(logs.any { play in it && "found 0" in it }, "logged: $logs")
     }
 
     @Test

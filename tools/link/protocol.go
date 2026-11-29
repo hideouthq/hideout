@@ -22,8 +22,10 @@ type Region struct {
 
 type Built struct {
 	Token string `json:"token,omitempty"`
-	// Shadows are the game's layouts the pack holds its own copies of, compiled names.
+	// Shadows are the game's layouts the pack holds its own copies of, compiled names, and those in Unpatched.
 	Shadows []string `json:"shadows,omitempty"`
+	// Unpatched holds why the pack left out each optional shadow, so the game loads its own layout there.
+	Unpatched map[string]string `json:"unpatched,omitempty"`
 }
 
 type Regions struct {

@@ -31,6 +31,8 @@ func ingameSources() fs.FS {
 type shadow struct {
 	layout  string
 	scripts []string
+	// optional is a layout the other menus work without, so a copy that fails leaves the game's own in place.
+	optional bool
 }
 
 var shadows = []shadow{
@@ -43,8 +45,9 @@ var shadows = []shadow{
 		scripts: []string{"file://{resources}/scripts/hideout/config.js", "file://{resources}/scripts/hideout/popup.js"},
 	},
 	{
-		layout:  "panorama/layout/citadel_db_page_play.xml",
-		scripts: []string{"file://{resources}/scripts/hideout/play.js"},
+		layout:   "panorama/layout/citadel_db_page_play.xml",
+		scripts:  []string{"file://{resources}/scripts/hideout/play.js"},
+		optional: true,
 	},
 }
 
@@ -65,8 +68,9 @@ type IngameConfig struct {
 	Token string `json:"token"`
 }
 
-// ingameFiles ships nothing raw, since a raw include crashes the game when its layout opens.
-func ingameFiles(stock *vpk.Archive, layers []*vpk.Archive, sources fs.FS, cfg IngameConfig) (fstest.MapFS, error) {
+// ingameFiles ships nothing raw, since a raw include crashes the game when its layout opens. unpatched names each
+// optional layout it left out, compiled, with why.
+func ingameFiles(stock *vpk.Archive, layers []*vpk.Archive, sources fs.FS, cfg IngameConfig) (files fstest.MapFS, unpatched map[string]string, err error) {
 	own := fstest.MapFS{}
 	if err := fs.WalkDir(sources, ".", func(name string, entry fs.DirEntry, err error) error {
 		if err != nil || !entry.Type().IsRegular() {
@@ -76,36 +80,51 @@ func ingameFiles(stock *vpk.Archive, layers []*vpk.Archive, sources fs.FS, cfg I
 		own[name] = &fstest.MapFile{Data: data, Mode: 0o644}
 		return err
 	}); err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	config, err := json.Marshal(struct {
 		Protocol int `json:"protocol"`
 		IngameConfig
 	}{ingameProtocol, cfg})
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
 	generated := fstest.MapFS{configScript: {Data: []byte("var HideoutConfig = " + string(config) + ";\n"), Mode: 0o644}}
+	unpatched = map[string]string{}
 	for _, s := range shadows {
 		compiled, _ := s2panorama.Compiled(s.layout)
-		data, err := firstHolding(compiled, layers, stock).ReadFile(compiled)
-		if err != nil {
-			return nil, fmt.Errorf("read the game's %s: %w", compiled, err)
+		layout, err := shadowed(firstHolding(compiled, layers, stock), compiled, s.scripts)
+		switch {
+		case err != nil && s.optional:
+			unpatched[compiled] = err.Error()
+		case err != nil:
+			return nil, nil, err
+		default:
+			generated[s.layout] = &fstest.MapFile{Data: []byte(layout), Mode: 0o644}
 		}
-		layout, err := s2panorama.Decompile(data)
-		if err != nil {
-			return nil, fmt.Errorf("read the game's %s: %w", compiled, err)
-		}
-		if layout, err = withScripts(layout, s.scripts...); err != nil {
-			return nil, fmt.Errorf("the game's %s: %w", compiled, err)
-		}
-		generated[s.layout] = &fstest.MapFile{Data: []byte(layout), Mode: 0o644}
 	}
 	tree, err := merged(own, generated)
 	if err != nil {
-		return nil, err
+		return nil, nil, err
 	}
-	return s2panorama.CompileTree("hideout", tree, stock.ReadFile)
+	files, err = s2panorama.CompileTree("hideout", tree, stock.ReadFile)
+	return files, unpatched, err
+}
+
+// shadowed reads the compiled layout from a pack and adds scripts to it.
+func shadowed(from *vpk.Archive, compiled string, scripts []string) (string, error) {
+	data, err := from.ReadFile(compiled)
+	if err != nil {
+		return "", fmt.Errorf("read the game's %s: %w", compiled, err)
+	}
+	layout, err := s2panorama.Decompile(data)
+	if err != nil {
+		return "", fmt.Errorf("read the game's %s: %w", compiled, err)
+	}
+	if layout, err = withScripts(layout, scripts...); err != nil {
+		return "", fmt.Errorf("the game's %s: %w", compiled, err)
+	}
+	return layout, nil
 }
 
 // withNewsScripts adds newsScripts after the renderer's own script in its news layout.

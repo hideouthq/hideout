@@ -70,6 +70,7 @@ internal class GamesFolder(private val helper: Path, private val workFolder: Pat
             Files.deleteIfExists(part)
             return@locked null
         }
+        ran.unpatched.forEach { (layout, why) -> log("Custom games: the menus leave the game's $layout as it is: $why") }
         val built = want.copy(inGame = want.inGame?.copy(layouts = sourcesOf(game, layers, ran.shadows)))
         Files.createDirectories(root.resolve(MenusFolder))
         Files.move(part, root.resolve(MenusFolder).resolve(PackFile), StandardCopyOption.REPLACE_EXISTING)
@@ -219,11 +220,12 @@ internal class GamesFolder(private val helper: Path, private val workFolder: Pat
             devSession = dev?.booleanOrNull,
             token = built?.text("token")?.let(PackToken::parse),
             shadows = (built?.get("shadows") as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.takeIf { it.isString }?.content },
+            unpatched = (built?.get("unpatched") as? JsonObject).orEmpty().mapNotNull { (layout, why) -> (why as? JsonPrimitive)?.takeIf { it.isString }?.let { layout to it.content } }.toMap(),
         )
     }
 
-    /** [devSession] is whether a Modlock development session's block was live, null when there was none. */
-    private class Ran(val done: Boolean, val held: List<String>, val message: String?, val devSession: Boolean? = null, val token: PackToken? = null, val shadows: List<String> = emptyList())
+    /** [devSession] is whether a Modlock development session's block was live, null when there was none. [unpatched] holds why the helper left each optional layout of [shadows] as the game has it. */
+    private class Ran(val done: Boolean, val held: List<String>, val message: String?, val devSession: Boolean? = null, val token: PackToken? = null, val shadows: List<String> = emptyList(), val unpatched: Map<String, String> = emptyMap())
 
     private fun rootOf(game: GameRoot): Path = Path.of(game.path, "game", GameInfoPatch.CustomGamesFolder)
 

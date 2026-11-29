@@ -72,7 +72,7 @@ func writeMenus(cfg MenusConfig) (Built, error) {
 			return Built{}, err
 		}
 		built.Token = newPackToken()
-		ingame, err := ingameFiles(stock, layers, cfg.Ingame, IngameConfig{Port: cfg.IngamePort, Page: page, Token: built.Token})
+		ingame, unpatched, err := ingameFiles(stock, layers, cfg.Ingame, IngameConfig{Port: cfg.IngamePort, Page: page, Token: built.Token})
 		if err != nil {
 			return Built{}, err
 		}
@@ -86,6 +86,7 @@ func writeMenus(cfg MenusConfig) (Built, error) {
 			compiled, _ := s2panorama.Compiled(s.layout)
 			built.Shadows = append(built.Shadows, compiled)
 		}
+		built.Unpatched = unpatched
 	}
 	file, err := os.Create(cfg.Out)
 	if err != nil {
