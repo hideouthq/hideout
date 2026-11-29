@@ -1,6 +1,6 @@
-"""Crash the real Deadlock under Proton on ms02 on purpose and record everything it leaves behind.
+"""Crash the real Deadlock under Proton on purpose and record everything it leaves behind.
 
-Needs a `hv up --mode live --steam real` run (verify-hideout) and the live-game lock. Each run plants at most one mod set as
+Needs the hv test harness, whose script CRASHLAB_HV names, a `hv up --mode live --steam real` run and the live-game lock. Each run plants at most one mod set as
 game/citadel/addons/pakNN_dir.vpk, launches through the run's Steam, triggers the scenario, waits for the game to end,
 collects artifacts into build/crashlab/<run-id>/ and puts the game folder back.
 
@@ -29,14 +29,10 @@ import minidump  # noqa: E402
 import mods  # noqa: E402
 
 
-def main_checkout():
-    common = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--git-common-dir"], capture_output=True, text=True).stdout.strip()
-    return Path(common).resolve().parent
-
-
 os.environ.setdefault("HV_REPO", str(REPO))
-HV_PATH = Path(os.environ.get("CRASHLAB_HV", main_checkout() / ".claude/skills/verify-hideout/scripts/hv"))
-hv = importlib.machinery.SourceFileLoader("hv", str(HV_PATH)).load_module()
+if not os.environ.get("CRASHLAB_HV"):
+    raise SystemExit("set CRASHLAB_HV to the path of the hv test-harness script")
+hv = importlib.machinery.SourceFileLoader("hv", os.environ["CRASHLAB_HV"]).load_module()
 
 STEAM = Path.home() / ".steam/debian-installation"
 GAME = STEAM / "steamapps/common/Deadlock"
@@ -556,7 +552,7 @@ def main():
     r.add_argument("--menu-wait", type=int, help="wait this many seconds for the menu instead of reading console.log (runs without -condebug)")
     r.add_argument("--launch", default="steam://rungameid/1422450", help="the steam:// URL the run's Steam is handed")
     r.set_defaults(func=cmd_run)
-    o = sub.add_parser("launch-options", help="with Steam closed, print or set Deadlock's launch options in ms02's Steam")
+    o = sub.add_parser("launch-options", help="with Steam closed, print or set Deadlock's launch options in this machine's Steam")
     o.add_argument("value", nargs="?")
     o.set_defaults(func=cmd_launch_options)
     sub.add_parser("folder-state").set_defaults(func=cmd_folder_state)

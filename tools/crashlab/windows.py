@@ -1,8 +1,9 @@
-"""Crash the real Deadlock on ms02's Windows VM (hideout-dev-win) on purpose and record everything it leaves behind.
+"""Crash the real Deadlock on a Windows VM on purpose and record everything it leaves behind.
 
-Needs the VM up with the Arc, Steam signed in, Deadlock's launch options with -condebug (`hw steam-setup`), no deadlock.exe
-running, and the live-game lock. Hideout is not involved. Each run plants at most one mod set as addons\\pakNN_dir.vpk, launches
-through Steam, triggers the scenario, waits, collects into build/crashlab/<run-id>/ and puts the game folder back.
+Needs the hw Windows test harness, whose script CRASHLAB_HW names, the VM up with the Arc, Steam signed in, Deadlock's
+launch options with -condebug (`hw steam-setup`), no deadlock.exe running, and the live-game lock. Hideout is not involved.
+Each run plants at most one mod set as addons\\pakNN_dir.vpk, launches through Steam, triggers the scenario, waits,
+collects into build/crashlab/<run-id>/ and puts the game folder back.
 
 ~/dev-win/venv/bin/python tools/crashlab/windows.py run <scenario> [--repeat N]
 """
@@ -25,13 +26,10 @@ import minidump  # noqa: E402
 import mods  # noqa: E402
 
 
-def main_checkout():
-    common = subprocess.run(["git", "-C", str(REPO), "rev-parse", "--git-common-dir"], capture_output=True, text=True).stdout.strip()
-    return Path(common).resolve().parent
-
-
 os.environ.setdefault("HW_REPO", str(REPO))
-hw = importlib.machinery.SourceFileLoader("hw", str(main_checkout() / ".claude/skills/verify-hideout-windows/scripts/hw")).load_module()
+if not os.environ.get("CRASHLAB_HW"):
+    raise SystemExit("set CRASHLAB_HW to the path of the hw Windows test-harness script")
+hw = importlib.machinery.SourceFileLoader("hw", os.environ["CRASHLAB_HW"]).load_module()
 
 SHARE = Path.home() / "dev-win/shared/crashlab"
 SHARE_UNC = r"\\host.lan\Data\crashlab"
