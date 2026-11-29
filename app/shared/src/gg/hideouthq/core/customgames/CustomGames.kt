@@ -609,9 +609,14 @@ class CustomGames(
                 null -> null
             }?.let(PublicUsageMode::from)
             val playRole = if (role is Role.Host) UsagePlayRole.Host else UsagePlayRole.Guest
+            val listed = when (role) {
+                is Role.Host -> role.mode.origin is ModeOrigin.Feed
+                is Role.Guest -> role.offer?.content is OfferContent.Feed
+                null -> false
+            }
             if (role != null && !run.entered) {
                 run.entered = true
-                analytics?.entered(playRole, listed = mode != null)
+                analytics?.entered(playRole, listed)
             }
             if (mode != null && run.play == null) run.play = analytics?.beginPlay(mode, playRole)
             run.play?.setPlaying(playing)

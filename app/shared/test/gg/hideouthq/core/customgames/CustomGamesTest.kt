@@ -334,6 +334,25 @@ class CustomGamesTest {
     }
 
     @Test
+    fun aGuestCountsAGameAsListedByWhereItsOfferComesFromAndNamesOnlyAModeItKnows() = scenario {
+        val sent = mutableListOf<UsageEvent>()
+        val analytics = playAnalytics(sent)
+        val offers = listOf(Arena.copy(mode = ModeId("not-in-this-feed")), Arena.copy(content = OfferContent.Host(FakeCustomGamesPlatform.SampleShared)))
+        for (offer in offers) {
+            val run = Run(this, FakeCustomGamesFeed(), analytics = analytics)
+            run.opened()
+            run.joinUntilLinked(offer)
+            run.link.say(LinkEvent.Linked)
+            run.link.say(LinkEvent.Fetched)
+            run.settle()
+            assertEquals(OwnGame.In, assertIs<Session.Playing>(run.session).own)
+            run.games.stop(); run.settle()
+        }
+        assertEquals(listOf(UsageEvent.Entered(UsagePlayRole.Guest, listed = true), UsageEvent.Entered(UsagePlayRole.Guest, listed = false)), sent.filterIsInstance<UsageEvent.Entered>())
+        assertTrue(sent.none { it is UsageEvent.PlayStarted }, "a mode this computer can't resolve is not named")
+    }
+
+    @Test
     fun disabledCustomGamePlayDoesNotResumeWhenSharingIsEnabledMidSession() = scenario {
         val sent = mutableListOf<UsageEvent>()
         val analytics = playAnalytics(sent)
