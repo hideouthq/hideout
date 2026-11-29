@@ -3,6 +3,7 @@ package gg.hideouthq.core.crash
 import gg.hideouthq.core.data.FileStamp
 import gg.hideouthq.core.library.GameRoot
 import gg.hideouthq.core.library.GameStatus
+import gg.hideouthq.core.library.InstalledSet
 import gg.hideouthq.core.library.Leftover
 import gg.hideouthq.core.library.LibraryState
 import gg.hideouthq.core.library.LibraryStatus
@@ -96,7 +97,22 @@ class World internal constructor(val library: LibraryState, val provenance: Prov
     internal val hasMods: Boolean get() = mounts.any { it.by is Mounted.Managed }
 }
 
-internal class Lookups(val index: suspend (Mounted) -> ResourceIndex, val check: suspend (List<CheckedSet>, Depth) -> IntegrityReport)
+/** One mod's set as the game mounted it. */
+internal class MountedSet(val record: ManifestRecord, val set: InstalledSet)
+
+/** [check] reads the sets where the library places them as it checks; null when one no longer holds the bytes it held as the game ran. */
+internal class Lookups(val index: suspend (Mounted) -> ResourceIndex, val check: suspend (List<MountedSet>, Depth) -> IntegrityReport?)
+
+/**
+ * [sets] where [records] place them now, which a reorder or a mod turned off since may have moved; null once any of
+ * them holds other bytes than it did, or is gone. A set without a directory has nothing to check.
+ */
+internal fun placedNow(sets: List<MountedSet>, records: List<ManifestRecord>): List<CheckedSet>? = sets.mapNotNull { mounted ->
+    val record = records.firstOrNull { it.installId == mounted.record.installId && it.gameRoot == mounted.record.gameRoot } ?: return null
+    val set = record.sets.firstOrNull { it.key == mounted.set.key && it.files == mounted.set.files } ?: return null
+    val files = record.filesOf(set).associate { it.part to it.relativePath(record) }
+    CheckedSet(record.installId, files[VpkPart.Directory] ?: return@mapNotNull null, files.mapNotNull { (part, path) -> (part as? VpkPart.Chunk)?.let { it.index to path } }.toMap())
+}
 
 internal suspend fun blame(dump: Dump, world: World, how: Lookups): Blame {
     fun none(why: Why) = Blame.Unattributed(why, world.hasMods)
@@ -143,16 +159,14 @@ private suspend fun winner(resource: ResourcePath, world: World, how: Lookups): 
 private suspend fun checked(world: World, how: Lookups, depths: List<Depth>): Blame {
     val sets = world.mounts.mapNotNull { mount ->
         val by = mount.by as? Mounted.Managed ?: return@mapNotNull null
-        val record = world.records.firstOrNull { it.installId == by.installId } ?: return@mapNotNull null
-        val files = record.filesOf(record.set(by.set)).associate { it.part to it.relativePath(record) }
-        CheckedSet(record.installId, files[VpkPart.Directory] ?: return@mapNotNull null, files.mapNotNull { (part, path) -> (part as? VpkPart.Chunk)?.let { it.index to path } }.toMap())
+        world.records.firstOrNull { it.installId == by.installId }?.let { MountedSet(it, it.set(by.set)) }
     }
     if (sets.isEmpty()) return Blame.Unattributed(Why.NoModsOn, false)
     var incomplete = false
     for (depth in depths) {
-        val report = how.check(sets, depth)
+        val report = how.check(sets, depth) ?: return Blame.Unattributed(Why.ChangedSince, true)
         if (report is IntegrityReport.Partial) incomplete = true
-        val damaged = sets.map { it.installId }.distinct().filter { it in report.damaged }.mapNotNull { id -> world.records.firstOrNull { it.installId == id } }
+        val damaged = sets.map { it.record.installId }.distinct().filter { it in report.damaged }.mapNotNull { id -> world.records.firstOrNull { it.installId == id } }
         if (damaged.isNotEmpty()) {
             val mods = damaged.map { Culprit.Mod(it.installId, it.title) }
             return Blame.Damaged(mods.first(), report.damaged.getValue(mods.first().installId), mods.drop(1))

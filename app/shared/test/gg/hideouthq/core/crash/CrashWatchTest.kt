@@ -236,6 +236,25 @@ class CrashWatchTest {
     }
 
     @Test
+    fun aCheckAfterAReorderReadsEachModWhereItIsNow() = runTest {
+        val truncated = FakeVpk.of(mapOf("scripts/heroes.vdata_c" to ByteArray(64))).copyOf(40)
+        val watched = Watched(this, listOf(TestMod("fine", "Fine", 11), TestMod("moved", "Moved", 12), TestMod("cut", "Cut Short", 13, installed = truncated)))
+        watched.start()
+        watched.play()
+        watched.library.reorder(watched.library.state.value.orderView!!, listOf("moved", "fine", "cut"))
+        watched.settle()
+        val dump = CrashFixtures.gameDump("proton/vpk-tree-truncated")
+        var reads = 0
+        watched.dumps.reading = { if (reads++ < 2) DumpRead.StillWriting else DumpRead.Present(dump.parts) }
+        watched.end(dump)
+        watched.settle()
+        val records = (watched.library.state.value.library as LibraryStatus.Ready).records
+        val slots = records.associate { record -> record.installId to record.sets.mapNotNull(record::numberOf).single().value }
+        assertTrue(slots.getValue("moved") != 12, "the reorder moved the sets once Deadlock closed: $slots")
+        assertEquals(Blame.Damaged(Culprit.Mod("cut", "Cut Short"), Damage.TreeUnreadable), watched.report.blame, "Moved is whole wherever it is now")
+    }
+
+    @Test
     fun aCrashThatNamesAModHoldsTheAutomaticPutBackUntilThePlayerAnswers() = withViewModels { viewModels ->
         val watched = Watched(this, listOf(neon, TestMod("other", "Other", 12)))
         val shell = viewModels.keep(ShellViewModel(watched.library, FakeGameLauncher(), crashes = watched.watch))

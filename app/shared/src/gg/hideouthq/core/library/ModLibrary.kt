@@ -2892,6 +2892,12 @@ class ModLibrary(
     fun refreshLeftovers(): Job = leftoverLook?.takeIf { it.isActive }
         ?: scope.launch { underLock { (state.value.game as? GameStatus.Ready)?.let { onListing(it.root) } } }.also { leftoverLook = it }
 
+    /** Runs [read] with every record as its files are placed, while no change of the library's files can start, so it finds each file where its record says. */
+    suspend fun <T> readingPlaced(read: suspend (List<ManifestRecord>) -> T): T {
+        librarySetup.join()
+        return libraryMutex.withLock { read(ledger.manifest.records) }
+    }
+
     @Volatile
     private var leftoverLook: Job? = null
 

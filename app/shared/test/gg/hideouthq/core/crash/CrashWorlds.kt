@@ -71,7 +71,7 @@ internal class CrashLibrary(val mods: List<TestMod>, foreign: Map<String, ByteAr
 
     fun lookups(state: LibraryState, budget: Budget = Budget()): Lookups {
         val records = World(state, World.Provenance.ReadNow).records
-        return Lookups({ indexes.of(it, records, root) }, { sets, depth -> files.integrity.verify(root, sets, depth, budget) })
+        return Lookups({ indexes.of(it, records, root) }, { sets, depth -> placedNow(sets, records)?.let { files.integrity.verify(root, it, depth, budget) } })
     }
 }
 

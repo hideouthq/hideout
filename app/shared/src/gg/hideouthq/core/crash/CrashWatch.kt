@@ -475,7 +475,11 @@ class CrashWatch(
     /** The files a blame reads; one that fails to read leaves its index unread or its check cut short, so the dialog still answers. */
     private fun lookups(root: GameRoot, world: World) = Lookups(
         index = { by -> readOr(ResourceIndex.Unavailable) { indexes?.of(by, world.records, root) ?: ResourceIndex.Unavailable } },
-        check = { sets, depth -> readOr(IntegrityReport.Partial(emptyMap(), 0, sets.size)) { integrity.verify(root, sets, depth) } },
+        check = { sets, depth ->
+            readOr<IntegrityReport?>(IntegrityReport.Partial(emptyMap(), 0, sets.size)) {
+                library.readingPlaced { records -> placedNow(sets, records)?.let { integrity.verify(root, it, depth) } }
+            }
+        },
     )
 
     private suspend fun <T> readOr(unread: T, read: suspend () -> T): T = try {
