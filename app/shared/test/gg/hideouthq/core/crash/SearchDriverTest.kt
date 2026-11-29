@@ -1,12 +1,14 @@
 package gg.hideouthq.core.crash
 
 import gg.hideouthq.core.library.LibraryStatus
+import gg.hideouthq.core.library.relativePath
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.seconds
@@ -105,6 +107,28 @@ class SearchDriverTest {
         watched.watch.act(CrashAction.DidItCrash(false))
         watched.settle()
         assertEquals(2, (watched.watch.dialog.value as CrashDialog.Round).number, "answered, it moves on")
+    }
+
+    @Test
+    fun aLaunchItCannotSetUpSaysWhyAndTriesAgain() = runTest {
+        val watched = crashedOnce()
+        val record = watched.world.records.first()
+        val file = record.files.single().relativePath(record)
+        val bytes = watched.world.files.bytes(watched.world.root, file)!!
+        watched.world.files.remove(watched.world.root, file)
+        watched.watch.act(CrashAction.FindTheMod)
+        watched.settle()
+        val stuck = assertIs<CrashDialog.Round>(watched.watch.dialog.value)
+        assertEquals(RoundStep.Preparing, stuck.step)
+        assertNotNull(stuck.problem, "a launch whose mods could not be set up says why instead of waiting forever")
+
+        watched.world.files.putBytes(watched.world.root, file, bytes)
+        watched.watch.act(CrashAction.TryAgain)
+        watched.settle()
+        val ready = assertIs<CrashDialog.Round>(watched.watch.dialog.value)
+        assertEquals(RoundStep.ReadyToStart, ready.step)
+        assertNull(ready.problem)
+        assertEquals(0, watched.on.size)
     }
 
     @Test

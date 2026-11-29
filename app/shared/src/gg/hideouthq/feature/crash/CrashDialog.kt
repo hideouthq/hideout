@@ -55,6 +55,7 @@ import gg.hideouthq.core.library.LibraryState
 import gg.hideouthq.core.library.LibraryStatus
 import gg.hideouthq.core.library.ModLibrary
 import gg.hideouthq.core.ui.AlertModal
+import gg.hideouthq.core.ui.LibraryLabels
 import gg.hideouthq.core.ui.WindowModal
 import gg.hideouthq.core.ui.copyText
 import gg.hideouthq.core.ui.helperOnTopEdge
@@ -101,6 +102,7 @@ import gg.hideouthq.resources.crash_not_a_mod_title
 import gg.hideouthq.resources.crash_round_ask
 import gg.hideouthq.resources.crash_round_ask_title
 import gg.hideouthq.resources.crash_round_body
+import gg.hideouthq.resources.crash_round_not_set_up
 import gg.hideouthq.resources.crash_round_preparing
 import gg.hideouthq.resources.crash_round_profile
 import gg.hideouthq.resources.crash_round_quit
@@ -121,6 +123,7 @@ import gg.hideouthq.resources.crash_title
 import gg.hideouthq.resources.crash_title_damaged
 import gg.hideouthq.resources.crash_title_damaged_file
 import gg.hideouthq.resources.crash_title_suspect
+import gg.hideouthq.resources.notice_try_again
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -208,12 +211,18 @@ private fun roundContent(round: CrashDialog.Round): Content {
     )
     val ready = round.step == RoundStep.ReadyToStart
     val repro = round.repro.map?.let { stringResource(Res.string.crash_round_repro_map, round.repro.secondsIn, it) } ?: stringResource(Res.string.crash_round_repro, round.repro.secondsIn)
-    val body = if (ready) "${stringResource(Res.string.crash_round_body, round.modsOn, round.modsTotal)} $repro" else stringResource(Res.string.crash_round_preparing)
+    val body = when {
+        ready -> "${stringResource(Res.string.crash_round_body, round.modsOn, round.modsTotal)} $repro"
+        round.problem != null -> stringResource(Res.string.crash_round_not_set_up, LibraryLabels.problem(round.problem))
+        else -> stringResource(Res.string.crash_round_preparing)
+    }
+    val next = if (round.problem != null) DialogButton(stringResource(Res.string.notice_try_again), CrashAction.TryAgain, ButtonVariant.Primary)
+    else DialogButton(stringResource(Res.string.crash_button_start), null, ButtonVariant.Primary, HideoutIcons.Play, enabled = ready)
     return Content(
         stringResource(Res.string.crash_round_title, round.number, round.estimate),
         listOf(body, "${stringResource(Res.string.crash_round_quit, round.repro.secondsIn + 30)} ${stringResource(Res.string.crash_round_profile)}"),
         null,
-        listOf(stop, DialogButton(stringResource(Res.string.crash_button_start), null, ButtonVariant.Primary, HideoutIcons.Play, enabled = ready)),
+        listOf(stop, next),
         null,
     )
 }

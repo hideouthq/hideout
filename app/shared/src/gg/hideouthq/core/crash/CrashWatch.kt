@@ -5,6 +5,7 @@ import gg.hideouthq.core.library.ChoiceSync
 import gg.hideouthq.core.library.GameActivity
 import gg.hideouthq.core.library.GameRoot
 import gg.hideouthq.core.library.GameStatus
+import gg.hideouthq.core.library.LibraryProblem
 import gg.hideouthq.core.library.LibraryState
 import gg.hideouthq.core.library.LibraryStatus
 import gg.hideouthq.core.library.ModLibrary
@@ -49,8 +50,14 @@ sealed interface CrashDialog {
 
     data class Ready(val report: CrashReport) : CrashDialog
 
-    /** Launch [number] of about [estimate] in the search for the mods behind a crash, with [modsOn] of the [modsTotal] mods on. */
-    data class Round(val number: Int, val estimate: Int, val modsOn: Int, val modsTotal: Int, val step: RoundStep, val repro: Repro, val playedSeconds: Int = 0) : CrashDialog
+    /**
+     * Launch [number] of about [estimate] in the search for the mods behind a crash, with [modsOn] of the [modsTotal] mods
+     * on. [problem] is why the library could not set those mods up yet, while it is [RoundStep.Preparing].
+     */
+    data class Round(
+        val number: Int, val estimate: Int, val modsOn: Int, val modsTotal: Int, val step: RoundStep, val repro: Repro,
+        val playedSeconds: Int = 0, val problem: LibraryProblem? = null,
+    ) : CrashDialog
 
     /** The search found [mods]: one, or several that crash only together. */
     data class Found(val mods: List<Culprit.Mod>) : CrashDialog
@@ -109,6 +116,9 @@ sealed interface CrashAction {
     data class DidItCrash(val crashed: Boolean) : CrashAction
 
     data object StopSearching : CrashAction
+
+    /** Sets up a launch of the search again after it could not be. */
+    data object TryAgain : CrashAction
 }
 
 @Serializable
@@ -204,6 +214,7 @@ class CrashWatch(
                                 loaded().search?.let { restore(it) }
                                 close()
                             }
+                            CrashAction.TryAgain -> if (shownNow.problem != null) library.retryChoices()
                             else -> Unit
                         }
                         is CrashDialog.Found -> {
@@ -283,10 +294,16 @@ class CrashWatch(
         published.value = round
         val scratch = ProfileId(journal.scratch)
         for (id in journal.all) library.setMembership(scratch, id, id in on)
-        scope.launch {
-            library.state.first { it.choiceSync == ChoiceSync.Settled && !it.saving }
-            mutex.withLock { if (published.value == round) published.value = round.copy(step = RoundStep.ReadyToStart) }
-        }
+        scope.launch { library.state.first { state -> mutex.withLock { setUp(round.number, state) } } }
+    }
+
+    /** Follows the library setting up launch [number]: ready once its files reach the choices, saying why while they can't. True once there is nothing more to follow. */
+    private fun setUp(number: Int, state: LibraryState): Boolean {
+        val shownNow = published.value as? CrashDialog.Round ?: return true
+        if (shownNow.number != number || shownNow.step != RoundStep.Preparing) return true
+        val ready = state.choiceSync == ChoiceSync.Settled && !state.saving
+        published.value = if (ready) shownNow.copy(step = RoundStep.ReadyToStart, problem = null) else shownNow.copy(problem = (state.choiceSync as? ChoiceSync.Failed)?.problem)
+        return ready
     }
 
     private fun round(journal: SearchJournal, step: RoundStep, played: Int = 0) = CrashDialog.Round(

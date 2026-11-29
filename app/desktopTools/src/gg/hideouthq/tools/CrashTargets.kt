@@ -49,6 +49,7 @@ internal val crashTargets: List<Target> = listOf(
     Target("crash_no_mod", 1440, 900) { CrashApp(Crash.NoMod) },
     Target("crash_no_mod_narrow", 840, 700, scale = 1f) { CrashApp(Crash.NoMod) },
     Target("crash_search_round", 1440, 900, interact = { clickLabel("Find the mod for me"); advance(1_500) }) { CrashApp(Crash.NoMod, everyFile = true) },
+    Target("crash_search_round_not_set_up", 1440, 900, interact = { clickLabel("Find the mod for me"); advance(1_500) }) { CrashApp(Crash.NoMod) },
     Target("crash_found", 1440, 900) { SearchApp(Searched.Found) },
     Target("crash_found_together", 1440, 900) { SearchApp(Searched.FoundTogether) },
     Target("crash_not_a_mod", 1440, 900) { SearchApp(Searched.NotAMod) },

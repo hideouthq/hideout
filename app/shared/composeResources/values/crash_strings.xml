@@ -42,6 +42,7 @@
     <string name="crash_close">Close</string>
     <string name="crash_round_title">Finding the cause: launch %1$d of about %2$d</string>
     <string name="crash_round_preparing">Hideout is setting up your mods for this launch.</string>
+    <string name="crash_round_not_set_up">Hideout couldn’t set up your mods for this launch. %1$s</string>
     <string name="crash_round_body">%1$d of the %2$d mods that were on are on for this launch. Start Deadlock and do what you did before it crashed.</string>
     <string name="crash_round_repro_map">Last time it stopped about %1$d seconds in, on %2$s.</string>
     <string name="crash_round_repro">Last time it stopped about %1$d seconds in.</string>
