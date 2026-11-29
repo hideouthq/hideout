@@ -334,18 +334,19 @@ class Run:
         info["state_flags_before"] = state_flags()
         gameinfo_text = GAMEINFO.read_bytes()
         before, offsets = snapshot(), log_offsets()
+        addons_existed = ADDONS.exists()
         planted = []
         by_slot = self.spec.get("mods") or ({self.slot: self.spec["mod"]} if self.spec.get("mod") else {})
-        for slot, mod in by_slot.items():
-            mod_set, what = mods.build(GAME, mod)
-            planted += mods.plant(ADDONS, mod_set, slot)
-            info.setdefault("mods", {})[f"pak{slot:02d}"] = what
-        if planted:
-            GAMEINFO.write_bytes(patched_gameinfo(gameinfo_text.decode()).encode())
-            info["mod"] = "; ".join(f"{k}: {v}" for k, v in info["mods"].items())
-            info["planted"] = [p.name for p in planted]
-        self.sampler.start()
         try:
+            for slot, mod in by_slot.items():
+                mod_set, what = mods.build(GAME, mod)
+                mods.plant(ADDONS, mod_set, slot, planted)
+                info.setdefault("mods", {})[f"pak{slot:02d}"] = what
+            if planted:
+                GAMEINFO.write_bytes(patched_gameinfo(gameinfo_text.decode()).encode())
+                info["mod"] = "; ".join(f"{k}: {v}" for k, v in info["mods"].items())
+                info["planted"] = [p.name for p in planted]
+            self.sampler.start()
             self.mark("launch", detail=self.launch)
             subprocess.run([hv.STEAM_BIN, self.launch], env=self.steam_env(), capture_output=True, timeout=60)
             started = wait_for(lambda: game_alive(self.state), 240)
@@ -358,11 +359,14 @@ class Run:
             except Exception as e:  # noqa: BLE001 - a screenshot is evidence, not a step that may stop the run
                 print(f"  screenshot: {e}")
         finally:
-            self.sampler.stop.set()
-            self.sampler.join()
+            if self.sampler.is_alive():
+                self.sampler.stop.set()
+                self.sampler.join()
             for p in planted:
                 p.unlink(missing_ok=True)
-            if planted:
+            if not addons_existed and ADDONS.is_dir() and not any(ADDONS.iterdir()):
+                ADDONS.rmdir()
+            if GAMEINFO.read_bytes() != gameinfo_text:
                 GAMEINFO.write_bytes(gameinfo_text)
             if not hv.steam_procs(self.state["id"]):
                 print("  Steam is gone; starting the run's Steam again")

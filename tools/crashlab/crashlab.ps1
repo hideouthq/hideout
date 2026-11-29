@@ -90,14 +90,14 @@ switch ($Command) {
     if (Test-Path "$keep\gameinfo.gi") { throw "an earlier plant was not restored: $keep\gameinfo.gi exists" }
     $files = @(Get-ChildItem -LiteralPath $from -Filter "pak*.vpk")
     foreach ($f in $files) { if (Test-Path "$citadel\addons\$($f.Name)") { throw "addons\$($f.Name) already exists" } }
+    $text = [IO.File]::ReadAllText("$citadel\gameinfo.gi")
+    $line = "`t`t`tGame`t`t`t`tcitadel`r`n"
+    if (-not $text.Contains("citadel/addons") -and -not $text.Contains($line)) { throw "gameinfo.gi has no 'Game citadel' line" }
     Copy-Item -LiteralPath "$citadel\gameinfo.gi" "$keep\gameinfo.gi"
     @("addons_existed=$(Test-Path "$citadel\addons")") + @($files | % { "file=$($_.Name)" }) | Set-Content "$keep\state.txt"
     New-Item -ItemType Directory "$citadel\addons" -Force | Out-Null
     foreach ($f in $files) { Copy-Item -LiteralPath $f.FullName "$citadel\addons\$($f.Name)" }
-    $text = [IO.File]::ReadAllText("$citadel\gameinfo.gi")
-    $line = "`t`t`tGame`t`t`t`tcitadel`r`n"
     if (-not $text.Contains("citadel/addons")) {
-      if (-not $text.Contains($line)) { throw "gameinfo.gi has no 'Game citadel' line" }
       $i = $text.IndexOf($line)
       $block = "`t`t`t// Hideout start`r`n`t`t`tGame`t`t`t`tcitadel/addons`r`n`t`t`tMod`t`t`t`tcitadel`r`n`t`t`tWrite`t`t`t`tcitadel`r`n`t`t`t// Hideout end`r`n"
       $text = $text.Substring(0, $i) + $block + $text.Substring($i)

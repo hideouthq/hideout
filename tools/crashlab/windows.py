@@ -200,15 +200,16 @@ class Run:
         vmrun = f"{VMDIR}\\{self.id}"
         subprocess.run(hw.SSH + [f"New-Item -ItemType Directory '{vmrun}' -Force | Out-Null"], capture_output=True)
         ps("snapshot", f"{vmrun}\\before.txt")
-        if self.spec.get("mod"):
-            mod_set, what = mods.build(LINUX_GAME, self.spec["mod"])
-            info["planted"] = [p.name for p in mods.plant(SHARE / self.id, mod_set, self.slot)]
-            print("  " + " ".join(ps("plant", f"{SHARE_UNC}\\{self.id}")))
-            info["mod"] = what
-        sampler = subprocess.Popen(hw.SSH + ["Set-ExecutionPolicy -Scope Process Bypass -Force; & " + hw.psquote(SHARE_UNC + r"\crashlab.ps1")
-                                             + f" sample '{vmrun}\\samples.jsonl' '{vmrun}\\stop'"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        start = time.time() + self.offset
+        sampler = None
         try:
+            if self.spec.get("mod"):
+                mod_set, what = mods.build(LINUX_GAME, self.spec["mod"])
+                info["planted"] = [p.name for p in mods.plant(SHARE / self.id, mod_set, self.slot, [])]
+                print("  " + " ".join(ps("plant", f"{SHARE_UNC}\\{self.id}")))
+                info["mod"] = what
+            sampler = subprocess.Popen(hw.SSH + ["Set-ExecutionPolicy -Scope Process Bypass -Force; & " + hw.psquote(SHARE_UNC + r"\crashlab.ps1")
+                                                 + f" sample '{vmrun}\\samples.jsonl' '{vmrun}\\stop'"], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            start = time.time() + self.offset
             time.sleep(3)
             self.mark("launch", "steam://rungameid/1422450")
             hw.vm("gui", r"C:\Program Files (x86)\Steam\steam.exe", "steam://rungameid/1422450")
@@ -218,8 +219,9 @@ class Run:
             time.sleep(30)
             self.shot("after")
         finally:
-            subprocess.run(hw.SSH + [f"New-Item -ItemType File '{vmrun}\\stop' -Force | Out-Null"], capture_output=True)
-            sampler.wait(timeout=60)
+            if sampler:
+                subprocess.run(hw.SSH + [f"New-Item -ItemType File '{vmrun}\\stop' -Force | Out-Null"], capture_output=True)
+                sampler.wait(timeout=60)
             info["restore"] = ps("restore")
             shutil.rmtree(SHARE / self.id, ignore_errors=True)
         info["after"] = ps("info")

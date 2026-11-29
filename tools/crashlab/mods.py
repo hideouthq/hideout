@@ -118,16 +118,16 @@ MODS = ("vpk-garbage", "vpk-truncated", "vpk-tree-scrambled", "vpk-payload-short
         "model-garbage", "model-scrambled", "model-truncated", "panorama-garbage", "panorama-scrambled", "vdata-garbage", "vdata-scrambled")
 
 
-def plant(addons, mod_set, slot):
-    """Writes the set as addons/pak<slot>_dir.vpk (+ _000.vpk) and returns the paths written."""
-    addons.mkdir(exist_ok=True)
-    written = []
-    for part, data in mod_set.items():
-        path = addons / f"pak{slot:02d}_{part}.vpk"
+def plant(addons, mod_set, slot, written):
+    """Writes the set as addons/pak<slot>_dir.vpk (+ _000.vpk), adding each path to `written` before its write starts."""
+    paths = {part: addons / f"pak{slot:02d}_{part}.vpk" for part in mod_set}
+    for path in paths.values():
         if path.exists():
             raise SystemExit(f"{path} exists; crashlab plants only into an empty slot")
-        path.write_bytes(data)
+    addons.mkdir(exist_ok=True)
+    for part, path in paths.items():
         written.append(path)
+        path.write_bytes(mod_set[part])
     return written
 
 
@@ -135,4 +135,4 @@ if __name__ == "__main__":
     s, what = build(sys.argv[1], sys.argv[2])
     out = Path(sys.argv[3])
     out.mkdir(parents=True, exist_ok=True)
-    print(what, plant(out, s, int(sys.argv[4]) if len(sys.argv) > 4 else 11))
+    print(what, plant(out, s, int(sys.argv[4]) if len(sys.argv) > 4 else 11, []))
