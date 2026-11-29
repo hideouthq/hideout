@@ -107,7 +107,6 @@ import gg.hideouthq.resources.crash_round_preparing
 import gg.hideouthq.resources.crash_round_profile
 import gg.hideouthq.resources.crash_round_quit
 import gg.hideouthq.resources.crash_round_repro
-import gg.hideouthq.resources.crash_round_repro_map
 import gg.hideouthq.resources.crash_round_title
 import gg.hideouthq.resources.crash_search_offer
 import gg.hideouthq.resources.crash_steam_checked
@@ -210,7 +209,7 @@ private fun roundContent(round: CrashDialog.Round): Content {
         null,
     )
     val ready = round.step == RoundStep.ReadyToStart
-    val repro = round.repro.map?.let { stringResource(Res.string.crash_round_repro_map, round.repro.secondsIn, it) } ?: stringResource(Res.string.crash_round_repro, round.repro.secondsIn)
+    val repro = stringResource(Res.string.crash_round_repro, round.repro.secondsIn)
     val body = when {
         ready -> "${stringResource(Res.string.crash_round_body, round.modsOn, round.modsTotal)} $repro"
         round.problem != null -> stringResource(Res.string.crash_round_not_set_up, LibraryLabels.problem(round.problem))
