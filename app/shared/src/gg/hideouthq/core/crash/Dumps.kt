@@ -140,7 +140,7 @@ sealed interface PackedAt {
     /** A file in one of the folders Hideout's block loads, at [slot]. The game writes `pak11.vpk` for `pak11_dir.vpk`. */
     data class Loading(val slot: Slot, val part: VpkPart) : PackedAt
 
-    /** Any other file, from `game/` on: the game's own `pak01`, say. */
+    /** Any other file, from `game/` on, such as the game's own `pak01`. */
     data class Elsewhere(val relative: String) : PackedAt
 }
 

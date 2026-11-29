@@ -16,15 +16,15 @@ import gg.hideouthq.core.library.mountedNow
 import gg.hideouthq.core.library.reinstallFrom
 import gg.hideouthq.core.library.relativePath
 
-/** What a crash says about the mods, in four levels that each carry exactly their own evidence. */
+/** What a crash says about the mods, in four levels from proof to nothing. */
 sealed interface Blame {
-    /** 1. The game named a file it could not read, and [culprit] is what mounts at that slot. Proof, not inference. */
+    /** 1. The game named a file it could not read, and [culprit] is what mounts at that slot. Proof. */
     data class Named(val culprit: Culprit, val file: PackedAt.Loading) : Blame
 
     /** 2. The game failed loading [resource], and [culprit] is the lowest slot holding it, the copy the game loads. A suspect. */
     data class Suspect(val culprit: Culprit, val resource: ResourcePath) : Blame
 
-    /** 3. A startup crash the game gave no path for, and a check of the mounted sets just now found [culprit] damaged. */
+    /** 3. A crash the game gave no path for, and a check of the mounted sets just now found [culprit] damaged. */
     data class Damaged(val culprit: Culprit.Mod, val damage: Damage, val alsoDamaged: List<Culprit.Mod> = emptyList()) : Blame
 
     /** 4. Nothing supports blaming a mod. [canSearch]: some of Hideout's mods were on, so the guided search can run. */
@@ -55,8 +55,8 @@ sealed interface Fix {
 }
 
 /**
- * The one button for [culprit], from the library as it is now, so it follows the library: it turns from Turn off into
- * Reinstall once a check finds the files changed, and is gone once the mod is off or uninstalled.
+ * The one button for [culprit], from the library as it is now: Turn off becomes Reinstall once a check finds the files
+ * changed, and the button is gone once the mod is off or uninstalled.
  */
 fun fixFor(culprit: Culprit, library: LibraryState): Fix? {
     val ready = library.library as? LibraryStatus.Ready ?: return null

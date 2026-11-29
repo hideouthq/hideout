@@ -117,7 +117,7 @@ sealed interface CrashAction {
 
     data object StopSearching : CrashAction
 
-    /** Sets up a launch of the search again after it could not be. */
+    /** Retries setting up the search's launch after the library failed to. */
     data object TryAgain : CrashAction
 }
 

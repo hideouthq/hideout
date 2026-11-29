@@ -128,8 +128,8 @@ internal class GamesFolder(private val helper: Path, private val workFolder: Pat
     }
 
     /**
-     * The first folder ahead of the menus with a file of the in-game UI's, whether or not the pack holds that UI now. A Play
-     * page there only hides Hideout's option on it, and the rest still works.
+     * The first folder ahead of the menus with an in-game UI file, whether or not the pack holds that UI now. The Play
+     * page is left out, since a copy ahead only hides Hideout's option on it and the rest still works.
      */
     fun inGameBlockedBy(game: GameRoot): String? = aheadWith(game) { isInGame(it) && it != "panorama/layout/citadel_db_page_play.vxml_c" }
 

@@ -355,7 +355,6 @@ private data class StoredPreferences(
         modCards = ModCardStyle.entries.firstOrNull { it.name == modCards } ?: ModCardStyle.OnImage,
     )
 
-    /** Read as leniently as [appearance]. */
     fun emptyStop() = EmptyStop.entries.firstOrNull { it.name == emptyStop } ?: EmptyStop.Default
 
     fun inGameConsent() = when (inGameUi) {

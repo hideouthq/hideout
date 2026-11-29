@@ -48,7 +48,6 @@ sealed interface Damage {
     data class PayloadMismatch(val resource: ResourcePath) : Damage
 }
 
-/** A file's bytes by position and its size. */
 class Sized(val ranges: Ranges, val size: Long)
 
 /** How much a check has read, against its budget. */

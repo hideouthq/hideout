@@ -199,7 +199,7 @@ class InMemoryGameFiles : GameInventory, ModInstaller, GameConfig {
             bytes(root, "${SetFolder.Addons.path}/$name")?.let { VpkFormat.resources(it, it.size.toLong()) } ?: ResourceIndex.Unavailable
     }
 
-    /** The integrity check over these bytes; [checked] counts the sets it opened. */
+    /** The integrity check over these bytes; [checkedSets] counts the sets it opened. */
     val integrity: IntegrityCheck = object : IntegrityCheck {
         override suspend fun verify(root: GameRoot, sets: List<CheckedSet>, depth: Depth, budget: Budget): IntegrityReport = verifySets(sets, budget) { set, meter ->
             checkedSets++

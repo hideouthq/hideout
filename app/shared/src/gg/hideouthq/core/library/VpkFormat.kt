@@ -97,8 +97,9 @@ object VpkFormat {
     }
 
     /**
-     * Each file the tree lists with where its bytes are: [preload] in the tree, then [length] bytes at [offset] of the
-     * directory file when [chunk] is null, else of that chunk. Null when the tree cannot be read.
+     * Each file the tree lists with where its bytes are: [VpkEntry.preload] in the tree, then [VpkEntry.length] bytes at
+     * [VpkEntry.offset] of the directory file when [VpkEntry.chunk] is null, else of that chunk. Null when the tree cannot
+     * be read.
      */
     fun entries(head: ByteArray, fileSize: Long): List<VpkEntry>? = try {
         val entries = mutableListOf<VpkEntry>()

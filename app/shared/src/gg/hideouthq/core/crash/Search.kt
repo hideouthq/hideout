@@ -22,7 +22,7 @@ internal data class SearchJournal(
     /** A launch that runs this long without a dump ran fine. */
     val playForMs: Long,
     val history: List<TrialResult> = emptyList(),
-    /** The mods on for the launch now set up, once they are. */
+    /** The mods on for the launch being set up or played; null between launches. */
     val pending: Set<String>? = null,
     /** Launches that crashed some other way, which are tried again. */
     val strays: Int = 0,
