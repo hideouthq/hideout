@@ -99,6 +99,8 @@ import gg.hideouthq.resources.crash_none_game_file
 import gg.hideouthq.resources.crash_none_no_mods
 import gg.hideouthq.resources.crash_not_a_mod
 import gg.hideouthq.resources.crash_not_a_mod_title
+import gg.hideouthq.resources.crash_profile_not_back
+import gg.hideouthq.resources.crash_profile_not_back_title
 import gg.hideouthq.resources.crash_round_ask
 import gg.hideouthq.resources.crash_round_ask_title
 import gg.hideouthq.resources.crash_round_body
@@ -193,6 +195,14 @@ private fun contentOf(dialog: CrashDialog, library: LibraryState, cover: (String
     is CrashDialog.NotAMod -> Content(
         stringResource(Res.string.crash_not_a_mod_title), listOf(stringResource(Res.string.crash_not_a_mod)), null,
         listOf(DialogButton(stringResource(Res.string.crash_button_ok), CrashAction.Dismiss, ButtonVariant.Primary)), null,
+    )
+    is CrashDialog.ProfileNotBack -> Content(
+        stringResource(Res.string.crash_profile_not_back_title), listOf(stringResource(Res.string.crash_profile_not_back, LibraryLabels.problem(dialog.problem))), null,
+        listOf(
+            DialogButton(stringResource(Res.string.crash_button_not_now), CrashAction.Dismiss, ButtonVariant.Text),
+            DialogButton(stringResource(Res.string.notice_try_again), CrashAction.TryAgain, ButtonVariant.Primary),
+        ),
+        null,
     )
 }
 

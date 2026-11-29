@@ -1,8 +1,11 @@
 package gg.hideouthq.core.crash
 
+import gg.hideouthq.core.data.CacheStorage
+import gg.hideouthq.core.data.fake.MemoryStorage
 import gg.hideouthq.core.library.LibraryStatus
 import gg.hideouthq.core.library.relativePath
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import java.io.IOException
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
@@ -206,6 +209,62 @@ class SearchDriverTest {
         val ready = assertIs<CrashDialog.Round>(watched.watch.dialog.value)
         assertEquals(1, ready.number)
         assertEquals(RoundStep.ReadyToStart, ready.step)
+    }
+
+    @Test
+    fun theAnswerWaitsUntilTheProfileIsBack() = runTest {
+        val watched = crashedOnce()
+        val original = watched.profiles.active
+        watched.watch.act(CrashAction.FindTheMod)
+        watched.settle()
+        watched.world.store.refuse = { "the disk is full" }
+        watched.launch(emptySet())
+        assertIs<CrashDialog.ProfileNotBack>(watched.watch.dialog.value)
+        assertTrue(watched.profiles.active != original)
+
+        watched.world.store.refuse = { null }
+        watched.watch.act(CrashAction.TryAgain)
+        watched.settle()
+        assertEquals(CrashDialog.NotAMod(Repro("new_player_basics", 42)), watched.watch.dialog.value)
+        assertEquals(original, watched.profiles.active)
+        assertEquals(1, watched.profiles.profiles.size)
+    }
+
+    @Test
+    fun aRestartPutsBackAProfileTheSearchCouldNot() = runTest {
+        val storage = CountingStorage()
+        val first = crashedOnce(Watched(this, mods, storage))
+        val original = first.profiles.active
+        first.watch.act(CrashAction.FindTheMod)
+        first.settle()
+        first.world.store.refuse = { "the disk is full" }
+        first.launch(emptySet())
+        assertIs<CrashDialog.ProfileNotBack>(first.watch.dialog.value)
+
+        first.world.store.refuse = { null }
+        val again = Watched(this, mods, storage, first.dumps, first.world)
+        again.start()
+        assertEquals(CrashDialog.NotAMod(Repro("new_player_basics", 42)), again.watch.dialog.value)
+        assertEquals(original, again.profiles.active)
+        assertEquals(1, again.profiles.profiles.size)
+    }
+
+    @Test
+    fun aSearchThatCannotBeWrittenDownNeverLeavesTheProfile() = runTest {
+        val disk = object : CacheStorage {
+            val inner = MemoryStorage()
+            var full = false
+            override suspend fun read(name: String): String? = inner.read(name)
+            override suspend fun write(name: String, text: String) = if (full) throw IOException("the disk is full") else inner.write(name, text)
+        }
+        val watched = crashedOnce(Watched(this, mods, CountingStorage(disk)))
+        val original = watched.profiles.active
+        disk.full = true
+        watched.watch.act(CrashAction.FindTheMod)
+        watched.settle()
+        assertEquals(original, watched.profiles.active, "a restart would not know to put it back")
+        assertEquals(1, watched.profiles.profiles.size)
+        assertIs<CrashDialog.Ready>(watched.watch.dialog.value)
     }
 
     @Test

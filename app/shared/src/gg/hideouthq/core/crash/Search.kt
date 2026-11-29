@@ -26,6 +26,8 @@ internal data class SearchJournal(
     val pending: Set<String>? = null,
     /** Launches that crashed some other way, which are tried again. */
     val strays: Int = 0,
+    /** The player stopped it, or another crash ended it: putting their profile back is all that is left, and nothing is announced. */
+    val stopped: Boolean = false,
 )
 
 @Serializable

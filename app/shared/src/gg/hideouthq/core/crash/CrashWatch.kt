@@ -66,6 +66,9 @@ sealed interface CrashDialog {
 
     /** It still crashed with every mod off. */
     data class NotAMod(val repro: Repro) : CrashDialog
+
+    /** The search is over but the player's own profile is not active again, for [problem]; its answer waits until it is. */
+    data class ProfileNotBack(val problem: LibraryProblem) : CrashDialog
 }
 
 /** [GameRunning] shows nothing: the dialog waits behind the game. */
@@ -219,10 +222,7 @@ class CrashWatch(
                             is CrashAction.DidItCrash -> loaded().search?.let { journal ->
                                 if (shownNow.step == RoundStep.AskDidItCrash) journal.pending?.let { advance(journal.answered(it, action.crashed)) }
                             }
-                            CrashAction.StopSearching, CrashAction.Dismiss -> {
-                                loaded().search?.let { restore(it) }
-                                close()
-                            }
+                            CrashAction.StopSearching, CrashAction.Dismiss -> loaded().search?.let { finish(it.copy(pending = null, stopped = true)) } ?: close()
                             CrashAction.TryAgain -> if (shownNow.problem != null) loaded().search?.let { journal ->
                                 library.retryChoices()
                                 prepare(journal)
@@ -234,6 +234,11 @@ class CrashWatch(
                             if (action == CrashAction.Fix || action == CrashAction.Dismiss) close()
                         }
                         is CrashDialog.NotAMod -> if (action == CrashAction.Dismiss) close()
+                        is CrashDialog.ProfileNotBack -> when (action) {
+                            CrashAction.TryAgain -> loaded().search?.let { finish(it) } ?: close()
+                            CrashAction.Dismiss -> close()
+                            else -> Unit
+                        }
                         is CrashDialog.Looking, null -> Unit
                     }
                 }
@@ -258,21 +263,28 @@ class CrashWatch(
     private fun holdsReapply(dialog: CrashDialog?, state: LibraryState): Boolean = when (dialog) {
         is CrashDialog.Looking -> true
         is CrashDialog.Ready -> dialog.report.culprits().any { it is Culprit.Mod && fixFor(it, state) != null }
-        null, is CrashDialog.Round, is CrashDialog.Found, is CrashDialog.NotAMod -> false
+        null, is CrashDialog.Round, is CrashDialog.Found, is CrashDialog.NotAMod, is CrashDialog.ProfileNotBack -> false
     }
 
-    /** Copies the player's profile to a scratch one and runs the first launch there; their own profile is never edited. */
+    /**
+     * Copies the player's profile to a scratch one and runs the first launch there; their own profile is never edited.
+     * The scratch profile is made active only once the journal that leads back from it is saved.
+     */
     private suspend fun begin(report: CrashReport) {
         val book = library.state.value.shownProfiles ?: return
-        val scratch = when (val made = library.createProfile(NewProfile(freeProfileName(SearchProfile, book.profiles), book.nextColour, ProfileSeed.Copy(book.active), activate = true))) {
+        val scratch = when (val made = library.createProfile(NewProfile(freeProfileName(SearchProfile, book.profiles), book.nextColour, ProfileSeed.Copy(book.active), activate = false))) {
             is MutationResult.Done -> made.value
             is MutationResult.Refused -> return log("Couldn't start the search: ${made.problem}")
         }
-        remember(report.dump)
         val journal = SearchJournal(
             report.dump.value, report.signature, report.modsOn, book.active.value, scratch.value, report.repro,
             playForMs = (report.repro.secondsIn.seconds + PlayMore).inWholeMilliseconds,
         )
+        if (!save(loaded().copy(search = journal)) || library.switchProfile(scratch) is MutationResult.Refused) {
+            restore(journal)
+            return log("Couldn't start the search: its journal or profile was not saved")
+        }
+        remember(report.dump)
         log("Finding the mod behind ${report.dump.value} among ${journal.all.size} mods")
         advance(journal)
     }
@@ -286,17 +298,35 @@ class CrashWatch(
                 prepare(next)
             }
             is Step.Found -> {
-                restore(journal)
-                val titles = (library.state.value.library as? LibraryStatus.Ready)?.records.orEmpty().associate { it.installId to it.title }
-                published.value = CrashDialog.Found(journal.all.filter { it in step.mods }.map { Culprit.Mod(it, titles[it] ?: it) })
                 log("The search found ${step.mods.size} mod(s) after ${journal.history.size} launches")
+                finish(journal)
             }
             Step.NotAMod -> {
-                restore(journal)
-                published.value = CrashDialog.NotAMod(journal.repro)
                 log("The search found no mod: it crashed with every mod off")
+                finish(journal)
             }
         }
+    }
+
+    /**
+     * Puts the player's profile back, then says what the search found unless it was stopped; until the profile is back,
+     * says why not, and the journal stays for another try. True once it is back.
+     */
+    private suspend fun finish(journal: SearchJournal): Boolean {
+        save(loaded().copy(search = journal))
+        restore(journal)?.let { problem ->
+            published.value = CrashDialog.ProfileNotBack(problem)
+            log("Couldn't put the profile back after the search: $problem")
+            return false
+        }
+        val step = if (journal.stopped) null else nextStep(journal.all, journal.history)
+        val titles = (library.state.value.library as? LibraryStatus.Ready)?.records.orEmpty().associate { it.installId to it.title }
+        when (step) {
+            is Step.Found -> published.value = CrashDialog.Found(journal.all.filter { it in step.mods }.map { Culprit.Mod(it, titles[it] ?: it) })
+            Step.NotAMod -> published.value = CrashDialog.NotAMod(journal.repro)
+            is Step.Run, null -> close()
+        }
+        return true
     }
 
     private suspend fun prepare(journal: SearchJournal) {
@@ -336,21 +366,22 @@ class CrashWatch(
         journal.history.size + 1, maxOf(launchesFor(journal.all.size), journal.history.size + 1), journal.pending?.size ?: 0, journal.all.size, step, journal.repro, played,
     )
 
-    /** Back to the player's own profile, the scratch one gone; safe to run any number of times. */
-    private suspend fun restore(journal: SearchJournal) {
-        val book = library.state.value.shownProfiles
+    /** Back to the player's own profile, the scratch one gone, then the journal; safe to run any number of times. Null once done, else what stopped it. */
+    private suspend fun restore(journal: SearchJournal): LibraryProblem? {
         val original = ProfileId(journal.original)
         val scratch = ProfileId(journal.scratch)
-        if (book != null && book.active == scratch && book.profiles.any { it.id == original }) library.switchProfile(original)
-        if (library.state.value.shownProfiles?.profiles?.any { it.id == scratch } == true) library.deleteProfile(scratch, offerUndo = false)
+        val book = library.state.value.shownProfiles ?: return LibraryProblem.LibraryUnavailable(null)
+        if (book.active == scratch && book.profiles.any { it.id == original }) (library.switchProfile(original) as? MutationResult.Refused)?.let { return it.problem }
+        if (library.state.value.shownProfiles?.profiles?.any { it.id == scratch } == true) (library.deleteProfile(scratch, offerUndo = false) as? MutationResult.Refused)?.let { return it.problem }
         save(loaded().copy(search = null))
+        return null
     }
 
     private suspend fun resume(journal: SearchJournal) {
         val scratch = ProfileId(journal.scratch)
         val book = library.state.first { it.shownProfiles != null }.shownProfiles!!
-        if (book.profiles.none { it.id == scratch } || book.active != scratch) return restore(journal)
-        if (journal.pending == null) advance(journal) else prepare(journal)
+        if (journal.stopped || book.profiles.none { it.id == scratch } || book.active != scratch) finish(journal)
+        else if (journal.pending == null) advance(journal) else prepare(journal)
     }
 
     /**
@@ -368,10 +399,7 @@ class CrashWatch(
         val newest = fresh.maxByOrNull { it.stamp.modifiedAt }
         if (newest != null) {
             val dump = Dump.parse(newest, readSettled(root, newest).second)
-            if (dump.signature != journal.signature && journal.strays >= MaxStrays) {
-                restore(journal)
-                return false
-            }
+            if (dump.signature != journal.signature && journal.strays >= MaxStrays) return !finish(journal.copy(pending = null, stopped = true))
             save(loaded().copy(handled = loaded().handled + fresh.map { it.name.value }))
             if (dump.signature == journal.signature) advance(journal.answered(on, true))
             else {
@@ -458,14 +486,17 @@ class CrashWatch(
         } ?: CrashRecord(baselineMs = clock.now().toEpochMilliseconds()).also { save(it) }
         ).also { record = it }
 
-    private suspend fun save(next: CrashRecord) {
+    /** True once [next] is on disk; it is the record in memory either way. */
+    private suspend fun save(next: CrashRecord): Boolean {
         record = next
-        try {
+        return try {
             data.write(FileName, Json.encodeToString(next))
+            true
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
             log("Couldn't save the crash record: ${e.message}")
+            false
         }
     }
 
