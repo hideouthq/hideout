@@ -3,9 +3,9 @@ package gg.hideouthq.feature.library
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import gg.hideouthq.core.data.CatalogRepository
-import gg.hideouthq.core.data.cachedModOf
 import gg.hideouthq.core.data.FolderOpener
 import gg.hideouthq.core.data.Preferences
+import gg.hideouthq.core.data.cachedModOf
 import gg.hideouthq.core.library.ChangeStage
 import gg.hideouthq.core.library.ChoiceSync
 import gg.hideouthq.core.library.CitadelPath

@@ -25,6 +25,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import gg.hideouthq.core.customgames.EmptyStop
 import gg.hideouthq.core.designsystem.component.ButtonSize
 import gg.hideouthq.core.designsystem.component.ButtonVariant
 import gg.hideouthq.core.designsystem.component.HideoutButton
@@ -36,7 +37,6 @@ import gg.hideouthq.core.designsystem.theme.HideoutDimens
 import gg.hideouthq.core.designsystem.theme.HideoutTheme
 import gg.hideouthq.core.library.GameStatus
 import gg.hideouthq.core.library.running
-import gg.hideouthq.core.customgames.EmptyStop
 import gg.hideouthq.core.model.Accent
 import gg.hideouthq.core.model.ModCardStyle
 import gg.hideouthq.core.ui.LocalSearchFocus

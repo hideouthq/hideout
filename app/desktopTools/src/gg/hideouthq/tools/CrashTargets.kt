@@ -29,9 +29,9 @@ import gg.hideouthq.core.library.GameRoot
 import gg.hideouthq.core.library.ProfileBook
 import gg.hideouthq.core.library.ProfileColour
 import gg.hideouthq.core.library.ProfileId
-import gg.hideouthq.core.library.relativePath
 import gg.hideouthq.core.library.ResourceIndex
 import gg.hideouthq.core.library.ResourceIndexSource
+import gg.hideouthq.core.library.relativePath
 import gg.hideouthq.core.navigation.Route
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject

@@ -32,13 +32,13 @@ import gg.hideouthq.resources.setting_download_app_updates_description
 import gg.hideouthq.resources.setting_download_app_updates_keywords
 import gg.hideouthq.resources.setting_download_app_updates_title
 import gg.hideouthq.resources.setting_download_folder_keywords
-import gg.hideouthq.resources.setting_empty_stop_description
-import gg.hideouthq.resources.setting_empty_stop_keywords
-import gg.hideouthq.resources.setting_empty_stop_title
 import gg.hideouthq.resources.setting_download_folder_title
 import gg.hideouthq.resources.setting_bug_report_description
 import gg.hideouthq.resources.setting_bug_report_keywords
 import gg.hideouthq.resources.setting_bug_report_title
+import gg.hideouthq.resources.setting_empty_stop_description
+import gg.hideouthq.resources.setting_empty_stop_keywords
+import gg.hideouthq.resources.setting_empty_stop_title
 import gg.hideouthq.resources.setting_host_mode_folders_description
 import gg.hideouthq.resources.setting_ingame_ui_description
 import gg.hideouthq.resources.setting_ingame_ui_keywords

@@ -29,13 +29,13 @@ import androidx.compose.ui.text.SpanStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
+import gg.hideouthq.core.customgames.EmptyStop
 import gg.hideouthq.core.designsystem.component.ButtonSize
 import gg.hideouthq.core.designsystem.component.HideoutButton
 import gg.hideouthq.core.designsystem.component.HideoutIcon
 import gg.hideouthq.core.designsystem.component.HideoutSwitch
 import gg.hideouthq.core.designsystem.component.SegmentedControl
 import gg.hideouthq.core.designsystem.component.SegmentedStyle
-import gg.hideouthq.core.customgames.EmptyStop
 import gg.hideouthq.core.designsystem.icon.HideoutIcons
 import gg.hideouthq.core.designsystem.theme.HideoutDimens
 import gg.hideouthq.core.designsystem.theme.HideoutRadius
@@ -50,8 +50,8 @@ import gg.hideouthq.resources.Res
 import gg.hideouthq.resources.hideout_logo_small
 import gg.hideouthq.resources.setting_empty_stop_minutes
 import gg.hideouthq.resources.setting_empty_stop_off
-import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun SettingsGroup(

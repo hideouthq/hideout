@@ -6,9 +6,9 @@ import gg.hideouthq.core.data.fake.MemoryStorage
 import gg.hideouthq.core.library.LibraryStatus
 import gg.hideouthq.core.library.relativePath
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import java.io.IOException
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runTest
+import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
