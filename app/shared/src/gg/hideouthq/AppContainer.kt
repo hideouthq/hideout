@@ -269,7 +269,7 @@ class AppContainer(
             ).apply { start() }
             library.refuseSessionsWhen { appUpdates.restartBegun }
             val customGames = customGamesPlatform?.let {
-                CustomGames(it, LibrarySessionFiles(library, launcher), customGamesFeed, scope, ports.log, preferences.hostFolders(), analytics, preferences.inGameAnswer(), preferences::answerInGameUi).apply { start() }
+                CustomGames(it, LibrarySessionFiles(library, launcher), customGamesFeed, scope, ports.log, preferences.hostFolders(), analytics, preferences.inGameAnswer(), preferences::answerInGameUi, preferences.emptyStops()).apply { start() }
             }
             scope.launch { prefetchFeaturedRenders(catalog, preferences.preferredHeroes, images) }
             statsService?.let { stats -> scope.launch { followPlayedHeroes(stats, catalog, preferences) } }
@@ -374,7 +374,7 @@ class AppContainer(
                 library.state.modsBusy(), gameScope,
             ).apply { start() }
             library.refuseSessionsWhen { appUpdates.restartBegun }
-            val customGames = CustomGames(customGamesPlatform, LibrarySessionFiles(library, launcher), FakeCustomGamesFeed(answer = CustomGamesFetch.Fresh(customGamesFeed)), gameScope, hostFolders = preferences.hostFolders(), analytics = analytics, inGame = preferences.inGameAnswer(), saveInGame = preferences::answerInGameUi).apply { start() }
+            val customGames = CustomGames(customGamesPlatform, LibrarySessionFiles(library, launcher), FakeCustomGamesFeed(answer = CustomGamesFetch.Fresh(customGamesFeed)), gameScope, hostFolders = preferences.hostFolders(), analytics = analytics, inGame = preferences.inGameAnswer(), saveInGame = preferences::answerInGameUi, emptyStop = preferences.emptyStops()).apply { start() }
             return AppContainer(
                 analytics = analytics,
                 catalog = catalog,
@@ -427,5 +427,7 @@ private fun neverChecking(preferences: Preferences) = AppUpdates(
 )
 
 private fun Preferences.hostFolders() = hostModeFolders.onStart { readHostModeFolders() }.filterNotNull()
+
+private fun Preferences.emptyStops() = emptyStop.onStart { readEmptyStop() }.filterNotNull()
 
 private fun Preferences.inGameAnswer() = inGameUi.onStart { readInGameUi() }.filterNotNull()

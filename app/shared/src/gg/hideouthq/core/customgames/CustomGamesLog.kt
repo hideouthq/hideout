@@ -59,7 +59,7 @@ private fun stageEntered(was: Session, now: Session, game: GameRecord?): String?
     is Session.Restarting -> "restarting Deadlock" + ((was as? Session.RestartNeeded)?.why ?: (was as? Session.SettingUp)?.restartAccepted)?.let { ", ${it.said}" }.orEmpty()
     is Session.HostAdmitting, is Session.GuestAdmitting -> "holding the game's files and staging the mode"
     is Session.HostStarting -> "starting the server"
-    is Session.Hosting -> "live as host on ${now.map}"
+    is Session.Hosting -> "live as host on ${now.map}" + now.empty?.let { ", ${it.said}" }.orEmpty()
     is Session.Finding -> if (now.acceptedBefore != null) "joining the same game again, looking for the host" else "joining a friend's game, looking for the host"
     is Session.Confirming -> "found the host's game, ${now.invite.offer.said(game)}, waiting for the player to confirm"
     is Session.GuestPreparing -> "joining" + (if (was is Session.Confirming) "" else " ${now.invite.offer.said(game)}") + ", getting the mode ready" + accepted(now.restartAccepted)
@@ -79,7 +79,11 @@ private fun stageChanged(was: Session, now: Session): List<String> = buildList {
             if (now.code != null && was.code == null) add("the invite is ready")
             if (now.map != null && now.map != was.map) add("the server loaded ${now.map}")
         }
-        is Session.Hosting -> if (now.map != (was as Session.Hosting).map) add("the server loaded ${now.map}")
+        is Session.Hosting -> {
+            was as Session.Hosting
+            if (now.map != was.map) add("the server loaded ${now.map}")
+            if (now.empty != was.empty) add(now.empty?.said ?: "no longer stopping an empty server")
+        }
         is Session.Finding -> if (now.code != (was as Session.Finding).code) add("looking for a newer invite's host instead")
         is Session.Stopping -> if (now.deadline != (was as Session.Stopping).deadline) add("the helper didn't stop in time, ending it")
         is Session.ReleasingFiles -> {
@@ -91,6 +95,8 @@ private fun stageChanged(was: Session, now: Session): List<String> = buildList {
         else -> Unit
     }
 }
+
+private val EmptyCountdown.said: String get() = "nobody is on the server, stopping it in ${counted(after.inWholeMinutes.toInt(), "minute")} unless someone joins"
 
 private fun accepted(why: RestartReason?): String = why?.let { ", the player agreed to restart Deadlock as ${it.said}" }.orEmpty()
 
@@ -218,6 +224,7 @@ internal val EndReason.said: String
             LateStage.Linking -> "reaching the host"
         }
         EndReason.Interrupted -> "Hideout closed or crashed during it"
+        is EndReason.LeftEmpty -> "nobody was on the server for ${counted(after.inWholeMinutes.toInt(), "minute")}"
     }
 
 private val Refusal.said: String

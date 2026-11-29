@@ -212,6 +212,9 @@ sealed interface Outcome {
 
     data object GameStopped : Outcome
 
+    /** Hideout stopped the host's game after nobody was on its server for [after]. */
+    data class StoppedEmpty(val after: Duration) : Outcome
+
     data object DeadlockUpdated : Outcome
 
     data object FriendEnded : Outcome
@@ -266,7 +269,7 @@ enum class Problem {
 
 /** The one map from an end before the start to what the player is told. Null closes quietly. */
 fun problemOf(reason: EndReason): Problem? = when (reason) {
-    EndReason.PlayerStopped, EndReason.Interrupted, EndReason.GameClosed -> null
+    EndReason.PlayerStopped, EndReason.Interrupted, EndReason.GameClosed, is EndReason.LeftEmpty -> null
     EndReason.GameUpdated -> Problem.DeadlockUpdated
     EndReason.HostEnded -> Problem.FriendEnded
     is EndReason.HostFailed, EndReason.ServerDied, EndReason.HostsGameStopped -> Problem.ArenaFailed
@@ -451,6 +454,7 @@ private fun endedView(reason: EndReason, record: GameRecord, face: ModeFace, mod
         !record.started -> problemOf(reason)?.let { Outcome.CouldNotStart(it, startTrace(reason, record)) } ?: return null
         reason == EndReason.GameUpdated -> Outcome.DeadlockUpdated
         reason == EndReason.PlayerStopped -> if (host) youEnded(record) else Outcome.YouLeft
+        reason is EndReason.LeftEmpty -> Outcome.StoppedEmpty(reason.after)
         host -> Outcome.GameStopped
         reason == EndReason.GameClosed -> Outcome.DeadlockClosed
         reason == EndReason.HostEnded -> Outcome.FriendEnded
@@ -511,7 +515,7 @@ private fun startTrace(reason: EndReason, record: GameRecord): StartTrace? {
             LateStage.HostStarting -> if (record.arenaLoaded) HostStep.OpenToFriends else HostStep.StartServer
             LateStage.Linking -> HostStep.OpenToFriends
         }
-        EndReason.PlayerStopped, EndReason.Interrupted, EndReason.GameClosed, EndReason.GameUpdated, EndReason.HostEnded, EndReason.HostsGameStopped -> return null
+        EndReason.PlayerStopped, EndReason.Interrupted, EndReason.GameClosed, EndReason.GameUpdated, EndReason.HostEnded, EndReason.HostsGameStopped, is EndReason.LeftEmpty -> return null
     }
     val worked = HostStep.entries.takeWhile { it != failed }.filter { it != HostStep.StartServer || record.arenaLoaded }
     return StartTrace(worked, failed, (record.role as? Role.Host)?.mode?.download)

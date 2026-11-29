@@ -3,6 +3,7 @@ package gg.hideouthq.feature.settings
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.text.AnnotatedString
 import gg.hideouthq.core.appupdate.whatsNew
+import gg.hideouthq.core.customgames.EmptyStop
 import gg.hideouthq.core.customgames.InGameConsent
 import gg.hideouthq.core.data.FolderRefusal
 import gg.hideouthq.core.data.InstallDefaults
@@ -105,6 +106,8 @@ internal sealed interface RowControl {
     data class Accent(val selected: gg.hideouthq.core.model.Accent) : RowControl
 
     data class CardStyle(val selected: ModCardStyle) : RowControl
+
+    data class EmptyStop(val selected: gg.hideouthq.core.customgames.EmptyStop, val enabled: Boolean) : RowControl
 
     data object None : RowControl
 }
@@ -248,6 +251,7 @@ private fun live(setting: Setting, state: SettingsUiState, fixed: String?): Live
         SettingId.HideMature -> Live(fixed, RowControl.Switch(state.hideMature ?: false, enabled = state.hideMature != null), note = unsaved)
         SettingId.CustomGames -> Live(fixed, RowControl.Switch(state.customGames ?: false, enabled = state.customGames != null), note = unsaved)
         SettingId.InGameUi -> Live(fixed, RowControl.Switch(state.inGameUi == InGameConsent.Yes, enabled = state.inGameUi != null), note = unsaved)
+        SettingId.EmptyStop -> Live(fixed, RowControl.EmptyStop(state.emptyStop ?: EmptyStop.Default, enabled = state.emptyStop != null), note = unsaved)
         SettingId.HostModeFolders -> Live(fixed, RowControl.Switch(state.hostModeFolders ?: false, enabled = state.hostModeFolders != null), note = unsaved)
         SettingId.WhatsNew -> Live(
             description = state.appUpdate?.takeIf { it.phase.version != null }?.let { headlineLine(whatsNew(it).headline) } ?: fixed,
@@ -300,7 +304,7 @@ private fun spaceUsed(setting: Setting, state: SettingsUiState, busy: Boolean): 
 private fun Setting.button(label: String, enabled: Boolean): RowControl = when (val control = control) {
     is SettingControl.Button -> RowControl.Button(control.action, label, control.variant, enabled)
     SettingControl.GameCard -> RowControl.Button(SettingAction.ChooseGameFolder, label, ButtonVariant.Tonal, enabled)
-    SettingControl.Switch, SettingControl.Accent, SettingControl.CardStyle, SettingControl.None -> RowControl.None
+    SettingControl.Switch, SettingControl.Accent, SettingControl.CardStyle, SettingControl.EmptyStop, SettingControl.None -> RowControl.None
 }
 
 private fun switch(state: SettingsUiState, checked: (InstallDefaults) -> Boolean): RowControl =

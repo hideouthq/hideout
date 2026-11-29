@@ -33,6 +33,9 @@ import gg.hideouthq.core.designsystem.component.ButtonSize
 import gg.hideouthq.core.designsystem.component.HideoutButton
 import gg.hideouthq.core.designsystem.component.HideoutIcon
 import gg.hideouthq.core.designsystem.component.HideoutSwitch
+import gg.hideouthq.core.designsystem.component.SegmentedControl
+import gg.hideouthq.core.designsystem.component.SegmentedStyle
+import gg.hideouthq.core.customgames.EmptyStop
 import gg.hideouthq.core.designsystem.icon.HideoutIcons
 import gg.hideouthq.core.designsystem.theme.HideoutDimens
 import gg.hideouthq.core.designsystem.theme.HideoutRadius
@@ -45,6 +48,9 @@ import gg.hideouthq.feature.settings.SettingRow
 import gg.hideouthq.feature.settings.SettingsActions
 import gg.hideouthq.resources.Res
 import gg.hideouthq.resources.hideout_logo_small
+import gg.hideouthq.resources.setting_empty_stop_minutes
+import gg.hideouthq.resources.setting_empty_stop_off
+import org.jetbrains.compose.resources.stringResource
 import org.jetbrains.compose.resources.painterResource
 
 @Composable
@@ -136,12 +142,13 @@ private fun SettingRowView(
                     enabled = control.enabled,
                     contentPadding = PaddingValues(horizontal = HideoutDimens.Settings.ButtonHorizontalPadding),
                 )
-                is RowControl.Accent, is RowControl.CardStyle, RowControl.None -> Unit
+                is RowControl.Accent, is RowControl.CardStyle, is RowControl.EmptyStop, RowControl.None -> Unit
             }
         }
         when (val control = row.control) {
             is RowControl.Accent -> AccentPicker(control.selected, actions::pickAccent, row.text.title, under)
             is RowControl.CardStyle -> ModCardPicker(control.selected, actions::pickModCards, row.text.title, under)
+            is RowControl.EmptyStop -> EmptyStopPicker(control, actions::pickEmptyStop, under)
             else -> Unit
         }
     }
@@ -214,6 +221,18 @@ internal fun NoteMessage(text: AnnotatedString, modifier: Modifier = Modifier) {
         )
         Text(text, style = HideoutTheme.typography.notice, color = scheme.onSurfaceVariant)
     }
+}
+
+@Composable
+private fun EmptyStopPicker(control: RowControl.EmptyStop, onPick: (EmptyStop) -> Unit, modifier: Modifier) {
+    val off = stringResource(Res.string.setting_empty_stop_off)
+    val labels = EmptyStop.entries.associateWith { stop -> stop.after?.let { stringResource(Res.string.setting_empty_stop_minutes, it.inWholeMinutes.toInt()) } ?: off }
+    SegmentedControl(
+        EmptyStop.entries, control.selected, { if (control.enabled) onPick(it) },
+        label = { labels.getValue(it) },
+        modifier = modifier,
+        style = SegmentedStyle.Card,
+    )
 }
 
 private const val HighlightAlpha = 0.24f

@@ -344,6 +344,7 @@ private fun settings(settings: SettingsSnapshot): ReportSection {
             Fact("Custom games", on(settings.customGames)),
             Fact("Hideout games inside Deadlock", settings.inGameUi.name.lowercase()),
             Fact("Host mode folders", on(settings.hostModeFolders)),
+            Fact("Stop empty games", settings.emptyStop.after?.let { "after ${it.inWholeMinutes} min" } ?: "off"),
             Fact("Stats", "${on(settings.stats)}, Steam tracking ${on(settings.steamTracking)}, sharing match IDs ${on(settings.shareMatchIds)}"),
             Fact("Unfinished downloads", settings.unfinishedInstalls.joinToString().ifEmpty { "none" }),
         ),

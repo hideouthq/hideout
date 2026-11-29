@@ -1,6 +1,7 @@
 package gg.hideouthq.feature.settings
 
 import gg.hideouthq.AppContainer
+import gg.hideouthq.core.customgames.EmptyStop
 import gg.hideouthq.core.data.CacheStorage
 import gg.hideouthq.core.data.DownloadEntry
 import gg.hideouthq.core.data.DownloadFolder
@@ -208,6 +209,18 @@ class SettingsViewModelTest {
             runCurrent()
             assertEquals(false, viewModel.uiState.value.customGames)
             assertEquals(false, Preferences(storage).run { readCustomGames(); customGames.value })
+        }
+    }
+
+    @Test
+    fun anEmptyGamesTimePickedInSettingsShowsAtOnceAndARestartKeepsIt() {
+        val storage = MemoryStorage()
+        withViewModel(preferences = Preferences(storage)) { viewModel, _ ->
+            assertEquals(EmptyStop.Minutes15, viewModel.uiState.value.emptyStop)
+            viewModel.pickEmptyStop(EmptyStop.Minutes5)
+            runCurrent()
+            assertEquals(EmptyStop.Minutes5, viewModel.uiState.value.emptyStop)
+            assertEquals(EmptyStop.Minutes5, Preferences(storage).run { readEmptyStop(); emptyStop.value })
         }
     }
 

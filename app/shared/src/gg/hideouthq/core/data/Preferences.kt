@@ -1,5 +1,6 @@
 package gg.hideouthq.core.data
 
+import gg.hideouthq.core.customgames.EmptyStop
 import gg.hideouthq.core.customgames.InGameConsent
 import gg.hideouthq.core.model.Accent
 import gg.hideouthq.core.model.Appearance
@@ -38,6 +39,7 @@ class Preferences(private val storage: CacheStorage, private val clock: Clock = 
     private val publishedCustomGames = MutableStateFlow<Boolean?>(null)
     private val publishedInGameUi = MutableStateFlow<InGameConsent?>(null)
     private val publishedHostModeFolders = MutableStateFlow<Boolean?>(null)
+    private val publishedEmptyStop = MutableStateFlow<EmptyStop?>(null)
     private val publishedAppearance = MutableStateFlow(Appearance())
     private val publishedNotifyServers = MutableStateFlow(false)
     private val publishedFavourites = MutableStateFlow<Set<String>>(emptySet())
@@ -206,6 +208,13 @@ class Preferences(private val storage: CacheStorage, private val clock: Clock = 
 
     suspend fun setHostModeFolders(on: Boolean) = change { it.copy(hostModeFolders = on) }
 
+    /** Settings › Experimental › "Stop empty games", as last read or saved; null before [readEmptyStop]. */
+    val emptyStop: StateFlow<EmptyStop?> = publishedEmptyStop.asStateFlow()
+
+    suspend fun readEmptyStop() = mutex.withLock { publishedEmptyStop.value = load().emptyStop() }
+
+    suspend fun setEmptyStop(stop: EmptyStop) = change { it.copy(emptyStop = stop.name) }
+
     /** Settings › Game › Stats. Off stops every Stats request and the Steam cache watcher. */
     suspend fun setStatsEnabled(enabled: Boolean) = change { it.copy(statsEnabled = enabled) }
 
@@ -258,6 +267,7 @@ class Preferences(private val storage: CacheStorage, private val clock: Clock = 
         publishedCustomGames.value = next.customGames
         publishedInGameUi.value = next.inGameConsent()
         publishedHostModeFolders.value = next.hostModeFolders
+        publishedEmptyStop.value = next.emptyStop()
         publishedAppearance.value = next.appearance()
         publishedNotifyServers.value = next.notifyServers
         publishedFavourites.value = next.favourites
@@ -319,6 +329,7 @@ private data class StoredPreferences(
     /** Null until the player answers the custom games page's question. */
     val inGameUi: Boolean? = null,
     val hostModeFolders: Boolean = false,
+    val emptyStop: String? = null,
     val accent: String? = null,
     val modCards: String? = null,
     val notifyServers: Boolean = false,
@@ -344,6 +355,9 @@ private data class StoredPreferences(
         modCards = ModCardStyle.entries.firstOrNull { it.name == modCards } ?: ModCardStyle.OnImage,
     )
 
+    /** Read as leniently as [appearance]. */
+    fun emptyStop() = EmptyStop.entries.firstOrNull { it.name == emptyStop } ?: EmptyStop.Default
+
     fun inGameConsent() = when (inGameUi) {
         null -> InGameConsent.Unanswered
         true -> InGameConsent.Yes
@@ -354,7 +368,7 @@ private data class StoredPreferences(
 
     fun snapshot() = SettingsSnapshot(
         gameFolder, defaults(), autoRepair, downloadAppUpdates, load3dPreviews, hideMature, customGames, inGameConsent(), hostModeFolders, statsEnabled, steamTrackingEnabled,
-        shareMatchIdsSince != null, unfinishedInstalls.map { it.modId },
+        shareMatchIdsSince != null, unfinishedInstalls.map { it.modId }, emptyStop(),
     )
 }
 
@@ -373,6 +387,7 @@ data class SettingsSnapshot(
     val steamTracking: Boolean,
     val shareMatchIds: Boolean,
     val unfinishedInstalls: List<String>,
+    val emptyStop: EmptyStop = EmptyStop.Default,
 )
 
 /**

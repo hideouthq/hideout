@@ -188,6 +188,9 @@ private fun endedHeadline(outcome: Outcome, host: Boolean, hostName: DisplayName
         Headline(HideoutIcons.Stop, Tone.Ended, phrase(Res.string.cg_ended_title), Phrase.Joined(listOfNotNull(ended, sentBack)))
     }
     Outcome.GameStopped -> Headline(HideoutIcons.Warning, Tone.Fail, phrase(Res.string.cg_ended_stopped_title), phrase(Res.string.cg_ended_stopped_body))
+    is Outcome.StoppedEmpty -> outcome.after.inWholeMinutes.toInt().let { minutes ->
+        Headline(HideoutIcons.Stop, Tone.Ended, phrase(Res.string.cg_ended_empty_title), Phrase.Count(Res.plurals.cg_ended_empty_body, minutes, listOf(minutes)))
+    }
     Outcome.DeadlockUpdated -> Headline(
         HideoutIcons.SwapVersions, Tone.Warn, phrase(Res.string.cg_ended_updated_title),
         phrase(if (host) Res.string.cg_ended_updated_body else Res.string.cg_ended_updated_guest_body),
@@ -217,6 +220,10 @@ private fun EndedButtons(body: Body.Ended, host: Boolean, solo: Boolean, games: 
             back()
         }
         Outcome.GameStopped -> Buttons { hostAgain() }
+        is Outcome.StoppedEmpty -> Buttons {
+            hostAgain()
+            back()
+        }
         Outcome.DeadlockUpdated -> Buttons {
             if (host) hostAgain()
             back()

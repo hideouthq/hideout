@@ -119,6 +119,7 @@ class BugReportTest {
             Custom games: on
             Hideout games inside Deadlock: unanswered
             Host mode folders: off
+            Stop empty games: after 15 min
             Stats: on, Steam tracking off, sharing match IDs off
             Unfinished downloads: none
             """,

@@ -6,6 +6,11 @@
     <string name="setting_ingame_ui_title">Hideout games inside Deadlock</string>
     <string name="setting_ingame_ui_description">Hideout games in Custom Match, friends’ invites in game, and Stop or Leave in the Esc menu. Hideout adds a small menus file to Deadlock’s folder.</string>
     <string name="setting_ingame_ui_keywords">in game, deadlock, custom match, invites, esc menu, menus, custom games</string>
+    <string name="setting_empty_stop_title">Stop empty games</string>
+    <string name="setting_empty_stop_description">A game you host stops by itself once nobody, you included, has been in it this long, and your mods go back.</string>
+    <string name="setting_empty_stop_keywords">custom games, host, stop, empty, idle, nobody, timer, minutes, server</string>
+    <string name="setting_empty_stop_off">Off</string>
+    <string name="setting_empty_stop_minutes">%1$d min</string>
     <string name="setting_host_mode_folders_title">Host mode folders</string>
     <string name="setting_host_mode_folders_description">Add a mode’s build folder in Custom games and host it before it’s released. Friends you invite get its files from your PC.</string>
     <string name="setting_host_mode_folders_keywords">developer, mode folder, build, mod.json, host, custom games, test</string>
@@ -249,6 +254,11 @@
     <string name="cg_ended_you">You ended it.</string>
     <string name="cg_ended_stopped_title">Your game stopped</string>
     <string name="cg_ended_stopped_body">The game on your PC closed unexpectedly, and everyone in it was disconnected.</string>
+    <string name="cg_ended_empty_title">Your game stopped by itself</string>
+    <plurals name="cg_ended_empty_body">
+        <item quantity="one">Nobody was in it for %1$d minute, so Hideout stopped it. You can change this in Settings › Experimental.</item>
+        <item quantity="other">Nobody was in it for %1$d minutes, so Hideout stopped it. You can change this in Settings › Experimental.</item>
+    </plurals>
     <string name="cg_ended_updated_title">Deadlock updated, so the game ended</string>
     <string name="cg_ended_updated_body">A running game can’t take a Deadlock update. Host again to play on the new one.</string>
     <string name="cg_ended_updated_guest_body">A running game can’t take a Deadlock update. Ask your friend for a new code to play on the new one.</string>

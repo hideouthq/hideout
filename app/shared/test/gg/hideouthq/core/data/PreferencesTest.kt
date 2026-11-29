@@ -1,5 +1,6 @@
 package gg.hideouthq.core.data
 
+import gg.hideouthq.core.customgames.EmptyStop
 import gg.hideouthq.core.customgames.InGameConsent
 import gg.hideouthq.core.model.Accent
 import gg.hideouthq.core.model.Appearance
@@ -93,6 +94,20 @@ class PreferencesTest {
         reopened.setStatsAccount(null)
         assertEquals(InstallDefaults(askWhichVersion = false, keepDownloads = false), Preferences(storage).installDefaults(), "back to Hideout's own folder")
         assertNull(Preferences(storage).statsPreferences().accountId)
+    }
+
+    @Test
+    fun emptyGamesStopAfterFifteenMinutesUntilAnotherChoiceWhichARestartKeeps() = runTest {
+        val storage = MemoryStorage()
+        val preferences = Preferences(storage)
+        preferences.readEmptyStop()
+        assertEquals(EmptyStop.Minutes15, preferences.emptyStop.value, "on at 15 minutes until chosen otherwise")
+
+        preferences.setEmptyStop(EmptyStop.Off)
+        assertEquals(EmptyStop.Off, preferences.emptyStop.value, "a pick shows without a restart")
+        assertEquals(EmptyStop.Off, Preferences(storage).apply { readEmptyStop() }.emptyStop.value, "and is what the app opens with")
+
+        assertEquals(EmptyStop.Minutes15, stored("""{"emptyStop":"Minutes7"}""").apply { readEmptyStop() }.emptyStop.value, "a name this build does not know is none chosen")
     }
 
     @Test

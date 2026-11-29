@@ -256,6 +256,9 @@ class PresentTest {
         assertEquals(Outcome.YouEnded(at, Duration.ZERO, emptyList()), assertIs<Body.Ended>(ended.body).outcome)
         assertEquals(Outcome.GameStopped, assertIs<Body.Ended>(game(Session.Ended(EndReason.ServerDied), record).body).outcome)
         assertEquals(Outcome.DeadlockUpdated, assertIs<Body.Ended>(game(Session.Ended(EndReason.GameUpdated), record).body).outcome)
+        val empty = game(Session.Ended(EndReason.LeftEmpty(15.minutes)), record)
+        assertEquals(Outcome.StoppedEmpty(15.minutes), assertIs<Body.Ended>(empty.body).outcome, "a game nobody was in says so, with the time, and not that it failed")
+        assertIs<EndedSide.PlaySomethingElse>(assertIs<Body.Ended>(empty.body).side)
     }
 
     @Test

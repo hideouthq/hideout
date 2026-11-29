@@ -121,6 +121,7 @@ class CustomGames(
     private val analytics: UsageAnalytics? = null,
     private val inGame: Flow<InGameConsent> = flowOf(InGameConsent.Unanswered),
     private val saveInGame: suspend (Boolean) -> Unit = {},
+    private val emptyStop: Flow<EmptyStop> = flowOf(EmptyStop.Default),
 ) : AutoCloseable {
     private class UsageRun(val attempt: UsageAttempt, var stage: UsageStage = UsageStage.Prepare, var play: UsagePlay? = null, var entered: Boolean = false)
     private var usage: UsageRun? = null
@@ -190,6 +191,10 @@ class CustomGames(
     private var lastToken = 0L
     private var lastLinkSerial = 0L
     private var timer: Job? = null
+    private var emptyTimer: Job? = null
+
+    /** The newest [emptyStop], changed only as its [EmptyStopChanged] is taken, so [reduce] sees the one that event says. */
+    private var stopWhenEmpty = EmptyStop.Default
 
     /** Runs from Hideout's launch of Deadlock for [EnterWindow.Launched], ended early by its menus taking a connect or it closing. */
     private var booting: Job? = null
@@ -228,6 +233,7 @@ class CustomGames(
             for (input in inbox) take(input)
         }
         scope.launch { files.clientActivity.collect { post(ClientActivity(it)) } }
+        scope.launch { emptyStop.collect { post(EmptyStopChanged(it)) } }
         watchIdleRevision()
         readLocalPlayer()
         scope.launch { readInstalled() }
@@ -584,8 +590,9 @@ class CustomGames(
             }
         }
         if (event == LinkEvent.Entered || event == ClientActivity(GameActivity.Closed)) booting?.cancel()
+        if (event is EmptyStopChanged) stopWhenEmpty = event.stop
         val before = publishedLive.value
-        val step = reduce(before.session, event, client, DeadlineToken(++lastToken), booting?.isActive == true)
+        val step = reduce(before.session, event, client, DeadlineToken(++lastToken), booting?.isActive == true, stopWhenEmpty)
         val context = RecordContext(me, { offer -> publishedModes.value.shownFor(offer)?.listing }, Clock.System.now())
         val record = recordAfter(before, event, step.session, context)
         if (step.session is Session.HostPreparing && before.session !is Session.HostPreparing || step.session is Session.Finding && before.session !is Session.Finding) {
@@ -690,6 +697,13 @@ class CustomGames(
                 timer?.cancel()
                 timer = scope.launch {
                     delay(command.deadline.after)
+                    post(DeadlineElapsed(command.token))
+                }
+            }
+            is ArmEmpty -> {
+                emptyTimer?.cancel()
+                emptyTimer = scope.launch {
+                    delay(command.after)
                     post(DeadlineElapsed(command.token))
                 }
             }

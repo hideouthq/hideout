@@ -21,6 +21,7 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CompletableDeferred
@@ -137,9 +138,9 @@ class CustomGamesTest {
 
     private val runs = mutableListOf<Run>()
 
-    private inner class Run(val test: TestScope, feed: CustomGamesFeedSource? = null, computer: CustomGamesPlatform = platform, hostFolders: Flow<Boolean> = flowOf(false), analytics: UsageAnalytics? = null, inGame: Flow<InGameConsent> = flowOf(InGameConsent.Unanswered), saveInGame: suspend (Boolean) -> Unit = {}) {
+    private inner class Run(val test: TestScope, feed: CustomGamesFeedSource? = null, computer: CustomGamesPlatform = platform, hostFolders: Flow<Boolean> = flowOf(false), analytics: UsageAnalytics? = null, inGame: Flow<InGameConsent> = flowOf(InGameConsent.Unanswered), saveInGame: suspend (Boolean) -> Unit = {}, emptyStop: Flow<EmptyStop> = flowOf(EmptyStop.Default)) {
         val scope = CoroutineScope(SupervisorJob() + StandardTestDispatcher(test.testScheduler)).also { runs += this }
-        val games = CustomGames(computer, files, feed, scope, logs::add, hostFolders, analytics, inGame, saveInGame)
+        val games = CustomGames(computer, files, feed, scope, logs::add, hostFolders, analytics, inGame, saveInGame, emptyStop)
         val session get() = games.live.value.session
         val link: FakeLinkProcess get() = platform.links.last()
 
@@ -376,11 +377,12 @@ class CustomGamesTest {
         }
     }
 
-    private fun TestScope.started(feed: CustomGamesFeedSource? = null, inGame: InGameConsent = InGameConsent.Unanswered) = Run(this, feed, inGame = flowOf(inGame)).apply {
-        files.held = false
-        games.start()
-        settle()
-    }
+    private fun TestScope.started(feed: CustomGamesFeedSource? = null, inGame: InGameConsent = InGameConsent.Unanswered, emptyStop: Flow<EmptyStop> = flowOf(EmptyStop.Default)) =
+        Run(this, feed, inGame = flowOf(inGame), emptyStop = emptyStop).apply {
+            files.held = false
+            games.start()
+            settle()
+        }
 
     private fun game(body: suspend Run.() -> Unit) = scenario { started().body() }
 
@@ -425,6 +427,72 @@ class CustomGamesTest {
         run.games.dismissEnded()
         run.settle()
         assertEquals(Session.Idle, run.session)
+    }
+
+    @Test
+    fun aHostedGameNobodyJoinsStopsByItselfAfterTheChosenTimeAndGivesTheFilesBack() = game {
+        hostUntilHosting()
+        wait(15.minutes - 1.seconds)
+        assertIs<Session.Hosting>(session, "the own game's joining window armed beside the count leaves it running")
+        wait(2.seconds)
+        assertEquals(Session.Ended(EndReason.LeftEmpty(15.minutes)), session)
+        assertEquals(1, link.stops)
+        assertEquals("release", files.calls.last())
+        assertFalse(files.held)
+        assertNull(journal.read())
+    }
+
+    @Test
+    fun aPlayerJoiningStopsTheCountAndTheLastOneLeavingStartsItOver() = game {
+        hostUntilHosting()
+        wait(10.minutes)
+        link.say(LinkEvent.Server(ServerEvent.Joined(1, Player("Ann", "7656"))))
+        settle()
+        wait(1.hours)
+        assertIs<Session.Hosting>(session)
+        link.say(LinkEvent.Server(ServerEvent.Left(1)))
+        settle()
+        wait(15.minutes - 1.seconds)
+        assertIs<Session.Hosting>(session, "the count starts over as the last player leaves")
+        wait(2.seconds)
+        assertEquals(Session.Ended(EndReason.LeftEmpty(15.minutes)), session)
+    }
+
+    @Test
+    fun aHostPlayingAloneInTheirOwnGameIsNeverStopped() = game {
+        hostUntilHosting()
+        link.say(LinkEvent.Server(ServerEvent.Joined(0, Player("Me", "7656119"))))
+        settle()
+        wait(5.hours)
+        assertIs<Session.Hosting>(session)
+    }
+
+    @Test
+    fun anEmptyGameNeverStopsWithTheChoiceOff() = scenario {
+        val run = started(emptyStop = flowOf(EmptyStop.Off))
+        run.hostUntilHosting()
+        run.wait(5.hours)
+        assertIs<Session.Hosting>(run.session)
+    }
+
+    @Test
+    fun aNewChoiceDuringTheGameCountsFromWhenItWasMadeAndOffCancelsTheCount() = scenario {
+        val choice = MutableStateFlow(EmptyStop.Minutes15)
+        val run = started(emptyStop = choice)
+        run.hostUntilHosting()
+        run.wait(10.minutes)
+        choice.value = EmptyStop.Minutes5
+        run.wait(5.minutes - 1.seconds)
+        assertIs<Session.Hosting>(run.session, "a shorter time already passed doesn't stop the game at once")
+        choice.value = EmptyStop.Off
+        run.wait(5.hours)
+        assertIs<Session.Hosting>(run.session)
+        choice.value = EmptyStop.Minutes5
+        run.wait(5.minutes - 1.seconds)
+        assertIs<Session.Hosting>(run.session)
+        run.wait(2.seconds)
+        assertEquals(Session.Ended(EndReason.LeftEmpty(5.minutes)), run.session)
+        assertEquals("release", files.calls.last())
     }
 
     @Test
@@ -2992,7 +3060,7 @@ class CustomGamesTest {
                 "Custom games: holding the game's files and staging the mode",
                 "Custom games: starting the server",
                 "Custom games: the invite is ready",
-                "Custom games: live as host on street",
+                "Custom games: live as host on street, nobody is on the server, stopping it in 15 minutes unless someone joins",
                 "Custom games: sending this computer's game in, starting Deadlock first",
                 "Custom games: this computer's game took the connect and is loading the mode",
                 "Custom games: this computer's game is in the match",

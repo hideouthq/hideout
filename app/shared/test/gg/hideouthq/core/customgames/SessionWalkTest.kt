@@ -81,7 +81,7 @@ class SessionWalkTest {
             }
         }
         if (w.session is Session.HostStarting || w.session is Session.Hosting) deliver(GameUpdated)
-        if (w.session.deadline != null) deliver(DeadlineElapsed(t1))
+        if (w.session.deadline != null || (w.session as? Session.Hosting)?.empty != null) deliver(DeadlineElapsed(t1))
         val rest = w.queue.drop(1)
         when (w.queue.firstOrNull()) {
             Op.Setup -> {
@@ -131,7 +131,7 @@ class SessionWalkTest {
 
     private fun apply(base: World, e: SessionEvent): World {
         val client = if (e is ClientActivity) e.activity else base.client
-        val step = reduce(base.session, e, client, t1)
+        val step = reduce(base.session, e, client, t1, emptyStop = EmptyStop.Minutes5)
         var w = base.copy(session = step.session, client = client, record = recordAfter(LiveSession(base.session, base.record), e, step.session, context))
         for (c in step.commands) {
             w = when (c) {
@@ -165,7 +165,7 @@ class SessionWalkTest {
                     if (Op.Release in w.queue) report("a second release queued behind the first", w)
                     w.copy(queue = w.queue + Op.Release)
                 }
-                is Arm -> w
+                is Arm, is ArmEmpty -> w
             }
         }
         return w

@@ -36,6 +36,7 @@ import gg.hideouthq.core.designsystem.theme.HideoutDimens
 import gg.hideouthq.core.designsystem.theme.HideoutTheme
 import gg.hideouthq.core.library.GameStatus
 import gg.hideouthq.core.library.running
+import gg.hideouthq.core.customgames.EmptyStop
 import gg.hideouthq.core.model.Accent
 import gg.hideouthq.core.model.ModCardStyle
 import gg.hideouthq.core.ui.LocalSearchFocus
@@ -71,6 +72,7 @@ internal interface SettingsActions {
     fun toggle(setting: SettingId, on: Boolean)
     fun pickAccent(accent: Accent)
     fun pickModCards(style: ModCardStyle)
+    fun pickEmptyStop(stop: EmptyStop)
     fun search(query: String)
     fun detectAgain()
     fun confirmRestore()

@@ -6,6 +6,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import gg.hideouthq.core.appupdate.AppUpdateState
 import gg.hideouthq.core.customgames.CustomGames
+import gg.hideouthq.core.customgames.EmptyStop
 import gg.hideouthq.core.data.FolderChoice
 import gg.hideouthq.core.data.FolderOpener
 import gg.hideouthq.core.data.FolderPicker
@@ -97,6 +98,7 @@ internal class SettingsViewModel(
         .combine(preferences.customGames) { state, customGames -> state.copy(customGames = customGames) }
         .combine(preferences.inGameUi) { state, answer -> state.copy(inGameUi = answer) }
         .combine(preferences.hostModeFolders) { state, on -> state.copy(hostModeFolders = on) }
+        .combine(preferences.emptyStop) { state, stop -> state.copy(emptyStop = stop) }
         .combine(analytics?.choice ?: flowOf(null)) { state, choice -> state.copy(analyticsEnabled = choice?.let { it == AnalyticsChoice.Enabled }) }
         .combine(preferences.appearance) { state, appearance -> state.copy(appearance = appearance) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(StopTimeoutMillis), uiState(library.state.value, preferences.defaults.value, preferences.stats.value, Local(), SpaceUsed.Measuring))
@@ -110,6 +112,7 @@ internal class SettingsViewModel(
         viewModelScope.launch { preferences.readCustomGames() }
         viewModelScope.launch { preferences.readInGameUi() }
         viewModelScope.launch { preferences.readHostModeFolders() }
+        viewModelScope.launch { preferences.readEmptyStop() }
         if (statsAvailable) viewModelScope.launch { preferences.statsPreferences() }
         measurePreviews()
     }
@@ -155,6 +158,8 @@ internal class SettingsViewModel(
     override fun pickAccent(accent: Accent) = save(SettingId.AccentColour) { preferences.setAccent(accent) }
 
     override fun pickModCards(style: ModCardStyle) = save(SettingId.ModCards) { preferences.setModCards(style) }
+
+    override fun pickEmptyStop(stop: EmptyStop) = save(SettingId.EmptyStop) { preferences.setEmptyStop(stop) }
 
     fun changeDownloadFolder(title: String) = save(SettingId.DownloadFolder) {
         val picked = folderPicker.pick(title, uiState.value.downloadFolder) ?: return@save

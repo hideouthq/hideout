@@ -1,6 +1,7 @@
 package gg.hideouthq.feature.settings
 
 import gg.hideouthq.core.appupdate.AppUpdateState
+import gg.hideouthq.core.customgames.EmptyStop
 import gg.hideouthq.core.customgames.InGameConsent
 import gg.hideouthq.core.data.FolderRefusal
 import gg.hideouthq.core.data.InstallDefaults
@@ -69,6 +70,8 @@ internal data class SettingsUiState(
     val customGames: Boolean? = null,
     /** Whether Hideout's UI goes into Deadlock's own screens; null until read. Unanswered shows as off. */
     val inGameUi: InGameConsent? = null,
+    /** When a hosted game nobody is in stops by itself; null until read. */
+    val emptyStop: EmptyStop? = null,
     /** Whether the custom games library offers mode folders to host; null until read, and off by default. */
     val hostModeFolders: Boolean? = null,
     /** Where updating Hideout stands; null in a view model that was given none. */

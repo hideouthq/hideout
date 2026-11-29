@@ -51,7 +51,7 @@ sealed interface Session {
 
     /**
      * [players] holds who signed on, by slot. Humans only, the host's own game among them, since `joined` cannot tell
-     * them apart. [own] is this computer's own game.
+     * them apart. [own] is this computer's own game. [empty] runs while nobody is on the server and [EmptyStop] is on.
      */
     data class Hosting(
         val code: InviteCode,
@@ -60,6 +60,7 @@ sealed interface Session {
         val own: OwnGame,
         val guests: GuestPaths = GuestPaths(),
         val region: RelayRegion? = null,
+        val empty: EmptyCountdown? = null,
     ) : Session {
         override val deadline: DeadlineToken? get() = own.deadline
     }
@@ -92,6 +93,24 @@ sealed interface Session {
     data class ReleasingFiles(val reason: EndReason, val release: FileRelease, val next: InviteCode? = null) : Session
 
     data class Ended(val reason: EndReason) : Session
+}
+
+/** Armed with its own timer, beside any of [OwnGame]'s, and ends the game with [EndReason.LeftEmpty] once [after] passes. */
+data class EmptyCountdown(val after: Duration, val token: DeadlineToken)
+
+/** How long a hosted game may have nobody on its server before it stops by itself. */
+enum class EmptyStop(val after: Duration?) {
+    Off(null),
+    Minutes5(5.minutes),
+    Minutes10(10.minutes),
+    Minutes15(15.minutes),
+    Minutes30(30.minutes),
+    Minutes60(60.minutes),
+    ;
+
+    companion object {
+        val Default = Minutes15
+    }
 }
 
 /** What a preparation produced, kept through the setup and any restart. [renderer] is what the menus are built from. */
@@ -193,6 +212,9 @@ sealed interface EndReason {
     data class Refused(val problem: Refusal) : EndReason
 
     data class TimedOut(val waitingFor: LateStage) : EndReason
+
+    /** Nobody was on the host's server for [after], counted from its start or from the last player leaving. */
+    data class LeftEmpty(val after: Duration) : EndReason
 
     /** Recovered from the journal after a crash. */
     data object Interrupted : EndReason
@@ -338,6 +360,9 @@ sealed interface SessionEvent {
 
     data class DeadlineElapsed(val token: DeadlineToken) : SessionEvent
 
+    /** The player chose another [EmptyStop]. A running count starts over from now with it. */
+    data class EmptyStopChanged(val stop: EmptyStop) : SessionEvent
+
     data object FilesReleased : SessionEvent
 
     data class ReleaseFailed(val problem: String) : SessionEvent
@@ -391,6 +416,9 @@ sealed interface SessionCommand {
     data object ReleaseFiles : SessionCommand
 
     data class Arm(val deadline: Deadline, val token: DeadlineToken) : SessionCommand
+
+    /** Arms [EmptyCountdown] on a timer of its own, so arming [Arm] beside it leaves it running. */
+    data class ArmEmpty(val after: Duration, val token: DeadlineToken) : SessionCommand
 }
 
 data class Step(val session: Session, val commands: List<SessionCommand> = emptyList())
@@ -404,10 +432,10 @@ val Session.takesInvite: Boolean get() = startsHost || this is Session.Finding |
  * [client] is the library's newest word on the game, since a state can start on what it says now. [token] arms any
  * deadline this step starts. The owner passes a value it has never passed before, because a counter kept in the session
  * would restart with each one and let an old timer match. [booting] says a running [client] is one Hideout launched that
- * may still be on its way to its menus.
+ * may still be on its way to its menus. [emptyStop] is the player's choice for a host's server nobody is on.
  */
-fun reduce(session: Session, event: SessionEvent, client: GameActivity, token: DeadlineToken, booting: Boolean = false): Step {
-    if (event is DeadlineElapsed && event.token != session.deadline) return Step(session)
+fun reduce(session: Session, event: SessionEvent, client: GameActivity, token: DeadlineToken, booting: Boolean = false, emptyStop: EmptyStop = EmptyStop.Off): Step {
+    if (event is DeadlineElapsed && event.token != session.deadline && event.token != (session as? Session.Hosting)?.empty?.token) return Step(session)
     if (event is HostRequested) {
         if (!session.startsHost) return Step(session)
         return Step(
@@ -476,10 +504,10 @@ fun reduce(session: Session, event: SessionEvent, client: GameActivity, token: D
         }
 
         is Session.HostStarting -> when (event) {
-            is LinkEvent.InviteReady -> session.copy(region = event.region).arrived(event.code, session.map, client, booting)
+            is LinkEvent.InviteReady -> session.copy(region = event.region).arrived(event.code, session.map, client, booting, emptyStop, token)
             is LinkEvent.Guests -> Step(session.copy(guests = event.paths))
             is LinkEvent.Server -> when (val server = event.event) {
-                is ServerEvent.Ready -> session.arrived(session.code, server.map, client, booting)
+                is ServerEvent.Ready -> session.arrived(session.code, server.map, client, booting, emptyStop, token)
                 is ServerEvent.Failed -> stopping(EndReason.HostFailed(server.error), FileHold.Held, token)
                 else -> Step(session)
             }
@@ -494,13 +522,18 @@ fun reduce(session: Session, event: SessionEvent, client: GameActivity, token: D
             is LinkEvent.Server -> when (val server = event.event) {
                 is ServerEvent.Ready -> Step(session.copy(map = server.map))
                 is ServerEvent.Failed -> stopping(EndReason.HostFailed(server.error), FileHold.Held, token)
-                is ServerEvent.Joined -> Step(session.copy(players = session.players.afterJoin(server.slot, server.player)))
-                is ServerEvent.Left -> Step(session.copy(players = session.players - server.slot))
+                is ServerEvent.Joined -> session.copy(players = session.players.afterJoin(server.slot, server.player)).counting(emptyStop, token)
+                is ServerEvent.Left -> session.copy(players = session.players - server.slot).counting(emptyStop, token)
             }
+            is EmptyStopChanged -> if (event.stop.after == session.empty?.after) Step(session) else session.copy(empty = null).counting(event.stop, token)
             GameUpdated -> stopping(EndReason.GameUpdated, FileHold.Held, token)
             is LinkEvent.Stopped -> releasing(event.endReason())
             StopRequested -> stopping(EndReason.PlayerStopped, FileHold.Held, token)
-            else -> session.own.after(event, client, token, booting)?.let { (own, commands) -> Step(session.copy(own = own), commands) } ?: Step(session)
+            else -> if (event is DeadlineElapsed && session.empty?.token == event.token) {
+                stopping(EndReason.LeftEmpty(session.empty.after), FileHold.Held, token)
+            } else {
+                session.own.after(event, client, token, booting)?.let { (own, commands) -> Step(session.copy(own = own), commands) } ?: Step(session)
+            }
         }
 
         is Session.Finding -> when (event) {
@@ -624,12 +657,24 @@ private fun entering(client: GameActivity, booting: Boolean): Pair<OwnGame, List
         OwnGame.Sending(startingDeadlock = true) to listOf(LaunchClient, EnterGame(EnterWindow.Launched))
     }
 
-private fun Session.HostStarting.arrived(code: InviteCode?, map: String?, client: GameActivity, booting: Boolean): Step =
+private fun Session.HostStarting.arrived(code: InviteCode?, map: String?, client: GameActivity, booting: Boolean, emptyStop: EmptyStop, token: DeadlineToken): Step =
     if (code == null || map == null) {
         Step(copy(code = code, map = map))
     } else {
-        entering(client, booting).let { (own, commands) -> Step(Session.Hosting(code, map, own = own, guests = guests, region = region), commands) }
+        val (own, commands) = entering(client, booting)
+        val counted = Session.Hosting(code, map, own = own, guests = guests, region = region).counting(emptyStop, token)
+        Step(counted.session, commands + counted.commands)
     }
+
+/** Starts [Session.Hosting.empty] as the server empties, and drops it once anyone is on or [stop] is off. A count already running goes on. */
+private fun Session.Hosting.counting(stop: EmptyStop, token: DeadlineToken): Step {
+    val after = stop.after
+    return when {
+        players.isNotEmpty() || after == null -> Step(copy(empty = null))
+        empty != null -> Step(this)
+        else -> Step(copy(empty = EmptyCountdown(after, token)), listOf(ArmEmpty(after, token)))
+    }
+}
 
 private fun settingUp(next: Prepared, restartAccepted: RestartReason? = null) = Step(Session.SettingUp(next, restartAccepted), listOf(SetUpGame(next.renderer)))
 
