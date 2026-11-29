@@ -894,9 +894,10 @@ class ModLibrary(
 
     /**
      * Deletes [id] from the saved choices. The active profile hands over to the one above it, or below when it is first,
-     * in the same edit, so one Undo puts back both; the files follow that switch like any other.
+     * in the same edit, so one Undo puts back both; the files follow that switch like any other. Without [offerUndo] it
+     * offers none, for a profile the user never made.
      */
-    suspend fun deleteProfile(id: ProfileId): MutationResult<Unit> = choose { book ->
+    suspend fun deleteProfile(id: ProfileId, offerUndo: Boolean = true): MutationResult<Unit> = choose { book ->
         val index = book.profiles.indexOfFirst { it.id == id }
         when {
             index < 0 -> ChoiceEdit.Refused(LibraryProblem.ProfileNotFound)
@@ -904,7 +905,7 @@ class ModLibrary(
             else -> {
                 val deleted = book.profiles[index]
                 val next = if (book.active != id) null else book.profiles[if (index > 0) index - 1 else 1]
-                ChoiceEdit.Next(book.copy(active = next?.id ?: book.active, profiles = book.profiles - deleted), Unit, undoes = Undoable.Deleted(deleted.name, next?.name))
+                ChoiceEdit.Next(book.copy(active = next?.id ?: book.active, profiles = book.profiles - deleted), Unit, undoes = Undoable.Deleted(deleted.name, next?.name).takeIf { offerUndo })
             }
         }
     }

@@ -1,0 +1,131 @@
+package gg.hideouthq.core.crash
+
+import gg.hideouthq.core.library.LibraryStatus
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.seconds
+
+/**
+ * The search, driven through Hideout's real library: each launch either crashes the way the first did, by writing the
+ * same real dump, or plays long enough and quits.
+ */
+@OptIn(ExperimentalCoroutinesApi::class)
+class SearchDriverTest {
+    private val engine = CrashFixtures.gameDump("proton/mod-mounted-engine-crash")
+    private val mods = listOf(TestMod("a", "Skin A", 10), TestMod("b", "Skin B", 11), TestMod("c", "Skin C", 12), TestMod("d", "Skin D", 13))
+
+    private fun TestScope.crashedOnce(watched: Watched = Watched(this, mods)): Watched {
+        watched.start()
+        watched.play()
+        watched.end(engine)
+        assertEquals(Blame.Unattributed(Why.NothingNamed, canSearch = true), watched.report.blame)
+        return watched
+    }
+
+    private val Watched.profiles get() = library.state.value.shownProfiles!!
+
+    private val Watched.on get() = (library.state.value.library as LibraryStatus.Ready).records.filter { it.enabled }.map { it.installId }.toSet()
+
+    /** One launch of the search: Start, then the game crashes when every one of [culprits] is on, or runs and quits. */
+    private fun Watched.launch(culprits: Set<String>) {
+        val round = assertIs<CrashDialog.Round>(watch.dialog.value)
+        assertEquals(RoundStep.ReadyToStart, round.step)
+        assertEquals(round.modsOn, on.size, "the files are set up before Start is offered")
+        play()
+        assertEquals(RoundStep.GameRunning, (watch.dialog.value as CrashDialog.Round).step)
+        if (on.containsAll(culprits)) end(engine) else {
+            settle(75.seconds)
+            end()
+        }
+        settle()
+    }
+
+    @Test
+    fun oneModIsFoundAndTheProfileComesBackUntouched() = runTest {
+        val watched = crashedOnce()
+        val original = watched.profiles.active
+        watched.watch.act(CrashAction.FindTheMod)
+        watched.settle()
+        assertTrue(watched.profiles.active != original, "the search runs in its own profile")
+        assertEquals(setOf("a", "b", "c", "d"), watched.profiles.profiles.single { it.id == original }.enabled)
+        assertEquals(0, (watched.watch.dialog.value as CrashDialog.Round).modsOn, "the first launch has every mod off")
+        var launches = 0
+        while (watched.watch.dialog.value is CrashDialog.Round) {
+            watched.launch(setOf("c"))
+            launches++
+            assertEquals(setOf("a", "b", "c", "d"), watched.profiles.profiles.single { it.id == original }.enabled, "the player's profile is never edited")
+        }
+        assertEquals(CrashDialog.Found(listOf(Culprit.Mod("c", "Skin C"))), watched.watch.dialog.value)
+        println("one culprit among 4 mods: $launches launches")
+        assertNull(watched.library.state.value.undo, "no Undo offers the scratch profile back")
+        assertEquals(original, watched.profiles.active)
+        assertEquals(1, watched.profiles.profiles.size, "the scratch profile is gone")
+        assertEquals(setOf("a", "b", "c", "d"), watched.on)
+        watched.watch.act(CrashAction.Fix)
+        watched.settle()
+        assertNull(watched.watch.dialog.value)
+        assertEquals(setOf("a", "b", "d"), watched.on)
+    }
+
+    @Test
+    fun twoModsThatCrashOnlyTogetherAreFoundTogether() = runTest {
+        val watched = crashedOnce()
+        watched.watch.act(CrashAction.FindTheMod)
+        watched.settle()
+        while (watched.watch.dialog.value is CrashDialog.Round) watched.launch(setOf("a", "d"))
+        assertEquals(CrashDialog.Found(listOf(Culprit.Mod("a", "Skin A"), Culprit.Mod("d", "Skin D"))), watched.watch.dialog.value)
+    }
+
+    @Test
+    fun aCrashWithEveryModOffIsNotAMod() = runTest {
+        val watched = crashedOnce()
+        watched.watch.act(CrashAction.FindTheMod)
+        watched.settle()
+        watched.launch(emptySet())
+        assertEquals(CrashDialog.NotAMod(Repro("new_player_basics", 42)), watched.watch.dialog.value)
+        assertEquals(1, watched.profiles.profiles.size)
+        assertEquals(setOf("a", "b", "c", "d"), watched.on)
+    }
+
+    @Test
+    fun aShortLaunchWithoutADumpIsAsked() = runTest {
+        val watched = crashedOnce()
+        watched.watch.act(CrashAction.FindTheMod)
+        watched.settle()
+        watched.play()
+        watched.end()
+        val asked = assertIs<CrashDialog.Round>(watched.watch.dialog.value)
+        assertEquals(RoundStep.AskDidItCrash, asked.step)
+        watched.watch.act(CrashAction.DidItCrash(false))
+        watched.settle()
+        assertEquals(2, (watched.watch.dialog.value as CrashDialog.Round).number, "answered, it moves on")
+    }
+
+    @Test
+    fun stoppingPutsTheProfileBackAndSoDoesARestart() = runTest {
+        val watched = crashedOnce()
+        val original = watched.profiles.active
+        watched.watch.act(CrashAction.FindTheMod)
+        watched.settle()
+        watched.watch.act(CrashAction.StopSearching)
+        watched.settle()
+        assertNull(watched.watch.dialog.value)
+        assertEquals(original, watched.profiles.active)
+        assertEquals(1, watched.profiles.profiles.size)
+
+        val storage = CountingStorage()
+        val first = crashedOnce(Watched(this, mods, storage))
+        first.watch.act(CrashAction.FindTheMod)
+        first.settle()
+        first.launch(setOf("b"))
+        val again = Watched(this, mods, storage, first.dumps, first.world)
+        again.start()
+        assertIs<CrashDialog.Round>(again.watch.dialog.value, "a restart picks the search up where it was")
+    }
+}

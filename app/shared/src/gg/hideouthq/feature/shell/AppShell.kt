@@ -175,7 +175,7 @@ fun AppShell(
         InstallChoiceHost(modLibrary, catalog, navigator, modal)
         ProfileDialogs(state, viewModel, modal, collapsed)
         WhatsNewDialog(whatsNewOpen, appUpdate, game, appUpdates, modal, onClose = { onWhatsNewOpen(false) })
-        CrashDialog(crashes, modLibrary, modal)
+        CrashDialog(crashes, modLibrary, modal, onStart = { viewModel.play(modded = true) })
     }
 }
 

@@ -38,7 +38,9 @@ import gg.hideouthq.core.crash.CrashReport
 import gg.hideouthq.core.crash.CrashWatch
 import gg.hideouthq.core.crash.Culprit
 import gg.hideouthq.core.crash.Fix
+import gg.hideouthq.core.crash.RoundStep
 import gg.hideouthq.core.crash.Why
+import gg.hideouthq.core.crash.fixFor
 import gg.hideouthq.core.designsystem.component.ButtonSize
 import gg.hideouthq.core.designsystem.component.ButtonVariant
 import gg.hideouthq.core.designsystem.component.CoverArt
@@ -55,12 +57,18 @@ import gg.hideouthq.core.ui.copyText
 import gg.hideouthq.core.ui.helperOnTopEdge
 import gg.hideouthq.core.ui.helperPeek
 import gg.hideouthq.resources.Res
+import gg.hideouthq.resources.crash_button_crashed
+import gg.hideouthq.resources.crash_button_find
+import gg.hideouthq.resources.crash_button_fine
 import gg.hideouthq.resources.crash_button_fix_all
 import gg.hideouthq.resources.crash_button_move_out
 import gg.hideouthq.resources.crash_button_not_now
 import gg.hideouthq.resources.crash_button_ok
 import gg.hideouthq.resources.crash_button_reinstall
+import gg.hideouthq.resources.crash_button_start
+import gg.hideouthq.resources.crash_button_stop
 import gg.hideouthq.resources.crash_button_turn_off
+import gg.hideouthq.resources.crash_button_turn_off_together
 import gg.hideouthq.resources.crash_close
 import gg.hideouthq.resources.crash_damaged
 import gg.hideouthq.resources.crash_damaged_also
@@ -73,6 +81,10 @@ import gg.hideouthq.resources.crash_fix_move_out
 import gg.hideouthq.resources.crash_fix_reinstall
 import gg.hideouthq.resources.crash_fix_turn_off
 import gg.hideouthq.resources.crash_fix_turn_off_suspect
+import gg.hideouthq.resources.crash_found
+import gg.hideouthq.resources.crash_found_title
+import gg.hideouthq.resources.crash_found_together
+import gg.hideouthq.resources.crash_found_together_title
 import gg.hideouthq.resources.crash_looking
 import gg.hideouthq.resources.crash_named
 import gg.hideouthq.resources.crash_named_foreign
@@ -81,11 +93,24 @@ import gg.hideouthq.resources.crash_none_changed
 import gg.hideouthq.resources.crash_none_custom_game
 import gg.hideouthq.resources.crash_none_game_file
 import gg.hideouthq.resources.crash_none_no_mods
+import gg.hideouthq.resources.crash_not_a_mod
+import gg.hideouthq.resources.crash_not_a_mod_title
+import gg.hideouthq.resources.crash_round_ask
+import gg.hideouthq.resources.crash_round_ask_title
+import gg.hideouthq.resources.crash_round_body
+import gg.hideouthq.resources.crash_round_preparing
+import gg.hideouthq.resources.crash_round_profile
+import gg.hideouthq.resources.crash_round_quit
+import gg.hideouthq.resources.crash_round_repro
+import gg.hideouthq.resources.crash_round_repro_map
+import gg.hideouthq.resources.crash_round_title
+import gg.hideouthq.resources.crash_search_offer
 import gg.hideouthq.resources.crash_steam_checked
 import gg.hideouthq.resources.crash_steam_validate
 import gg.hideouthq.resources.crash_steam_will_check
 import gg.hideouthq.resources.crash_suspect
 import gg.hideouthq.resources.crash_suspect_interface
+import gg.hideouthq.resources.crash_tag_crashes
 import gg.hideouthq.resources.crash_tag_damaged
 import gg.hideouthq.resources.crash_tag_loading
 import gg.hideouthq.resources.crash_tag_not_yours
@@ -101,26 +126,27 @@ import org.jetbrains.compose.resources.stringResource
  * offers one fix, and keeps what a bug report needs under Details. Nothing shows without a [crashes] watch.
  */
 @Composable
-fun CrashDialog(crashes: CrashWatch?, modLibrary: ModLibrary, modal: WindowModal) {
+fun CrashDialog(crashes: CrashWatch?, modLibrary: ModLibrary, modal: WindowModal, onStart: () -> Unit) {
     if (crashes == null) return
     val dialog by crashes.dialog.collectAsState()
     val library by modLibrary.state.collectAsState()
     var holding by remember { mutableStateOf(false) }
     var last by remember { mutableStateOf<CrashDialog?>(null) }
     if (dialog != null) last = dialog
-    val visible = dialog != null && (holding || !modal.isOpen)
+    val visible = dialog != null && (dialog as? CrashDialog.Round)?.step != RoundStep.GameRunning && (holding || !modal.isOpen)
     LaunchedEffect(visible, dialog) { holding = visible }
     val shown = last ?: return
     val focus = remember { FocusRequester() }
     val content = contentOf(shown, library)
-    AlertModal(visible, modal, content.title, { crashes.act(CrashAction.Dismiss) }, focus, width = DialogWidth, padding = 0.dp) {
+    val dismiss = if (shown is CrashDialog.Round) CrashAction.StopSearching else CrashAction.Dismiss
+    AlertModal(visible, modal, content.title, { crashes.act(dismiss) }, focus, width = DialogWidth, padding = 0.dp) {
         Column(Modifier.fillMaxWidth().helperOnTopEdge(helperPeek(DialogHeight)).testTag("crash-dialog")) {
             Row(Modifier.padding(start = 24.dp, top = 22.dp, end = 14.dp), verticalAlignment = Alignment.Top) {
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(content.title, style = HideoutTheme.typography.titleDialog, color = MaterialTheme.colorScheme.onSurface)
                     content.paragraphs.forEach { Text(it, style = HideoutTheme.typography.bodyDialog, color = MaterialTheme.colorScheme.onSurfaceVariant) }
                 }
-                HideoutIconButton(HideoutIcons.Close, stringResource(Res.string.crash_close), { crashes.act(CrashAction.Dismiss) }, Modifier.offset(y = (-6).dp), iconSize = 16.dp)
+                HideoutIconButton(HideoutIcons.Close, stringResource(Res.string.crash_close), { crashes.act(dismiss) }, Modifier.offset(y = (-6).dp), iconSize = 16.dp)
             }
             content.culprit?.let { CulpritRow(it, Modifier.padding(start = 24.dp, end = 24.dp, top = 14.dp)) }
             content.details?.let { DetailsSection(it) }
@@ -131,7 +157,7 @@ fun CrashDialog(crashes: CrashWatch?, modLibrary: ModLibrary, modal: WindowModal
             ) {
                 content.buttons.forEachIndexed { index, button ->
                     HideoutButton(
-                        button.label, { crashes.act(button.action) },
+                        button.label, { button.action?.let(crashes::act) ?: onStart() },
                         if (index == content.buttons.lastIndex) Modifier.focusRequester(focus) else Modifier,
                         variant = button.variant, leadingIcon = button.icon, leadingIconSize = 16.dp, enabled = button.enabled,
                     )
@@ -145,14 +171,65 @@ private class Content(val title: String, val paragraphs: List<String>, val culpr
 
 private class CulpritView(val name: String, val tag: Tag)
 
-private enum class Tag { Damaged, Loading, NotYours }
+private enum class Tag { Damaged, Loading, NotYours, Found }
 
-private class DialogButton(val label: String, val action: CrashAction, val variant: ButtonVariant, val icon: ImageVector? = null, val enabled: Boolean = true)
+/** A button whose [action] goes to the watch; none starts the game. */
+private class DialogButton(val label: String, val action: CrashAction?, val variant: ButtonVariant, val icon: ImageVector? = null, val enabled: Boolean = true)
 
 @Composable
 private fun contentOf(dialog: CrashDialog, library: LibraryState): Content = when (dialog) {
     is CrashDialog.Looking -> Content(stringResource(Res.string.crash_title), listOf(stringResource(Res.string.crash_looking)), null, emptyList(), null)
     is CrashDialog.Ready -> reportContent(dialog.report, library)
+    is CrashDialog.Round -> roundContent(dialog)
+    is CrashDialog.Found -> foundContent(dialog, library)
+    is CrashDialog.NotAMod -> Content(
+        stringResource(Res.string.crash_not_a_mod_title), listOf(stringResource(Res.string.crash_not_a_mod)), null,
+        listOf(DialogButton(stringResource(Res.string.crash_button_ok), CrashAction.Dismiss, ButtonVariant.Primary)), null,
+    )
+}
+
+@Composable
+private fun roundContent(round: CrashDialog.Round): Content {
+    val stop = DialogButton(stringResource(Res.string.crash_button_stop), CrashAction.StopSearching, ButtonVariant.Text)
+    if (round.step == RoundStep.AskDidItCrash) return Content(
+        stringResource(Res.string.crash_round_ask_title), listOf(stringResource(Res.string.crash_round_ask, round.playedSeconds)), null,
+        listOf(
+            stop,
+            DialogButton(stringResource(Res.string.crash_button_fine), CrashAction.DidItCrash(false), ButtonVariant.Tonal),
+            DialogButton(stringResource(Res.string.crash_button_crashed), CrashAction.DidItCrash(true), ButtonVariant.Primary),
+        ),
+        null,
+    )
+    val ready = round.step == RoundStep.ReadyToStart
+    val repro = round.repro.map?.let { stringResource(Res.string.crash_round_repro_map, round.repro.secondsIn, it) } ?: stringResource(Res.string.crash_round_repro, round.repro.secondsIn)
+    val body = if (ready) "${stringResource(Res.string.crash_round_body, round.modsOn, round.modsTotal)} $repro" else stringResource(Res.string.crash_round_preparing)
+    return Content(
+        stringResource(Res.string.crash_round_title, round.number, round.estimate),
+        listOf(body, "${stringResource(Res.string.crash_round_quit, round.repro.secondsIn + 30)} ${stringResource(Res.string.crash_round_profile)}"),
+        null,
+        listOf(stop, DialogButton(stringResource(Res.string.crash_button_start), null, ButtonVariant.Primary, HideoutIcons.Play, enabled = ready)),
+        null,
+    )
+}
+
+@Composable
+private fun foundContent(found: CrashDialog.Found, library: LibraryState): Content {
+    val fixes = found.mods.mapNotNull { fixFor(it, library) }
+    val one = found.mods.singleOrNull()
+    val names = found.mods.joinToString { "“${it.title}”" }
+    val buttons = if (fixes.isEmpty()) listOf(DialogButton(stringResource(Res.string.crash_button_ok), CrashAction.Dismiss, ButtonVariant.Primary)) else listOf(
+        DialogButton(stringResource(Res.string.crash_button_not_now), CrashAction.Dismiss, ButtonVariant.Text),
+        DialogButton(
+            when {
+                one == null -> stringResource(Res.string.crash_button_turn_off_together)
+                fixes.single() is Fix.Reinstall -> stringResource(Res.string.crash_button_reinstall, one.title)
+                else -> stringResource(Res.string.crash_button_turn_off, one.title)
+            },
+            CrashAction.Fix, ButtonVariant.Primary,
+        ),
+    )
+    return if (one != null) Content(stringResource(Res.string.crash_found_title, one.title), listOf(stringResource(Res.string.crash_found, one.title)), CulpritView(one.title, Tag.Found), buttons, null)
+    else Content(stringResource(Res.string.crash_found_together_title), listOf(stringResource(Res.string.crash_found_together, names)), null, buttons, null)
 }
 
 @Composable
@@ -182,6 +259,7 @@ private fun reportContent(report: CrashReport, library: LibraryState): Content {
     val fixLine = when {
         blame is Blame.Unattributed -> when {
             (blame.why == Why.GamesOwnFile || blame.why == Why.NoModHoldsIt) && !report.steamChecks -> stringResource(Res.string.crash_steam_validate)
+            blame.canSearch -> stringResource(Res.string.crash_search_offer)
             else -> null
         }
         fixes.isEmpty() -> stringResource(Res.string.crash_fix_done)
@@ -209,6 +287,10 @@ private fun reportContent(report: CrashReport, library: LibraryState): Content {
         fixes.isNotEmpty() -> listOf(
             DialogButton(stringResource(Res.string.crash_button_not_now), CrashAction.Dismiss, ButtonVariant.Text),
             DialogButton(fixLabel(fixes, report), CrashAction.Fix, ButtonVariant.Primary, HideoutIcons.Download.takeIf { fixes.singleOrNull() is Fix.Reinstall }),
+        )
+        blame is Blame.Unattributed && blame.canSearch -> listOf(
+            DialogButton(stringResource(Res.string.crash_button_find), CrashAction.FindTheMod, ButtonVariant.Tonal, HideoutIcons.Search),
+            DialogButton(stringResource(Res.string.crash_button_ok), CrashAction.Dismiss, ButtonVariant.Primary),
         )
         else -> listOf(DialogButton(stringResource(Res.string.crash_button_ok), CrashAction.Dismiss, ButtonVariant.Primary))
     }
@@ -251,6 +333,7 @@ private fun CulpritRow(culprit: CulpritView, modifier: Modifier) {
             Tag.Damaged -> Triple(colors.cautionContainer, colors.caution, stringResource(Res.string.crash_tag_damaged))
             Tag.Loading -> Triple(scheme.surfaceContainerHighest, scheme.onSurfaceVariant, stringResource(Res.string.crash_tag_loading))
             Tag.NotYours -> Triple(scheme.surfaceContainerHighest, scheme.onSurfaceVariant, stringResource(Res.string.crash_tag_not_yours))
+            Tag.Found -> Triple(colors.cautionContainer, colors.caution, stringResource(Res.string.crash_tag_crashes))
         }
         Box(Modifier.height(24.dp).background(fill, HideoutShapes.Full).padding(horizontal = 10.dp), contentAlignment = Alignment.Center) {
             Text(label, style = HideoutTheme.typography.labelVersionTag, color = ink, maxLines = 1)

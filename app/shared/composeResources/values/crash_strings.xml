@@ -27,6 +27,7 @@
     <string name="crash_tag_damaged">Damaged</string>
     <string name="crash_tag_loading">Was loading</string>
     <string name="crash_tag_not_yours">Not from Hideout</string>
+    <string name="crash_tag_crashes">Crashes the game</string>
     <string name="crash_button_reinstall">Reinstall “%1$s”</string>
     <string name="crash_button_turn_off">Turn off “%1$s”</string>
     <string name="crash_button_move_out">Move it out</string>
@@ -39,4 +40,24 @@
     <string name="crash_details_copy">Copy details</string>
     <string name="crash_details_copied">Copied</string>
     <string name="crash_close">Close</string>
+    <string name="crash_round_title">Finding the cause: launch %1$d of about %2$d</string>
+    <string name="crash_round_preparing">Hideout is setting up your mods for this launch.</string>
+    <string name="crash_round_body">%1$d of the %2$d mods that were on are on for this launch. Start Deadlock and do what you did before it crashed.</string>
+    <string name="crash_round_repro_map">Last time it stopped about %1$d seconds in, on %2$s.</string>
+    <string name="crash_round_repro">Last time it stopped about %1$d seconds in.</string>
+    <string name="crash_round_quit">If it hasn’t crashed after %1$d seconds, quit the game. Hideout sets up the next launch on its own.</string>
+    <string name="crash_round_profile">Your own profile stays as it is. Hideout puts it back when the search ends.</string>
+    <string name="crash_round_ask_title">Did Deadlock crash?</string>
+    <string name="crash_round_ask">The game closed after %1$d seconds without leaving a crash report.</string>
+    <string name="crash_button_start">Start Deadlock</string>
+    <string name="crash_button_stop">Stop</string>
+    <string name="crash_button_crashed">It crashed</string>
+    <string name="crash_button_fine">It ran fine</string>
+    <string name="crash_found_title">Found it: “%1$s”</string>
+    <string name="crash_found">Deadlock crashes with “%1$s” on and runs without it. Your profile is back as it was.</string>
+    <string name="crash_found_together_title">Found it: mods that crash together</string>
+    <string name="crash_found_together">Deadlock crashes only when %1$s are all on. Your profile is back as it was.</string>
+    <string name="crash_button_turn_off_together">Turn them off</string>
+    <string name="crash_not_a_mod_title">It’s not a mod</string>
+    <string name="crash_not_a_mod">Deadlock crashed even with every mod off, so a mod isn’t the cause. Your profile is back as it was. Verifying the game’s files in Steam may help.</string>
 </resources>

@@ -42,6 +42,7 @@ internal val crashTargets: List<Target> = listOf(
     Target("crash_damaged", 1440, 900) { CrashApp(Crash.Damaged) },
     Target("crash_no_mod", 1440, 900) { CrashApp(Crash.NoMod) },
     Target("crash_no_mod_narrow", 840, 700, scale = 1f) { CrashApp(Crash.NoMod) },
+    Target("crash_search_round", 1440, 900, interact = { clickLabel("Find the mod for me"); advance(1_500) }) { CrashApp(Crash.NoMod) },
 )
 
 /** Each level, from the real dump of the scenario that shows it, its slot and search path moved onto the sample library's mods. */

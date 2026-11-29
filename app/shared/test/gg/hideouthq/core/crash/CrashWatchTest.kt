@@ -42,8 +42,13 @@ internal class CountingStorage(private val inner: CacheStorage = MemoryStorage()
 
 /** Hideout's real library and the watch over one game, with the game's process and its dump folder driven by the test. */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal class Watched(val test: TestScope, mods: List<TestMod>, val storage: CountingStorage = CountingStorage(), val dumps: FixtureDumps = FixtureDumps()) {
-    val world = CrashLibrary(mods)
+internal class Watched(
+    val test: TestScope,
+    mods: List<TestMod>,
+    val storage: CountingStorage = CountingStorage(),
+    val dumps: FixtureDumps = FixtureDumps(),
+    val world: CrashLibrary = CrashLibrary(mods),
+) {
     val clock = object : Clock {
         override fun now(): Instant = Base + test.testScheduler.currentTime.milliseconds
     }

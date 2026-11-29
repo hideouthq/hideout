@@ -23,7 +23,13 @@ internal class FixtureDump(val fileName: String, val comment: String, val fault:
 
     val parts: MinidumpParts get() = MinidumpParts(comment, fault)
 
-    fun file(at: Instant = writtenAt): DumpFile = DumpFile(name!!, FileStamp(sizeBytes, at.toEpochMilliseconds()))
+    /** As the game would write it at [at]: the handler names each dump by its time, so a dump written again is a new file. */
+    fun file(at: Instant = writtenAt): DumpFile {
+        val named = if (at == writtenAt) name!! else at.toString().let { iso ->
+            DumpName.parse("deadlock_${iso.substring(0, 4)}_${iso.substring(5, 7)}${iso.substring(8, 10)}_${iso.substring(11, 13)}${iso.substring(14, 16)}${iso.substring(17, 19)}_0_${name!!.value.substringAfterLast('_')}")!!
+        }
+        return DumpFile(named, FileStamp(sizeBytes, at.toEpochMilliseconds()))
+    }
 }
 
 internal object CrashFixtures {
