@@ -127,8 +127,11 @@ internal class GamesFolder(private val helper: Path, private val workFolder: Pat
         return aheadWith(game, own::contains)
     }
 
-    /** The first folder ahead of the menus with a file of the in-game UI's, whether or not the pack holds that UI now. */
-    fun inGameBlockedBy(game: GameRoot): String? = aheadWith(game, ::isInGame)
+    /**
+     * The first folder ahead of the menus with a file of the in-game UI's, whether or not the pack holds that UI now. A Play
+     * page there only hides Hideout's option on it, and the rest still works.
+     */
+    fun inGameBlockedBy(game: GameRoot): String? = aheadWith(game) { isInGame(it) && it != "panorama/layout/citadel_db_page_play.vxml_c" }
 
     private fun aheadWith(game: GameRoot, wanted: (String) -> Boolean): String? =
         searchOrderOf(game)?.aheadOfMenus.orEmpty().firstOrNull { path -> packsIn(game, path).any { pack -> filesIn(pack).keys.any(wanted) } }
@@ -238,7 +241,7 @@ internal class GamesFolder(private val helper: Path, private val workFolder: Pat
 }
 
 /** `hideout-link`'s in-game UI: its own folders and its shadows of the game's layouts, which tools/link/ingame_test.go checks. */
-private val InGameLayouts = setOf("panorama/layout/citadel_hud_and_db_overlay.vxml_c", "panorama/layout/popups/citadel_popup_custom_match.vxml_c")
+private val InGameLayouts = setOf("panorama/layout/citadel_hud_and_db_overlay.vxml_c", "panorama/layout/popups/citadel_popup_custom_match.vxml_c", "panorama/layout/citadel_db_page_play.vxml_c")
 private val InGameFolder = Regex("panorama/[^/]+/hideout/.+")
 
 private fun isInGame(name: String): Boolean = name in InGameLayouts || InGameFolder.matches(name)

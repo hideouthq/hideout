@@ -42,6 +42,10 @@ var shadows = []shadow{
 		layout:  "panorama/layout/popups/citadel_popup_custom_match.xml",
 		scripts: []string{"file://{resources}/scripts/hideout/config.js", "file://{resources}/scripts/hideout/popup.js"},
 	},
+	{
+		layout:  "panorama/layout/citadel_db_page_play.xml",
+		scripts: []string{"file://{resources}/scripts/hideout/play.js"},
+	},
 }
 
 // newsScripts run in the news layout the renderer already shadows, which lives in the

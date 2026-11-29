@@ -395,6 +395,9 @@
   };
 
   // src/ui.ts
+  function openGames() {
+    $.DispatchEvent("UIShowCustomLayoutPopupParameters", "HideoutGames", "file://{resources}/layout/hideout/games.xml", "tab=games");
+  }
   function panel(parent, cls, type = "Panel", props = {}) {
     return $.CreatePanel(type, parent, "", { class: cls, ...props });
   }
@@ -454,9 +457,7 @@
   band.BLoadLayout("file://{resources}/layout/hideout/band.xml", false, false);
   var cap = band.FindChildTraverse("HBandCap");
   cap.MoveChildBefore(mark(cap, 18), cap.GetChild(0));
-  band.SetPanelEvent("onactivate", () => {
-    $.DispatchEvent("UIShowCustomLayoutPopupParameters", "HideoutGames", "file://{resources}/layout/hideout/games.xml", "tab=games");
-  });
+  band.SetPanelEvent("onactivate", openGames);
   var ANGLES = [
     [0, -10],
     [30, 2],

@@ -1,0 +1,22 @@
+<root>
+	<styles>
+		<include src="s2r://panorama/styles/citadel_base_styles.vcss" />
+		<include src="s2r://panorama/styles/citadel_db_page_play.vcss" />
+		<include src="s2r://panorama/styles/hideout/common.vcss" />
+		<include src="s2r://panorama/styles/hideout/play.vcss" />
+	</styles>
+	<Button class="playoption smallButton HPlay" onmouseover="CitadelMusicQueueArpeggiatorNote()">
+		<Panel class="backgroundImg" />
+		<Panel id="HPlayMark" class="HPlayMark" />
+		<Panel class="TextArea">
+			<Panel class="TitleArea">
+				<Panel class="titleBG" />
+				<Label text="Hideout games" class="playoptionLabel" />
+			</Panel>
+			<Panel class="DescArea">
+				<Panel class="titleBG" />
+				<Label text="Community modes to play with friends" class="playModeDesc" />
+			</Panel>
+		</Panel>
+	</Button>
+</root>

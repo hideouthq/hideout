@@ -1,0 +1,18 @@
+<root>
+	<styles>
+		<include src="s2r://panorama/styles/citadel_base_styles.vcss" />
+		<include src="s2r://panorama/styles/citadel_db_page_play.vcss" />
+	</styles>
+	<CitadelPlayPage class="DashboardPage" oncancel="CitadelNavigateBack();" dashboardclass="isShowingPlayPage">
+		<Panel id="SubModes">
+			<Panel id="SubModesContainerTop">
+				<Button id="Option_HeroTesting" class="playoption smallButton" onactivate="CitadelStartHeroTesting(false)" />
+				<Button id="Option_Lobby" class="playoption smallButton dim_in_queue" onactivate="CitadelStartCustomMatch()">
+					<Panel id="UnavailableOverlayParty">
+						<Label class="unavailable_party" text="#menu_play_unavailable_in_party" />
+					</Panel>
+				</Button>
+			</Panel>
+		</Panel>
+	</CitadelPlayPage>
+</root>

@@ -25,6 +25,7 @@ import (
 const (
 	overlayLayout = "panorama/layout/citadel_hud_and_db_overlay.vxml_c"
 	popupLayout   = "panorama/layout/popups/citadel_popup_custom_match.vxml_c"
+	playLayout    = "panorama/layout/citadel_db_page_play.vxml_c"
 	newsCompiled  = "panorama/layout/latest_news.vxml_c"
 )
 
@@ -124,7 +125,7 @@ func TestMenusShipOnlyCompiledPanoramaAndSayTheTokenTheyHold(t *testing.T) {
 			t.Errorf("config.js lacks %s: %q", want, config)
 		}
 	}
-	for _, name := range []string{"panorama/scripts/hideout/boot.vjs_c", "panorama/scripts/hideout/popup.vjs_c", "panorama/layout/hideout/band.vxml_c", "panorama/scripts/modlock/boot.vjs_c"} {
+	for _, name := range []string{"panorama/scripts/hideout/boot.vjs_c", "panorama/scripts/hideout/popup.vjs_c", "panorama/scripts/hideout/play.vjs_c", "panorama/layout/hideout/band.vxml_c", "panorama/layout/hideout/play.vxml_c", "panorama/scripts/modlock/boot.vjs_c"} {
 		if files[name] == nil {
 			t.Errorf("%s is not in the pack", name)
 		}
@@ -140,6 +141,7 @@ func TestShadowsAddHideoutsScriptsToTheInstalledLayouts(t *testing.T) {
 	for name, want := range map[string][]string{
 		overlayLayout: {"scripts/hideout/config.vjs", "scripts/hideout/boot.vjs", `<ToastManager id="ToastManager"`},
 		popupLayout:   {"scripts/hideout/config.vjs", "scripts/hideout/popup.vjs", `<TextEntry id="PartyCodeEntry"`},
+		playLayout:    {"scripts/hideout/play.vjs", `<Button id="Option_Lobby"`},
 		newsCompiled:  {"scripts/modlock/boot.vjs", "scripts/hideout/config.vjs", "scripts/hideout/escmenu.vjs", `<Panel id="StockNews"`},
 	} {
 		layout := decompiled(t, files, name)
@@ -325,8 +327,8 @@ func TestAShadowStartsFromTheLayoutThatWouldLoadWithoutHideout(t *testing.T) {
 	var built struct {
 		Shadows []string `json:"shadows"`
 	}
-	if err := json.Unmarshal([]byte(said[0].Raw), &built); err != nil || !slices.Equal(built.Shadows, []string{overlayLayout, popupLayout}) {
-		t.Errorf("built names the layouts it holds copies of as %v, want the overlay and popup: %s", built.Shadows, said[0].Raw)
+	if err := json.Unmarshal([]byte(said[0].Raw), &built); err != nil || !slices.Equal(built.Shadows, []string{overlayLayout, popupLayout, playLayout}) {
+		t.Errorf("built names the layouts it holds copies of as %v, want the overlay, popup and Play page: %s", built.Shadows, said[0].Raw)
 	}
 }
 

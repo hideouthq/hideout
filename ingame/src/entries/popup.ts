@@ -1,8 +1,7 @@
-// Runs in the stock Custom Match popup. The Hideout games band lives here because only a popup can open our popup: from
-// the overlay the same event does nothing.
+// Runs in the stock Custom Match popup.
 
 import { Link } from '../link.ts'
-import { Section, art, mark } from '../ui.ts'
+import { Section, art, mark, openGames } from '../ui.ts'
 import type { Config } from '../wire.ts'
 
 declare const HideoutConfig: Config
@@ -15,9 +14,7 @@ const band = $.CreatePanel('Button', dialog, 'HideoutBand')
 band.BLoadLayout('file://{resources}/layout/hideout/band.xml', false, false)
 const cap = band.FindChildTraverse('HBandCap')!
 cap.MoveChildBefore(mark(cap, 18), cap.GetChild(0)!)
-band.SetPanelEvent('onactivate', () => {
-  $.DispatchEvent('UIShowCustomLayoutPopupParameters', 'HideoutGames', 'file://{resources}/layout/hideout/games.xml', 'tab=games')
-})
+band.SetPanelEvent('onactivate', openGames)
 
 const ANGLES = [
   [0, -10],

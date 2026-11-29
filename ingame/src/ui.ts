@@ -1,3 +1,8 @@
+/** Works from the dashboard's own contexts, such as the Custom Match popup and the Play page. From the overlay it does nothing. */
+export function openGames(): void {
+  $.DispatchEvent('UIShowCustomLayoutPopupParameters', 'HideoutGames', 'file://{resources}/layout/hideout/games.xml', 'tab=games')
+}
+
 export function panel(parent: Panel, cls: string, type = 'Panel', props: Record<string, string> = {}): Panel {
   return $.CreatePanel(type, parent, '', { class: cls, ...props })
 }
