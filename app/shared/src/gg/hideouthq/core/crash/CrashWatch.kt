@@ -18,7 +18,7 @@ import gg.hideouthq.core.library.ProfileSeed
 import gg.hideouthq.core.library.ResourceIndex
 import gg.hideouthq.core.library.ResourceIndexCache
 import gg.hideouthq.core.library.RewrittenBy
-import gg.hideouthq.core.library.profileNameProblem
+import gg.hideouthq.core.library.freeProfileName
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -252,8 +252,7 @@ class CrashWatch(
     /** Copies the player's profile to a scratch one and runs the first launch there; their own profile is never edited. */
     private suspend fun begin(report: CrashReport) {
         val book = library.state.value.shownProfiles ?: return
-        val name = generateSequence(1) { it + 1 }.map { if (it == 1) SearchProfile else "$SearchProfile $it" }.first { profileNameProblem(it, book.profiles) == null }
-        val scratch = when (val made = library.createProfile(NewProfile(name, book.nextColour, ProfileSeed.Copy(book.active), activate = true))) {
+        val scratch = when (val made = library.createProfile(NewProfile(freeProfileName(SearchProfile, book.profiles), book.nextColour, ProfileSeed.Copy(book.active), activate = true))) {
             is MutationResult.Done -> made.value
             is MutationResult.Refused -> return log("Couldn't start the search: ${made.problem}")
         }
