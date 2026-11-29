@@ -274,7 +274,7 @@ func (g *guestScreen) read(conn net.Conn, account uint64) error {
 		if err != nil {
 			return err
 		}
-		g.mirror.Apply(changes, reset)
+		g.mirror.Apply(changes, reset, false)
 	}
 }
 

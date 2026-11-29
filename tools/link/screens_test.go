@@ -520,7 +520,7 @@ func applyFrames(t testing.TB, stream io.Reader, screen *guestScreen, frames *in
 		if err != nil {
 			t.Fatal(err)
 		}
-		screen.mirror.Apply(changes, reset)
+		screen.mirror.Apply(changes, reset, false)
 		*frames++
 	}
 }
