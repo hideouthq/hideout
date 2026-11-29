@@ -56,7 +56,7 @@
     <string name="crash_found_title">Found it: “%1$s”</string>
     <string name="crash_found">Deadlock crashes with “%1$s” on and runs without it. Your profile is back as it was.</string>
     <string name="crash_found_together_title">Found it: mods that crash together</string>
-    <string name="crash_found_together">Deadlock crashes only when %1$s are all on. Your profile is back as it was.</string>
+    <string name="crash_found_together">Deadlock crashes only when %1$s are on together. Your profile is back as it was.</string>
     <string name="crash_button_turn_off_together">Turn them off</string>
     <string name="crash_not_a_mod_title">It’s not a mod</string>
     <string name="crash_not_a_mod">Deadlock crashed even with every mod off, so a mod isn’t the cause. Your profile is back as it was. Verifying the game’s files in Steam may help.</string>

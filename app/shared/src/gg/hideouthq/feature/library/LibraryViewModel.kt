@@ -3,6 +3,7 @@ package gg.hideouthq.feature.library
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import gg.hideouthq.core.data.CatalogRepository
+import gg.hideouthq.core.data.cachedModOf
 import gg.hideouthq.core.data.FolderOpener
 import gg.hideouthq.core.data.Preferences
 import gg.hideouthq.core.library.ChangeStage
@@ -409,7 +410,7 @@ class LibraryViewModel(
             val running = change?.stage == ChangeStage.Running || operation != null
             val update = updates[record.installId]?.takeIf { !record.edited }
             val source = record.sets.first().source
-            val mod = source.submission?.let { catalog?.cachedMod(it.modId) }
+            val mod = catalog?.cachedModOf(record)
             val labels = installedLabels(mod)
             val hidden = report.hiddenIn(record, byInstallId)
             val installedFiles = record.sets.map { it.source }.distinct().size

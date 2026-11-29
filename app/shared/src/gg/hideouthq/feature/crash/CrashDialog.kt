@@ -41,6 +41,8 @@ import gg.hideouthq.core.crash.Fix
 import gg.hideouthq.core.crash.RoundStep
 import gg.hideouthq.core.crash.Why
 import gg.hideouthq.core.crash.fixFor
+import gg.hideouthq.core.data.CatalogRepository
+import gg.hideouthq.core.data.cachedModOf
 import gg.hideouthq.core.designsystem.component.ButtonSize
 import gg.hideouthq.core.designsystem.component.ButtonVariant
 import gg.hideouthq.core.designsystem.component.CoverArt
@@ -50,6 +52,7 @@ import gg.hideouthq.core.designsystem.icon.HideoutIcons
 import gg.hideouthq.core.designsystem.theme.HideoutShapes
 import gg.hideouthq.core.designsystem.theme.HideoutTheme
 import gg.hideouthq.core.library.LibraryState
+import gg.hideouthq.core.library.LibraryStatus
 import gg.hideouthq.core.library.ModLibrary
 import gg.hideouthq.core.ui.AlertModal
 import gg.hideouthq.core.ui.WindowModal
@@ -126,7 +129,7 @@ import org.jetbrains.compose.resources.stringResource
  * offers one fix, and keeps what a bug report needs under Details. Nothing shows without a [crashes] watch.
  */
 @Composable
-fun CrashDialog(crashes: CrashWatch?, modLibrary: ModLibrary, modal: WindowModal, onStart: () -> Unit) {
+fun CrashDialog(crashes: CrashWatch?, modLibrary: ModLibrary, catalog: CatalogRepository, modal: WindowModal, onStart: () -> Unit) {
     if (crashes == null) return
     val dialog by crashes.dialog.collectAsState()
     val library by modLibrary.state.collectAsState()
@@ -137,7 +140,9 @@ fun CrashDialog(crashes: CrashWatch?, modLibrary: ModLibrary, modal: WindowModal
     LaunchedEffect(visible, dialog) { holding = visible }
     val shown = last ?: return
     val focus = remember { FocusRequester() }
-    val content = contentOf(shown, library)
+    // Read so a dialog shown before the catalogue loaded gets its cover once it does.
+    catalog.mods.collectAsState(emptyList()).value
+    val content = contentOf(shown, library) { installId -> library.record(installId)?.let(catalog::cachedModOf)?.cover?.url }
     val dismiss = if (shown is CrashDialog.Round) CrashAction.StopSearching else CrashAction.Dismiss
     AlertModal(visible, modal, content.title, { crashes.act(dismiss) }, focus, width = DialogWidth, padding = 0.dp) {
         Column(Modifier.fillMaxWidth().helperOnTopEdge(helperPeek(DialogHeight)).testTag("crash-dialog")) {
@@ -169,7 +174,8 @@ fun CrashDialog(crashes: CrashWatch?, modLibrary: ModLibrary, modal: WindowModal
 
 private class Content(val title: String, val paragraphs: List<String>, val culprit: CulpritView?, val buttons: List<DialogButton>, val details: String?)
 
-private class CulpritView(val name: String, val tag: Tag)
+/** [seed] and [coverUrl] are the library row's, so the dialog shows the cover the player knows the mod by. */
+private class CulpritView(val name: String, val tag: Tag, val seed: String, val coverUrl: String?)
 
 private enum class Tag { Damaged, Loading, NotYours, Found }
 
@@ -177,11 +183,11 @@ private enum class Tag { Damaged, Loading, NotYours, Found }
 private class DialogButton(val label: String, val action: CrashAction?, val variant: ButtonVariant, val icon: ImageVector? = null, val enabled: Boolean = true)
 
 @Composable
-private fun contentOf(dialog: CrashDialog, library: LibraryState): Content = when (dialog) {
+private fun contentOf(dialog: CrashDialog, library: LibraryState, cover: (String) -> String?): Content = when (dialog) {
     is CrashDialog.Looking -> Content(stringResource(Res.string.crash_title), listOf(stringResource(Res.string.crash_looking)), null, emptyList(), null)
-    is CrashDialog.Ready -> reportContent(dialog.report, library)
+    is CrashDialog.Ready -> reportContent(dialog.report, library, cover)
     is CrashDialog.Round -> roundContent(dialog)
-    is CrashDialog.Found -> foundContent(dialog, library)
+    is CrashDialog.Found -> foundContent(dialog, library, cover)
     is CrashDialog.NotAMod -> Content(
         stringResource(Res.string.crash_not_a_mod_title), listOf(stringResource(Res.string.crash_not_a_mod)), null,
         listOf(DialogButton(stringResource(Res.string.crash_button_ok), CrashAction.Dismiss, ButtonVariant.Primary)), null,
@@ -213,10 +219,11 @@ private fun roundContent(round: CrashDialog.Round): Content {
 }
 
 @Composable
-private fun foundContent(found: CrashDialog.Found, library: LibraryState): Content {
+private fun foundContent(found: CrashDialog.Found, library: LibraryState, cover: (String) -> String?): Content {
     val fixes = found.mods.mapNotNull { fixFor(it, library) }
     val one = found.mods.singleOrNull()
-    val names = found.mods.joinToString { "“${it.title}”" }
+    val quoted = found.mods.map { "“${it.title}”" }
+    val names = "${quoted.dropLast(1).joinToString()} and ${quoted.last()}"
     val buttons = if (fixes.isEmpty()) listOf(DialogButton(stringResource(Res.string.crash_button_ok), CrashAction.Dismiss, ButtonVariant.Primary)) else listOf(
         DialogButton(stringResource(Res.string.crash_button_not_now), CrashAction.Dismiss, ButtonVariant.Text),
         DialogButton(
@@ -228,12 +235,12 @@ private fun foundContent(found: CrashDialog.Found, library: LibraryState): Conte
             CrashAction.Fix, ButtonVariant.Primary,
         ),
     )
-    return if (one != null) Content(stringResource(Res.string.crash_found_title, one.title), listOf(stringResource(Res.string.crash_found, one.title)), CulpritView(one.title, Tag.Found), buttons, null)
+    return if (one != null) Content(stringResource(Res.string.crash_found_title, one.title), listOf(stringResource(Res.string.crash_found, one.title)), CulpritView(one.title, Tag.Found, one.installId, cover(one.installId)), buttons, null)
     else Content(stringResource(Res.string.crash_found_together_title), listOf(stringResource(Res.string.crash_found_together, names)), null, buttons, null)
 }
 
 @Composable
-private fun reportContent(report: CrashReport, library: LibraryState): Content {
+private fun reportContent(report: CrashReport, library: LibraryState, cover: (String) -> String?): Content {
     val fixes = report.fixes(library)
     val blame = report.blame
     val culprit = report.culprits().firstOrNull()
@@ -273,15 +280,10 @@ private fun reportContent(report: CrashReport, library: LibraryState): Content {
         Aftermath.AlreadyOff -> stringResource(Res.string.crash_steam_checked)
         null -> null
     }
-    val view = culprit?.let {
-        CulpritView(
-            if (it is Culprit.Mod) it.title else (it as Culprit.Foreign).name,
-            when {
-                it is Culprit.Foreign -> Tag.NotYours
-                blame is Blame.Suspect -> Tag.Loading
-                else -> Tag.Damaged
-            },
-        )
+    val view = when (culprit) {
+        is Culprit.Mod -> CulpritView(culprit.title, if (blame is Blame.Suspect) Tag.Loading else Tag.Damaged, culprit.installId, cover(culprit.installId))
+        is Culprit.Foreign -> CulpritView(culprit.name, Tag.NotYours, culprit.name, null)
+        null -> null
     }
     val buttons = when {
         fixes.isNotEmpty() -> listOf(
@@ -327,7 +329,7 @@ private fun CulpritRow(culprit: CulpritView, modifier: Modifier) {
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        CoverArt(culprit.name, Modifier.size(44.dp), shape = RoundedCornerShape(10.dp))
+        CoverArt(culprit.seed, Modifier.size(44.dp), shape = HideoutShapes.Thumb, imageUrl = culprit.coverUrl)
         Text(culprit.name, Modifier.weight(1f), style = HideoutTheme.typography.titleRow, color = scheme.onSurface, maxLines = 1)
         val (fill, ink, label) = when (culprit.tag) {
             Tag.Damaged -> Triple(colors.cautionContainer, colors.caution, stringResource(Res.string.crash_tag_damaged))
@@ -373,3 +375,5 @@ private fun DetailsSection(details: String) {
 
 private val DialogWidth = 520.dp
 private val DialogHeight = 320.dp
+
+private fun LibraryState.record(installId: String) = (library as? LibraryStatus.Ready)?.records?.firstOrNull { it.installId == installId }

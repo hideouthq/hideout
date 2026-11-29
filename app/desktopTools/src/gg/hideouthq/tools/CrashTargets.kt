@@ -1,6 +1,7 @@
 package gg.hideouthq.tools
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
 import gg.hideouthq.AppContainer
 import gg.hideouthq.core.crash.Budget
 import gg.hideouthq.core.crash.CheckedSet
@@ -18,12 +19,17 @@ import gg.hideouthq.core.crash.MinidumpParts
 import gg.hideouthq.core.crash.ResourcePath
 import gg.hideouthq.core.data.FileStamp
 import gg.hideouthq.core.data.fake.FakeConfig
+import gg.hideouthq.core.data.fake.InMemoryLibraryStore
 import gg.hideouthq.core.data.fake.MemoryStorage
 import gg.hideouthq.core.data.fake.SampleGameInfo
 import gg.hideouthq.core.data.fake.SampleGameRoot
 import gg.hideouthq.core.data.fake.sampleGameFiles
 import gg.hideouthq.core.data.fake.sampleLibraryManifest
 import gg.hideouthq.core.library.GameRoot
+import gg.hideouthq.core.library.ProfileBook
+import gg.hideouthq.core.library.ProfileColour
+import gg.hideouthq.core.library.ProfileId
+import gg.hideouthq.core.library.relativePath
 import gg.hideouthq.core.library.ResourceIndex
 import gg.hideouthq.core.library.ResourceIndexSource
 import gg.hideouthq.core.navigation.Route
@@ -42,7 +48,10 @@ internal val crashTargets: List<Target> = listOf(
     Target("crash_damaged", 1440, 900) { CrashApp(Crash.Damaged) },
     Target("crash_no_mod", 1440, 900) { CrashApp(Crash.NoMod) },
     Target("crash_no_mod_narrow", 840, 700, scale = 1f) { CrashApp(Crash.NoMod) },
-    Target("crash_search_round", 1440, 900, interact = { clickLabel("Find the mod for me"); advance(1_500) }) { CrashApp(Crash.NoMod) },
+    Target("crash_search_round", 1440, 900, interact = { clickLabel("Find the mod for me"); advance(1_500) }) { CrashApp(Crash.NoMod, everyFile = true) },
+    Target("crash_found", 1440, 900) { SearchApp(Searched.Found) },
+    Target("crash_found_together", 1440, 900) { SearchApp(Searched.FoundTogether) },
+    Target("crash_not_a_mod", 1440, 900) { SearchApp(Searched.NotAMod) },
 )
 
 /** Each level, from the real dump of the scenario that shows it, its slot and search path moved onto the sample library's mods. */
@@ -56,19 +65,52 @@ private enum class Crash(val scenario: String) {
 
 private const val ForeignPak = 60
 
+/** The sample library's mods in the catalogue, with covers, so the dialog's mod row shows the cover its library row does. */
+private object SampleCovers : PaintedCovers(
+    mapOf(
+        "mod-551201" to (Color(0xFF5A1A2E) to Color(0xFFE85D75)),
+        "mod-551202" to (Color(0xFF2B2D42) to Color(0xFFF4A261)),
+        "mod-551203" to (Color(0xFF1B4332) to Color(0xFF95D5B2)),
+        "mod-551204" to (Color(0xFF14213D) to Color(0xFF8ECAE6)),
+    ),
+)
+
 @Composable
-private fun CrashApp(crash: Crash, steamChecked: Boolean = false) = AppWith({
-    val config = FakeConfig(gameInfo = if (steamChecked) SampleGameInfo.Rewritten else SampleGameInfo.HideoutBlock)
+private fun CrashApp(crash: Crash, steamChecked: Boolean = false, everyFile: Boolean = false) = AppWith({
+    val config = FakeConfig(gameInfo = if (steamChecked) SampleGameInfo.Rewritten else SampleGameInfo.HideoutBlock, catalogued = SampleCovers.mods)
     val files = sampleGameFiles(config).apply {
+        if (everyFile) sampleLibraryManifest(config).records.forEach { record -> record.files.forEach { putFile(record.gameRoot, it.relativePath(record), it.sizeBytes, it.sha256) } }
         if (crash == Crash.Foreign) putBytes(SampleGameRoot, "game/citadel/addons/pak${ForeignPak}_dir.vpk", ByteArray(64))
     }
     val dumps = FixtureDump(crash, config)
     AppContainer.fake(
-        config, files = files,
+        config, files = files, images = SampleCovers,
         crashDumps = dumps,
         crashData = MemoryStorage(mapOf("crash-record.json" to """{"baselineMs":0}""")),
         resourceIndexSource = ResourceIndexSource { _, _, _ -> ResourceIndex.Ready(mapOf("panorama/layout/hud.vxml_c" to 1L)) },
         integrity = FirstSetDamaged,
+    )
+}, Route.Library)
+
+/** How a search ended: Hideout restarts with its journal one answer from the end, in the scratch profile it made. */
+private enum class Searched(val history: String) {
+    Found("""[{"on":[],"crashed":false},{"on":["lilith"],"crashed":true}]"""),
+    FoundTogether("""[{"on":[],"crashed":false},{"on":["lilith"],"crashed":false},{"on":["werecat"],"crashed":false}]"""),
+    NotAMod("""[{"on":[],"crashed":true}]"""),
+}
+
+@Composable
+private fun SearchApp(searched: Searched) = AppWith({
+    val config = FakeConfig(catalogued = SampleCovers.mods)
+    val manifest = sampleLibraryManifest(config)
+    val main = manifest.profiles.activeProfile
+    val scratch = main.copy(id = ProfileId("finding-the-crash"), name = "Finding the crash", colour = ProfileColour.Blue)
+    val journal = """{"dump":"deadlock_2026_1129_061500_0_crash.mdmp","signature":"fault:c0000005:engine2.dll","all":["lilith","werecat"],""" +
+        """"original":"${main.id.value}","scratch":"${scratch.id.value}","repro":{"map":"new_player_basics","secondsIn":40},"playForMs":70000,"history":${searched.history}}"""
+    AppContainer.fake(
+        config, images = SampleCovers,
+        libraryStore = InMemoryLibraryStore(manifest.copy(profiles = ProfileBook(scratch.id, manifest.profiles.profiles + scratch))),
+        crashData = MemoryStorage(mapOf("crash-record.json" to """{"baselineMs":0,"search":$journal}""")),
     )
 }, Route.Library)
 

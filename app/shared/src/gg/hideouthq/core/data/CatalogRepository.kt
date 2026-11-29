@@ -1,6 +1,7 @@
 package gg.hideouthq.core.data
 
 import gg.hideouthq.core.library.FilesObservation
+import gg.hideouthq.core.library.ManifestRecord
 import gg.hideouthq.core.library.SubmissionRef
 import gg.hideouthq.core.model.CalendarDate
 import gg.hideouthq.core.model.DiscoverFeed
@@ -47,3 +48,6 @@ interface CatalogRepository {
     /** The hero, if the catalogue already holds it in memory. */
     fun cachedHero(heroId: String): Hero?
 }
+
+/** The catalogue's entry for [record]'s submission, where its cover comes from, if the catalogue holds it in memory. */
+fun CatalogRepository.cachedModOf(record: ManifestRecord): Mod? = record.sets.first().source.submission?.let { cachedMod(it.modId) }
