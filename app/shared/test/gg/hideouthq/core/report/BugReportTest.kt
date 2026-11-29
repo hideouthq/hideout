@@ -301,6 +301,25 @@ class BugReportTest {
     }
 
     @Test
+    fun aShortPlayerNameAndAnIpv6AddressAreScrubbedToo() {
+        val real = CrashFixtures.gameDump("windows/vpk-directory-corrupt")
+        val history = """
+            16(0.613000):  Added prediction for player slot 0 (Jo)
+            15(0.612000):  Client 0 'Jo' signon state SIGNONSTATE_SPAWN -> SIGNONSTATE_FULL, Joined
+            14(0.611000):  CServerSideClientBase::Connect( name='Jo', userid=0, fake=0, connectiontypeflags=3, chan->addr=[2001:db8::42]:40265 )
+            13(0.610000):  SV:  "Jo<0><[U:1:648584687]><>" STEAM USERID validated from fe80::1c2b:3aff:fe4d:5e6f
+        """.trimIndent()
+        val comment = real.comment.replace("Console History (reversed)\n\n", "Console History (reversed)\n\n$history\n")
+        val newest = Dump.parse(real.file(), real.parts.copy(comment = comment))
+        val crashes = report(state, FolderListing.Listed(emptyList()), crashes = CrashFacts(listOf(newest.file), newest)).substringAfter("## Crashes").substringBefore("## Custom games")
+        assertTrue("[0.611000] CServerSideClientBase::Connect( name='(player)', userid=0, fake=0, connectiontypeflags=3, chan->addr=[(address)]:40265 )" in crashes, crashes)
+        assertTrue("[0.612000] Client 0 '(player)' signon state SIGNONSTATE_SPAWN -> SIGNONSTATE_FULL, Joined" in crashes, crashes)
+        assertTrue("[0.613000] Added prediction for player slot 0 ((player))" in crashes, crashes)
+        assertTrue("[0.610000] SV:  \"(player)<0><[U:1:0]><>\" STEAM USERID validated from (address)" in crashes, crashes)
+        listOf("'Jo'", "(Jo)", "2001:db8", "fe80").forEach { assertFalse(it in crashes, "$it in\n$crashes") }
+    }
+
+    @Test
     fun aBuildWithoutCustomGamesSaysSoInOneLine() {
         assertSection(
             report(state, FolderListing.Listed(emptyList())),

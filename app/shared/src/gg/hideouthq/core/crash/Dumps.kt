@@ -207,12 +207,16 @@ private fun lastConsole(newestFirst: List<Logged>, names: List<String>): List<St
 /** The player's own names: Steam's in the convar table, and the one the game's local server greeted them by. */
 private fun playerNames(header: String, history: List<String>): List<String> =
     (ConvarName.findAll(header) + history.asSequence().flatMap { line -> PlayerShapes.flatMap { it.findAll(line) } })
-        .map { it.groupValues[1].trim() }.filter { it.length >= 3 && it != "unnamed" }.distinct().sortedByDescending { it.length }.toList()
+        .map { it.groupValues[1].trim() }.filter { it.isNotEmpty() && it != "unnamed" }.distinct().sortedByDescending { it.length }.toList()
 
+/** A name of one or two characters is replaced only where it stands alone, so `Jo` does not take the start of `Joined`. */
 private fun scrubConsole(text: String, names: List<String>): String {
     var out = scrub(text)
     ConsoleScrubs.forEach { (pattern, with) -> out = pattern.replace(out, with) }
-    names.forEach { out = out.replace(it, "(player)", ignoreCase = true) }
+    names.forEach { name ->
+        out = if (name.length >= 3) out.replace(name, "(player)", ignoreCase = true)
+        else Regex("""(?<![\p{L}\p{N}])${Regex.escape(name)}(?![\p{L}\p{N}])""", RegexOption.IGNORE_CASE).replace(out, "(player)")
+    }
     return out
 }
 
@@ -247,6 +251,7 @@ private val LineBreak = Regex("""\s*\n\s*""")
 private const val ConsoleLines = 20
 private const val ConsoleLineChars = 200
 private val ConvarName = Regex("""(?m)^\s*(?:name|hostname)\s{2,}(\S.*?)\s{2,}""")
+private const val Hex = "[0-9A-Fa-f]{1,4}"
 private val PlayerShapes = listOf(Regex("""name='([^']+)'"""), Regex(""""([^"<]+)<\d+><\[U:1:"""))
 private val ConsoleScrubs = listOf(
     Regex("""(?i)(steamid:)\d+""") to "$1(id)",
@@ -255,6 +260,7 @@ private val ConsoleScrubs = listOf(
     Regex("""(?i)(account(?:\s*id)?[\s:=]+)\d{5,}""") to "$1(id)",
     Regex("""/home/[^/\s"']+""") to "/home/user",
     Regex("""\b(?!127\.)\d{1,3}(?:\.\d{1,3}){3}\b""") to "(address)",
+    Regex("""(?<![\w:.])(?:(?:$Hex:){7}$Hex|$Hex(?::$Hex)*::(?:$Hex(?::$Hex)*)?|::$Hex(?::$Hex)*)(?![\w:])""") to "(address)",
 )
 private val SearchPathLine = Regex("""^GAME\s+"""")
 private val SearchPathVpk = Regex("""^GAME\s+"([^"]+\.vpk)" \(vpk\)""", RegexOption.IGNORE_CASE)
