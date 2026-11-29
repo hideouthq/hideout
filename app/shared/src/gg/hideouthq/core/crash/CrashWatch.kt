@@ -440,7 +440,7 @@ class CrashWatch(
         record.search?.let { journal -> if (roundEnded(journal, session, fresh, root)) return@withLock }
         val newest = fresh?.maxByOrNull { it.stamp.modifiedAt } ?: return@withLock
         val passedOver = fresh.filter { it != newest }.map { it.name.value }
-        if (passedOver.isNotEmpty()) save(record.copy(handled = record.handled + passedOver))
+        if (passedOver.isNotEmpty()) loaded().let { save(it.copy(handled = it.handled + passedOver)) }
         val (file, parts) = readSettled(root, newest)
         val dump = Dump.parse(file, parts)
         val world = session?.takeIf { it.at in dump.session.startedAt - StartSlack..dump.session.crashedAt }
