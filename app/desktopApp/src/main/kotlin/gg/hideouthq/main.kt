@@ -84,6 +84,7 @@ import gg.hideouthq.window.MouseSideButtons
 import gg.hideouthq.window.WindowResizeGrips
 import gg.hideouthq.window.allowOtherInstanceForeground
 import gg.hideouthq.window.firstWindowSize
+import gg.hideouthq.window.logRenderer
 import gg.hideouthq.window.raiseUnless
 import com.sun.jna.NativeLibrary
 import kotlinx.coroutines.CoroutineScope
@@ -162,6 +163,7 @@ fun main(args: Array<String>) {
             remember(window) {
                 window.minimumSize = Dimension(HideoutDimens.Window.MinWidth.value.toInt(), HideoutDimens.Window.MinHeight.value.toInt())
                 window.iconImages = icons
+                window.logRenderer(::note)
             }
             LaunchedEffect(window, state.size, state.placement) {
                 if (window.graphicsConfiguration.device.isWindowTranslucencySupported(PERPIXEL_TRANSPARENT)) {
