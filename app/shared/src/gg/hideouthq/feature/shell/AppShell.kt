@@ -50,6 +50,7 @@ import gg.hideouthq.feature.analytics.AnalyticsNotice
 import gg.hideouthq.feature.appupdate.UpdateChip
 import gg.hideouthq.feature.appupdate.WhatsNewDialog
 import gg.hideouthq.feature.appupdate.updateChipState
+import gg.hideouthq.feature.crash.CrashDialog
 import gg.hideouthq.feature.customgames.FirewallAskNote
 import gg.hideouthq.feature.customgames.GameInProgress
 import gg.hideouthq.feature.customgames.HostingChip
@@ -174,6 +175,7 @@ fun AppShell(
         InstallChoiceHost(modLibrary, catalog, navigator, modal)
         ProfileDialogs(state, viewModel, modal, collapsed)
         WhatsNewDialog(whatsNewOpen, appUpdate, game, appUpdates, modal, onClose = { onWhatsNewOpen(false) })
+        CrashDialog(crashes, modLibrary, modal)
     }
 }
 

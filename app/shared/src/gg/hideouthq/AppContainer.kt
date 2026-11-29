@@ -361,6 +361,7 @@ class AppContainer(
             analytics: UsageAnalytics? = null,
             crashDumps: CrashDumps = CrashDumps.None,
             crashData: CacheStorage = MemoryStorage(),
+            integrity: IntegrityCheck = files.integrity,
         ): AppContainer {
             val store = FakeStore(config)
             val catalog = FakeCatalogRepository(store)
@@ -385,7 +386,7 @@ class AppContainer(
                 library.state.modsBusy(), gameScope,
             ).apply { start() }
             library.refuseSessionsWhen { appUpdates.restartBegun }
-            val crashes = CrashWatch(library, crashDumps, files.integrity, indexes, crashData, gameScope).apply { start() }
+            val crashes = CrashWatch(library, crashDumps, integrity, indexes, crashData, gameScope).apply { start() }
             val customGames = CustomGames(customGamesPlatform, LibrarySessionFiles(library, launcher), FakeCustomGamesFeed(answer = CustomGamesFetch.Fresh(customGamesFeed)), gameScope, hostFolders = preferences.hostFolders(), analytics = analytics, inGame = preferences.inGameAnswer(), saveInGame = preferences::answerInGameUi, emptyStop = preferences.emptyStops()).apply { start() }
             return AppContainer(
                 analytics = analytics,

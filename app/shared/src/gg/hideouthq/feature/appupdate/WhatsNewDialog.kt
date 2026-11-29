@@ -32,13 +32,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.drawWithContent
-import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.drawscope.translate
-import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
@@ -79,7 +75,8 @@ import gg.hideouthq.core.designsystem.theme.HideoutTheme
 import gg.hideouthq.core.ui.AlertModal
 import gg.hideouthq.core.ui.ModLabels
 import gg.hideouthq.core.ui.WindowModal
-import gg.hideouthq.core.ui.windowHeight
+import gg.hideouthq.core.ui.helperOnTopEdge
+import gg.hideouthq.core.ui.helperPeek
 import gg.hideouthq.core.ui.windowWidth
 import gg.hideouthq.resources.Res
 import gg.hideouthq.resources.app_update_action
@@ -105,7 +102,6 @@ import gg.hideouthq.resources.app_update_version_menu
 import gg.hideouthq.resources.app_update_versions
 import gg.hideouthq.resources.app_update_waiting_mods
 import gg.hideouthq.resources.app_update_whats_new_title
-import gg.hideouthq.resources.helper_peek
 import gg.hideouthq.resources.hideout_logo
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -121,8 +117,7 @@ internal fun WhatsNewDialog(open: Boolean, state: AppUpdateState, game: GameInPr
         var selected by remember { mutableStateOf<AppVersion?>(null) }
         LaunchedEffect(open) { if (open) selected = null }
         val shown = view.versions.firstOrNull { it.notes.version == selected } ?: view.versions.firstOrNull()
-        val roomAbove = windowHeight() >= dimens.DialogHeight + dimens.HelperHeight * 2
-        val helper = if (firstRelease(state, shown?.notes) && roomAbove) painterResource(Res.drawable.helper_peek) else null
+        val helper = helperPeek(dimens.DialogHeight).takeIf { firstRelease(state, shown?.notes) }
         Column(Modifier.fillMaxWidth().height(dimens.DialogHeight).helperOnTopEdge(helper)) {
             Row(Modifier.padding(start = 22.dp, top = 20.dp, end = 18.dp, bottom = 18.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
                 CookieTile(MaterialTheme.colorScheme.surfaceContainerHigh, size = dimens.LogoTile) {
@@ -373,14 +368,6 @@ private fun Footer(footer: WhatsNewFooter, notesUrl: String?, offered: AppVersio
 /** The feed's oldest version is Hideout's first release. The dialog keeps to the ten newest, so its own list can't tell. */
 internal fun firstRelease(state: AppUpdateState, shown: ReleaseNotes?): Boolean =
     shown != null && shown.version == state.feed?.versions?.minOfOrNull { it.version }
-
-/** Draws [helper] above the top edge, outside the bounds. The picture's bottom row is the edge it lies on. */
-private fun Modifier.helperOnTopEdge(helper: Painter?): Modifier = if (helper == null) this else drawWithContent {
-    drawContent()
-    val dimens = HideoutDimens.AppUpdate
-    val drawn = Size(dimens.HelperWidth.toPx(), dimens.HelperHeight.toPx())
-    translate(size.width - dimens.HelperInset.toPx() - drawn.width, -drawn.height) { with(helper) { draw(drawn) } }
-}
 
 private const val ImprovedTileAlpha = 0.14f
 private const val TabularFigures = "tnum"
