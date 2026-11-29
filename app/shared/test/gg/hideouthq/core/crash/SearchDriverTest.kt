@@ -147,6 +147,68 @@ class SearchDriverTest {
     }
 
     @Test
+    fun aModTurnedOnAfterTheCrashStaysOffForTheSearch() = runTest {
+        val watched = Watched(this, mods + TestMod("e", "Skin E", null))
+        watched.start()
+        watched.play()
+        watched.library.setEnabled("e", true)
+        watched.settle()
+        watched.end(engine)
+        watched.watch.act(CrashAction.FindTheMod)
+        watched.settle()
+        assertEquals(RoundStep.ReadyToStart, assertIs<CrashDialog.Round>(watched.watch.dialog.value).step)
+        assertEquals(emptySet(), watched.on, "the first launch has every mod off, the one turned on since the crash too")
+    }
+
+    @Test
+    fun aLaunchWhoseModsCouldNotBeSavedSaysSoAndTriesAgain() = runTest {
+        val watched = crashedOnce()
+        watched.watch.act(CrashAction.FindTheMod)
+        watched.settle()
+        watched.play()
+        watched.world.store.refuse = { "the disk is full" }
+        watched.settle(75.seconds)
+        watched.end()
+        watched.settle()
+        val stuck = assertIs<CrashDialog.Round>(watched.watch.dialog.value)
+        assertEquals(2, stuck.number)
+        assertEquals(RoundStep.Preparing, stuck.step, "Start is not offered with the last launch's mods")
+        assertNotNull(stuck.problem)
+
+        watched.world.store.refuse = { null }
+        watched.watch.act(CrashAction.TryAgain)
+        watched.settle()
+        val ready = assertIs<CrashDialog.Round>(watched.watch.dialog.value)
+        assertEquals(RoundStep.ReadyToStart, ready.step)
+        assertEquals(ready.modsOn, watched.on.size)
+    }
+
+    @Test
+    fun aGameStartedBeforeItsModsAreSetUpIsNoLaunchOfTheSearch() = runTest {
+        val watched = crashedOnce()
+        val record = watched.world.records.first()
+        val file = record.files.single().relativePath(record)
+        val bytes = watched.world.files.bytes(watched.world.root, file)!!
+        watched.world.files.remove(watched.world.root, file)
+        watched.watch.act(CrashAction.FindTheMod)
+        watched.settle()
+        assertEquals(RoundStep.Preparing, assertIs<CrashDialog.Round>(watched.watch.dialog.value).step)
+        watched.play()
+        assertEquals(RoundStep.Preparing, assertIs<CrashDialog.Round>(watched.watch.dialog.value).step, "the game runs with mods this launch turns off")
+        watched.settle(75.seconds)
+        watched.end()
+        watched.settle()
+        assertEquals(1, assertIs<CrashDialog.Round>(watched.watch.dialog.value).number, "it answered nothing")
+
+        watched.world.files.putBytes(watched.world.root, file, bytes)
+        watched.watch.act(CrashAction.TryAgain)
+        watched.settle()
+        val ready = assertIs<CrashDialog.Round>(watched.watch.dialog.value)
+        assertEquals(1, ready.number)
+        assertEquals(RoundStep.ReadyToStart, ready.step)
+    }
+
+    @Test
     fun stoppingPutsTheProfileBackAndSoDoesARestart() = runTest {
         val watched = crashedOnce()
         val original = watched.profiles.active

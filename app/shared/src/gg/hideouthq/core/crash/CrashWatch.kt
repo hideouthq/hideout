@@ -19,8 +19,10 @@ import gg.hideouthq.core.library.ResourceIndex
 import gg.hideouthq.core.library.ResourceIndexCache
 import gg.hideouthq.core.library.RewrittenBy
 import gg.hideouthq.core.library.freeProfileName
+import gg.hideouthq.core.library.mountedNow
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -155,16 +157,23 @@ class CrashWatch(
     private var record: CrashRecord? = null
     private var seen: Seen? = null
     private var shown: DumpName? = null
+    private var following: Job? = null
 
-    private class Seen(val state: LibraryState, val at: Instant)
+    /** A game seen running from [at], with [state] as it started; [trial] is the search's journal when it started with exactly that launch's mods. */
+    private class Seen(val state: LibraryState, val at: Instant, val trial: SearchJournal?)
 
     fun start() {
         scope.launch {
             library.state.map { it.deadlock to (it.game as? GameStatus.Ready)?.root }.distinctUntilChanged().collect { (activity, root) ->
                 when (activity) {
-                    GameActivity.Running -> {
-                        if (seen == null) seen = Seen(library.state.value, clock.now())
-                        published.update { if (it is CrashDialog.Round) it.copy(step = RoundStep.GameRunning) else it }
+                    GameActivity.Running -> if (seen == null) {
+                        val state = library.state.value
+                        val at = clock.now()
+                        mutex.withLock {
+                            val trial = loaded().search?.takeIf { state.loading is ModLoading.Loads && state.setUpFor(it) }
+                            seen = Seen(state, at, trial)
+                            if (trial != null) published.update { if (it is CrashDialog.Round) it.copy(step = RoundStep.GameRunning) else it }
+                        }
                     }
                     GameActivity.Closed -> if (root != null) {
                         val session = seen
@@ -214,7 +223,10 @@ class CrashWatch(
                                 loaded().search?.let { restore(it) }
                                 close()
                             }
-                            CrashAction.TryAgain -> if (shownNow.problem != null) library.retryChoices()
+                            CrashAction.TryAgain -> if (shownNow.problem != null) loaded().search?.let { journal ->
+                                library.retryChoices()
+                                prepare(journal)
+                            }
                             else -> Unit
                         }
                         is CrashDialog.Found -> {
@@ -291,16 +303,31 @@ class CrashWatch(
         val on = journal.pending ?: return
         val round = round(journal, RoundStep.Preparing)
         published.value = round
-        val scratch = ProfileId(journal.scratch)
-        for (id in journal.all) library.setMembership(scratch, id, id in on)
-        scope.launch { library.state.first { state -> mutex.withLock { setUp(round.number, state) } } }
+        following?.cancel()
+        turnOnOnly(journal, on)?.let { problem ->
+            published.value = round.copy(problem = problem)
+            return log("Couldn't set up search launch ${round.number}: $problem")
+        }
+        following = scope.launch { library.state.first { state -> mutex.withLock { setUp(round.number, journal, state) } } }
     }
 
-    /** Follows the library setting up launch [number]: ready once its files reach the choices, saying why while they can't. True once there is nothing more to follow. */
-    private fun setUp(number: Int, state: LibraryState): Boolean {
+    /** Saves the scratch profile with exactly [on] of this game's mods on, whatever it held; null once saved, else why not. */
+    private suspend fun turnOnOnly(journal: SearchJournal, on: Set<String>): LibraryProblem? {
+        val state = library.state.value
+        val root = (state.game as? GameStatus.Ready)?.root ?: return LibraryProblem.GameNotFound
+        val scratch = state.shownProfiles?.profiles?.firstOrNull { it.id.value == journal.scratch } ?: return LibraryProblem.ProfileNotFound
+        for (id in scratch.orders[root].orEmpty()) {
+            if ((id in scratch.enabled) == (id in on)) continue
+            (library.setMembership(scratch.id, id, id in on) as? MutationResult.Refused)?.let { return it.problem }
+        }
+        return null
+    }
+
+    /** Follows the library setting up launch [number]: ready once its files are [journal]'s, saying why while they can't be. True once there is nothing more to follow. */
+    private fun setUp(number: Int, journal: SearchJournal, state: LibraryState): Boolean {
         val shownNow = published.value as? CrashDialog.Round ?: return true
         if (shownNow.number != number || shownNow.step != RoundStep.Preparing) return true
-        val ready = state.choiceSync == ChoiceSync.Settled && !state.saving
+        val ready = state.choiceSync == ChoiceSync.Settled && !state.saving && state.setUpFor(journal)
         published.value = if (ready) shownNow.copy(step = RoundStep.ReadyToStart, problem = null) else shownNow.copy(problem = (state.choiceSync as? ChoiceSync.Failed)?.problem)
         return ready
     }
@@ -328,10 +355,16 @@ class CrashWatch(
 
     /**
      * A launch of the search ended: its own dump, or none after long enough, answers it; anything else asks or tries
-     * again. Without a game seen running, as at start or when the put-back check looks, only a new dump says anything.
+     * again. Without a game seen running, as at start or when the put-back check looks, only a new dump says anything;
+     * a game that started with other mods than the launch's says nothing, and its dumps are passed over.
      */
     private suspend fun roundEnded(journal: SearchJournal, session: Seen?, fresh: List<DumpFile>, root: GameRoot): Boolean {
         val on = journal.pending ?: return false
+        if (session != null && session.trial != journal) {
+            if (fresh.isNotEmpty()) save(loaded().copy(handled = loaded().handled + fresh.map { it.name.value }))
+            if (session.trial == null) log("Deadlock ran with other mods than search launch ${journal.history.size + 1} wants, so it answers nothing")
+            return true
+        }
         val newest = fresh.maxByOrNull { it.stamp.modifiedAt }
         if (newest != null) {
             val dump = Dump.parse(newest, readSettled(root, newest).second)
@@ -460,6 +493,12 @@ class CrashWatch(
 }
 
 private fun SearchJournal.answered(on: Set<String>, crashed: Boolean) = copy(history = history + TrialResult(on, crashed), pending = null, strays = 0)
+
+/** The files stand as [journal]'s launch wants: its scratch profile saved active, and exactly its mods placed to load. */
+private fun LibraryState.setUpFor(journal: SearchJournal): Boolean {
+    val placed = mountedNow() ?: return false
+    return profiles?.active?.value == journal.scratch && placed.mapNotNullTo(HashSet()) { (it.by as? Mounted.Managed)?.installId } == journal.pending
+}
 
 private fun Blame.level(): String = when (this) {
     is Blame.Named -> "named"
