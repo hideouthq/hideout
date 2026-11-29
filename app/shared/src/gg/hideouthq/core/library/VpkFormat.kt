@@ -14,6 +14,9 @@ sealed interface VpkRead {
 /** A file at the tree's root that the directory file holds itself: [inline] of its bytes in the tree, then [length] more from [at]. */
 class EmbeddedFile(val inline: ByteArray, val at: Long, val length: Long)
 
+/** One file of a VPK's tree, as [VpkFormat.entries] lists it. */
+class VpkEntry(val path: String, val crc: Long, val preload: ByteArray, val chunk: Int?, val offset: Long, val length: Long)
+
 sealed interface VpkHead {
     /** The header and tree together are [bytes] long. */
     data class Length(val bytes: Int) : VpkHead
@@ -93,7 +96,24 @@ object VpkFormat {
         null
     }
 
-    private class TreeEntry(val extension: String, val folder: String, val name: String, val crc: Long, val preloadAt: Int, val preload: Int, val bytes: Long, val embeddedAt: Long?) {
+    /**
+     * Each file the tree lists with where its bytes are: [preload] in the tree, then [length] bytes at [offset] of the
+     * directory file when [chunk] is null, else of that chunk. Null when the tree cannot be read.
+     */
+    fun entries(head: ByteArray, fileSize: Long): List<VpkEntry>? = try {
+        val entries = mutableListOf<VpkEntry>()
+        parse(head, fileSize) { entry ->
+            entries += VpkEntry(entry.path.replace('\\', '/').lowercase(), entry.crc, head.copyOfRange(entry.preloadAt, entry.preloadAt + entry.preload),
+                entry.archive.takeIf { entry.embeddedAt == null }, entry.embeddedAt ?: entry.offset, entry.bytes)
+        }
+        entries
+    } catch (e: MalformedVpk) {
+        null
+    } catch (e: CharacterCodingException) {
+        null
+    }
+
+    private class TreeEntry(val extension: String, val folder: String, val name: String, val crc: Long, val preloadAt: Int, val preload: Int, val bytes: Long, val embeddedAt: Long?, val archive: Int, val offset: Long) {
         val path: String get() = (if (folder == " ") "" else "$folder/") + name + (if (extension == " ") "" else ".$extension")
     }
 
@@ -140,7 +160,7 @@ object VpkFormat {
                     val bytes = u32(head, position + 12)
                     if (u16(head, position + 16) != Terminator) fail("an entry has no terminator")
                     if (position + EntryBytes + preload > treeEnd) fail("an entry's preload runs past the tree")
-                    resource?.invoke(TreeEntry(extension, folder, name, u32(head, position), position + EntryBytes, preload, bytes, (treeEnd + offset).takeIf { archive == EmbeddedIndex }))
+                    resource?.invoke(TreeEntry(extension, folder, name, u32(head, position), position + EntryBytes, preload, bytes, (treeEnd + offset).takeIf { archive == EmbeddedIndex }, archive, offset))
                     position += EntryBytes + preload
                     if (bytes == 0L) continue
                     val extent = offset + bytes

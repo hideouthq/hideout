@@ -1,5 +1,15 @@
 package gg.hideouthq.core.data.fake
 
+import gg.hideouthq.core.crash.Budget
+import gg.hideouthq.core.crash.CheckedSet
+import gg.hideouthq.core.crash.Damage
+import gg.hideouthq.core.crash.Depth
+import gg.hideouthq.core.crash.IntegrityCheck
+import gg.hideouthq.core.crash.IntegrityReport
+import gg.hideouthq.core.crash.SetCheck
+import gg.hideouthq.core.crash.Sized
+import gg.hideouthq.core.crash.checkSet
+import gg.hideouthq.core.crash.verifySets
 import gg.hideouthq.core.data.BackupStore
 import gg.hideouthq.core.data.CitadelFile
 import gg.hideouthq.core.data.ConfigRead
@@ -188,6 +198,19 @@ class InMemoryGameFiles : GameInventory, ModInstaller, GameConfig {
         override suspend fun readForeign(root: GameRoot, name: String): ResourceIndex =
             bytes(root, "${SetFolder.Addons.path}/$name")?.let { VpkFormat.resources(it, it.size.toLong()) } ?: ResourceIndex.Unavailable
     }
+
+    /** The integrity check over these bytes; [checked] counts the sets it opened. */
+    val integrity: IntegrityCheck = object : IntegrityCheck {
+        override suspend fun verify(root: GameRoot, sets: List<CheckedSet>, depth: Depth, budget: Budget): IntegrityReport = verifySets(sets, budget) { set, meter ->
+            checkedSets++
+            fun sized(path: String) = bytes(root, path)?.let { bytes -> Sized({ at, length -> bytes.takeIf { at + length <= it.size }?.copyOfRange(at.toInt(), (at + length).toInt()) }, bytes.size.toLong()) }
+            val directory = sized(set.directory) ?: return@verifySets SetCheck.Damaged(Damage.TreeUnreadable)
+            checkSet(directory, { index -> set.chunks[index]?.let(::sized) }, depth, meter)
+        }
+    }
+
+    var checkedSets: Int = 0
+        private set
 
     fun failFile(root: GameRoot, relativePath: String, reason: String) {
         unreadableFiles[root to relativePath] = reason

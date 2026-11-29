@@ -60,6 +60,17 @@ internal fun mounts(placed: List<ManifestRecord>, loading: List<OnEntry>, now: L
 }
 
 /**
+ * What the found game's loading folders mount as its files stand now, lowest slot first, by [mounts]; null without a
+ * game, an install list or a listing of the folders. Only reads: the order is the library's.
+ */
+fun LibraryState.mountedNow(): List<Mount>? {
+    val ready = library as? LibraryStatus.Ready ?: return null
+    val root = (game as? GameStatus.Ready)?.root ?: return null
+    val records = ready.records.filter { it.gameRoot == root }
+    return mounts(records, ready.loading ?: return null, records)
+}
+
+/**
  * What the loading folders mount once [profile] places [records], one game's, around [loading]'s other entries, the
  * [stuck] mods and the ones the user edited, which stay where they are; as they are when they do not fit.
  */

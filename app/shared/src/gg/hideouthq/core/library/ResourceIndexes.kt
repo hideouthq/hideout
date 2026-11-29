@@ -40,6 +40,14 @@ class ResourceIndexCache(private val storage: CacheStorage, internal val source:
         if (result is ResourceIndex.Ready) optional { storage.write(name, Json.encodeToString(CachedFiles, result.files)) }
         return result
     }
+
+    /** The tree of what mounts as [by] in [root]: a set of one of [records], or a file Hideout does not own. */
+    suspend fun of(by: Mounted, records: List<ManifestRecord>, root: GameRoot): ResourceIndex = when (by) {
+        is Mounted.Managed -> records.firstOrNull { it.installId == by.installId }?.let { record ->
+            record.sets.firstOrNull { it.key == by.set }?.let { read(record, record.filesOf(it).first()) }
+        } ?: ResourceIndex.Unavailable
+        is Mounted.Foreign -> if (by.stamp == null) ResourceIndex.Unavailable else optional { source.readForeign(root, by.name) } ?: ResourceIndex.Unavailable
+    }
 }
 
 private val CachedFiles = MapSerializer(String.serializer(), Long.serializer())
@@ -106,7 +114,7 @@ class FilePriorities(private val library: ModLibrary, private val cache: Resourc
                     }
                     is Mounted.Foreign -> {
                         if (by in foreign.value) continue
-                        val result = if (by.stamp == null) ResourceIndex.Unavailable else optional { cache.source.readForeign(placed.root, by.name) } ?: ResourceIndex.Unavailable
+                        val result = cache.of(by, placed.records, placed.root)
                         foreign.update { it + (by to result) }
                     }
                 }
