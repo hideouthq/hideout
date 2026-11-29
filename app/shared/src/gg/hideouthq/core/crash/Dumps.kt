@@ -48,6 +48,12 @@ class Dump internal constructor(
     /** The loading slots the game's search path listed, when the console history still holds that listing. */
     val mountedAtCrash: Set<Slot>?,
     val build: String?,
+    /**
+     * The game's last console lines before it stopped, oldest first, as `[seconds since start] text`. A run of one line
+     * shows once with its count. Each is cut to 200 characters and scrubbed like [Ending.Fatal.said], with Steam ids,
+     * account ids, the player's names and network addresses replaced too.
+     */
+    val lastConsole: List<String>,
 ) {
     /** Two crashes with one signature are the same crash, as far as a search for its cause is concerned. */
     val signature: String
@@ -79,7 +85,8 @@ class Dump internal constructor(
         fun parse(file: DumpFile, parts: MinidumpParts?): Dump {
             val text = parts?.comment
             val header = text?.substringBefore(HistoryHeading)
-            val history = text?.substringAfter(HistoryHeading, "")?.let(::entries).orEmpty()
+            val logged = text?.substringAfter(HistoryHeading, "")?.let(::entries).orEmpty()
+            val history = logged.map { it.text }
             val abort = header?.let { AbortMessage.find(it)?.groupValues?.get(1)?.trim() }
             val ending = when {
                 abort != null -> Ending.Fatal(FatalPatterns.firstNotNullOfOrNull { (pattern, about) -> pattern.find(abort)?.let(about) } ?: FatalAbout.Other, scrub(abort))
@@ -93,7 +100,10 @@ class Dump internal constructor(
                 map = header?.let { CurrentMap.find(it)?.groupValues?.get(1) }?.takeIf { it.isNotBlank() && it != "(unknown)" },
                 beforeFirstFrame = header?.let { TotalFrames.find(it)?.groupValues?.get(1) } == NoFrame,
             )
-            return Dump(file, ending, session, history.any { MarkCorrupt in it }, mountedSlots(history), header?.let { Build.find(it)?.groupValues?.get(1)?.trim() })
+            return Dump(
+                file, ending, session, history.any { MarkCorrupt in it }, mountedSlots(history), header?.let { Build.find(it)?.groupValues?.get(1)?.trim() },
+                lastConsole(logged, playerNames(header.orEmpty(), history)),
+            )
         }
     }
 }
@@ -164,13 +174,46 @@ private fun relativeToGame(slashed: String): String {
 
 private fun scrub(text: String): String = AbsolutePath.replace(text) { relativeToGame(it.value.replace('\\', '/')).replace('/', '\\') }
 
-private fun entries(history: String): List<String> {
-    val out = mutableListOf<StringBuilder>()
+private class Logged(val at: String, val text: String)
+
+private fun entries(history: String): List<Logged> {
+    val out = mutableListOf<Pair<String, StringBuilder>>()
     for (line in history.lineSequence()) {
         val entry = HistoryEntry.matchEntire(line)
-        if (entry != null) out += StringBuilder(entry.groupValues[1]) else out.lastOrNull()?.append('\n')?.append(line)
+        if (entry != null) out += entry.groupValues[1] to StringBuilder(entry.groupValues[2]) else out.lastOrNull()?.second?.append('\n')?.append(line)
     }
-    return out.map { it.toString() }
+    return out.map { (at, text) -> Logged(at, text.toString()) }
+}
+
+private class Run(val oldest: Logged, val text: String, val count: Int)
+
+private fun lastConsole(newestFirst: List<Logged>, names: List<String>): List<String> {
+    val runs = mutableListOf<Run>()
+    for (entry in newestFirst) {
+        val text = scrubConsole(entry.text.replace(LineBreak, " ").trim(), names)
+        val last = runs.lastOrNull()
+        when {
+            last?.text == text -> runs[runs.lastIndex] = Run(entry, text, last.count + 1)
+            runs.size == ConsoleLines -> break
+            else -> runs += Run(entry, text, 1)
+        }
+    }
+    return runs.asReversed().map { run ->
+        val line = "[${run.oldest.at}] ${run.text}" + if (run.count > 1) " (${run.count} times)" else ""
+        if (line.length > ConsoleLineChars) line.take(ConsoleLineChars - 3) + "..." else line
+    }
+}
+
+/** The player's own names: Steam's in the convar table, and the one the game's local server greeted them by. */
+private fun playerNames(header: String, history: List<String>): List<String> =
+    (ConvarName.findAll(header) + history.asSequence().flatMap { line -> PlayerShapes.flatMap { it.findAll(line) } })
+        .map { it.groupValues[1].trim() }.filter { it.length >= 3 && it != "unnamed" }.distinct().sortedByDescending { it.length }.toList()
+
+private fun scrubConsole(text: String, names: List<String>): String {
+    var out = scrub(text)
+    ConsoleScrubs.forEach { (pattern, with) -> out = pattern.replace(out, with) }
+    names.forEach { out = out.replace(it, "(player)", ignoreCase = true) }
+    return out
 }
 
 /** The newest listing of the game's search path: the loading slots it mounted, or null when the history no longer holds one. */
@@ -199,7 +242,20 @@ private val Uptime = Regex("""Uptime\(\s*([0-9.]+)\s*\)""")
 private val TotalFrames = Regex("""Total frames\(\s*([0-9]+)\s*\)""")
 private val CurrentMap = Regex("""Current Map: '([^']*)'""")
 private val Build = Regex("""(?m)^Build: (.+)$""")
-private val HistoryEntry = Regex("""\d+\(\d+\.\d+\):\s{1,2}(.*)""")
+private val HistoryEntry = Regex("""\d+\((\d+\.\d+)\):\s{1,2}(.*)""")
+private val LineBreak = Regex("""\s*\n\s*""")
+private const val ConsoleLines = 20
+private const val ConsoleLineChars = 200
+private val ConvarName = Regex("""(?m)^\s*(?:name|hostname)\s{2,}(\S.*?)\s{2,}""")
+private val PlayerShapes = listOf(Regex("""name='([^']+)'"""), Regex(""""([^"<]+)<\d+><\[U:1:"""))
+private val ConsoleScrubs = listOf(
+    Regex("""(?i)(steamid:)\d+""") to "$1(id)",
+    Regex("""7656119\d{10}""") to "(steam id)",
+    Regex("""\[U:1:\d+]""") to "[U:1:0]",
+    Regex("""(?i)(account(?:\s*id)?[\s:=]+)\d{5,}""") to "$1(id)",
+    Regex("""/home/[^/\s"']+""") to "/home/user",
+    Regex("""\b(?!127\.)\d{1,3}(?:\.\d{1,3}){3}\b""") to "(address)",
+)
 private val SearchPathLine = Regex("""^GAME\s+"""")
 private val SearchPathVpk = Regex("""^GAME\s+"([^"]+\.vpk)" \(vpk\)""", RegexOption.IGNORE_CASE)
 private val LoadingFile = Regex("""(?:^|/)citadel/(addons|hideout_addons(?:[2-9]|10))/pak(\d{2})(?:_(dir|\d{3}))?\.vpk$""", RegexOption.IGNORE_CASE)

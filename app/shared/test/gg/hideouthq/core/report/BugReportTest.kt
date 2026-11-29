@@ -251,10 +251,53 @@ class BugReportTest {
                 After 1815 s, while starting
                 Build 10973 (revision 11282490)
                 It marked its files damaged, so Steam checks them before the next start
+                Its last console lines:
+                [0.020294] Steam AppId(1422450)
+                [0.020310] InitSteamLogin: Initializing breakpad.
+                [0.079369] SteamAPI_Init succeeded.  SteamID is [U:1:0] ((steam id)), AppID is 1422450
+                [0.079388] ResetBreakpadAppId: Universe is 1 (k_EUniversePublic)
+                [0.079389] InitSteamLogin: SteamAPI_SetBreakpadAppID: 1422450
+                [0.079441] CSteam3Client::Activate succeeded.  SteamID is [U:1:0] ((steam id)), AppID is 1422450
+                [0.105505] Visibility enabled.
+                [0.129161] WARNING: File might be corrupt or missing - 'game\citadel\addons\pak11.vpk'
+                [0.129340] basefilesystem.cpp (6414) : Assertion Failed in function CBaseFileSystem::MarkContentCorrupt(): Content being marked corrupt.  bMissingFilesOnly = false, pFile specified as 'game\citadel...
+                [0.131024] Calling Steam to write a minidump for the assert
+                [0.498523] Sending Steam API content notification
+                [0.498748] FATAL ERROR: VPK directory for 'game\citadel\addons\pak11.vpk' corrupt
             - deadlock_2026_1129_012037_0_accessviolation.mdmp, 388.3 KB, ${Instant.fromEpochMilliseconds(older.stamp.modifiedAt)}
             """,
         )
         assertFalse("Program Files" in text.substringAfter("## Crashes").substringBefore("## Custom games"))
+    }
+
+    @Test
+    fun theNewestCrashShowsTheGamesLastTwentyConsoleLinesOldestFirst() {
+        val real = CrashFixtures.gameDump("proton/panorama-layout-broken")
+        val newest = Dump.parse(real.file(), real.parts)
+        val crashes = report(state, FolderListing.Listed(emptyList()), crashes = CrashFacts(listOf(newest.file), newest)).substringAfter("## Crashes").substringBefore("## Custom games")
+        val lines = crashes.substringAfter("    Its last console lines:\n").lines().filter { it.isNotEmpty() }
+        val stamps = lines.map { it.substringAfter('[').substringBefore(']').toDouble() }
+        assertTrue(lines.size == 20 && lines.all { it.startsWith("    [") && it.length <= 204 }, crashes)
+        assertTrue(stamps == stamps.sorted(), "oldest first\n$crashes")
+        assertTrue("[2.778723] Error loading resource \"panorama/layout/hud.vxml\" (Invalid header version: 31333 != 12)" in crashes, crashes)
+        assertTrue(lines.last().startsWith("    [2.781733] FATAL ERROR: Unable to load layout file 'file://{resources}/layout/hud.xml'."), crashes)
+    }
+
+    @Test
+    fun theConsoleLinesNameNoPlayerAccountOrInstallFolder() {
+        val real = CrashFixtures.gameDump("windows/vpk-directory-corrupt")
+        val history = """
+            14(0.611000):  CServerSideClientBase::Connect( name='nori', userid=0, fake=0, connectiontypeflags=3, chan->addr=203.0.113.9:40265 )
+            13(0.610000):  SV:  "nori<0><[U:1:648584687]><>" STEAM USERID validated, account id 648584687, steamid:76561198608850415
+        """.trimIndent()
+        val comment = real.comment.replace("Console History (reversed)\n\n", "Console History (reversed)\n\n$history\n")
+        val newest = Dump.parse(real.file(), real.parts.copy(comment = comment))
+        val crashes = report(state, FolderListing.Listed(emptyList()), crashes = CrashFacts(listOf(newest.file), newest)).substringAfter("## Crashes").substringBefore("## Custom games")
+        assertTrue("[0.079369] SteamAPI_Init succeeded.  SteamID is [U:1:0] ((steam id)), AppID is 1422450" in crashes, crashes)
+        assertTrue("[0.498748] FATAL ERROR: VPK directory for 'game\\citadel\\addons\\pak11.vpk' corrupt" in crashes, crashes)
+        assertTrue("[0.611000] CServerSideClientBase::Connect( name='(player)', userid=0, fake=0, connectiontypeflags=3, chan->addr=(address):40265 )" in crashes, crashes)
+        assertTrue("[0.610000] SV:  \"(player)<0><[U:1:0]><>\" STEAM USERID validated, account id (id), steamid:(id)" in crashes, crashes)
+        listOf("Program Files", "C:\\", "S:\\", "nori", "648584687", "7656119", "203.0.113").forEach { assertFalse(it in crashes, "$it in\n$crashes") }
     }
 
     @Test

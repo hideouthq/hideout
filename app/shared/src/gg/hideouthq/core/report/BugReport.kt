@@ -306,7 +306,9 @@ private fun crashes(facts: CrashFacts?): ReportSection = ReportSection(
     if (facts == null) listOf(Fact("Dumps", "not read")) else listOf(Fact("Dumps", "${facts.dumps.size} in game/bin/win64")) + facts.dumps.take(MaxCrashes).map { file ->
         Item(
             "${file.name.value}, ${sizeText(file.stamp.sizeBytes)}, ${Instant.fromEpochMilliseconds(file.stamp.modifiedAt)}",
-            facts.newest?.takeIf { it.file.name == file.name }?.summary.orEmpty(),
+            facts.newest?.takeIf { it.file.name == file.name }?.let { dump ->
+                dump.summary + dump.lastConsole.takeIf { it.isNotEmpty() }?.let { listOf("Its last console lines:") + it }.orEmpty()
+            }.orEmpty(),
         )
     },
 )
