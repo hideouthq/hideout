@@ -1,0 +1,150 @@
+11/29 04:16:18 Warning: citadel_hideout_button 'hideout_xmas_earned' failed to parse curve string - Unable to determine buffer encoding.Warning: citadel_hideout_button '' failed to parse curve string - Unable to determine buffer encoding.Warning: citadel_hideout_button 'hideout_xmas_earned_2025' failed to parse curve string - Unable to determine buffer encoding.Warning: citadel_hideout_button '' failed to parse curve string - Unable to determine buffer encoding.ClientPutInServer create new player controller [Bot0]
+11/29 04:16:18 Initializing bot for player slot 2: k_ECitadelBotDifficulty_Easy
+11/29 04:16:18 CGameParticleManager::SetParticleControlEnt: Unable to lookup attachment "ability_apply" on model "" for entity "player"
+11/29 04:16:18 unknown respawned
+11/29 04:16:18 [Server] [Bot0] cl_interp_ratio='1.0', LerpTime=0
+11/29 04:16:18 CreateCitadelBot: Successfully created bot Bot0
+11/29 04:16:18 Created bot 298/hero_inferno/hero_inferno at location 11877.875000 -8048.000000 -311.404175
+11/29 04:16:18 ClientPutInServer create new player controller [Bot1]
+11/29 04:16:18 Initializing bot for player slot 3: k_ECitadelBotDifficulty_Easy
+11/29 04:16:18 CGameParticleManager::SetParticleControlEnt: Unable to lookup attachment "ability_apply" on model "" for entity "player"
+11/29 04:16:18 unknown respawned
+11/29 04:16:18 [Server] [Bot1] cl_interp_ratio='1.0', LerpTime=0
+11/29 04:16:18 CGameParticleManager::SetParticleControlEnt: Unable to lookup attachment "ability_apply" on model "" for entity "player"
+11/29 04:16:18 hero_gigawatt respawned
+11/29 04:16:18 CreateCitadelBot: Successfully created bot Bot1
+11/29 04:16:18 Created bot 300/hero_gigawatt/hero_gigawatt at location 11685.875000 -8528.000000 -347.000000
+11/29 04:16:18 Warning: citadel_hideout_button 'nocooldown_punch_button' failed to parse curve string - Unable to determine buffer encoding.CCitadelGameRules::PostSpawnGroupLoad: Marking map entities as spawned
+11/29 04:16:18 [Server] SV:  31 player server started
+11/29 04:16:18 [Server] CSource2Server::GameServerSteamAPIActivated()
+11/29 04:16:18 [Client] CL:  IGameSystem::LoopActivateAllSystems {
+11/29 04:16:18 [Client] CL:  } IGameSystem::LoopActivateAllSystems done
+11/29 04:16:18 [HostStateManager] Host activate: Loading (dl_hideout)
+11/29 04:16:18 [SignonState] CL:  CNetworkGameClient::OnSwitchLoopModeFinished( game : success )
+11/29 04:16:18 [Hideout] Hideout Lobby Connection State: NoLobby (0)
+11/29 04:16:18 [GCClient] Send msg 9164 (k_EMsgClientToGCGetAccountStats), 27 bytes
+11/29 04:16:18 ChangeGameState: WaitingForPlayersToJoin (2)
+11/29 04:16:18 RollCorruptedPenalties: seed 1674976597
+11/29 04:16:18 Citadel HLTV Director, Entering game state: 2 (WaitingForPlayersToJoin)  (no HLTV server found)
+11/29 04:16:18 ChangeGameState: HeroSelection (3)
+11/29 04:16:18 Citadel HLTV Director, Entering game state: 3 (HeroSelection)  (no HLTV server found)
+11/29 04:16:18 CGameParticleManager::SetParticleControlEnt: Unable to lookup attachment "ability_apply" on model "" for entity "player"
+11/29 04:16:18 unknown respawned
+11/29 04:16:18 [SignonState] Client 0 '(scrubbed)' signon state SIGNONSTATE_SPAWN -> SIGNONSTATE_FULL
+11/29 04:16:18 ChangeGameState: MatchIntro (4)
+11/29 04:16:18 Citadel HLTV Director, Entering game state: 4 (MatchIntro)  (no HLTV server found)
+11/29 04:16:18 [Server] SV:  Sending full update to client (scrubbed) (reason:  initial update)
+11/29 04:16:18 ChangeGameState: WaitForMapToLoad (5)
+11/29 04:16:18 Citadel HLTV Director, Entering game state: 5 (WaitForMapToLoad)  (no HLTV server found)
+11/29 04:16:18 ChangeGameState: PreGameWait (6)
+11/29 04:16:18 ChangeGameState: GameInProgress (7)
+11/29 04:16:18 CGameParticleManager::SetParticleControlEnt: Unable to lookup attachment "ability_apply" on model "" for entity "player"
+11/29 04:16:18 hero_bebop respawned
+11/29 04:16:18 CGameParticleManager::SetParticleControlEnt: Unable to lookup attachment "ability_apply" on model "" for entity "player"
+11/29 04:16:18 hero_inferno respawned
+11/29 04:16:18 CGameParticleManager::SetParticleControlEnt: Unable to lookup attachment "ability_apply" on model "" for entity "player"
+11/29 04:16:18 hero_atlas respawned
+11/29 04:16:18 Citadel HLTV Director, Entering game state: 7 (GameInProgress)  (no HLTV server found)
+11/29 04:16:18 Citadel HLTV Director, Entering game state: 7 (GameInProgress)  (no HLTV server found)
+11/29 04:16:18 [Client] CNetworkGameClientBase::OnReceivedUncompressedPacket(), received full update
+11/29 04:16:18 [Prediction] Resetting prediction state because we received a full update
+11/29 04:16:18 [Client] Receiving 9.1K non-incremental update from server
+11/29 04:16:18 [Client] Created physics for dl_hideout
+11/29 04:16:18 [SteamAudio] Dimensions: Loaded baked data file (maps\dl_hideout.custom.dimensions).
+11/29 04:16:18 OnGameStateChanged: MatchIntro (4)
+11/29 04:16:18 [ResourceSystem] Failed loading resource "models/heroes_wip/inferno/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 04:16:18 Warning: citadel_hideout_button 'hideout_xmas_earned' failed to parse curve string - Unable to determine buffer encoding.Warning: citadel_hideout_button '' failed to parse curve string - Unable to determine buffer encoding.Warning: citadel_hideout_button 'hideout_xmas_earned_2025' failed to parse curve string - Unable to determine buffer encoding.Failed loading resource "models/heroes_wip/abrams/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 04:16:18 Warning: citadel_hideout_button '' failed to parse curve string - Unable to determine buffer encoding.Warning: citadel_hideout_button 'nocooldown_punch_button' failed to parse curve string - Unable to determine buffer encoding.Entity  [light_omni2]: unrecognized parent "fireplace_flicker_rotate"
+11/29 04:16:18 [Networking] server @ 127.0.0.1:27015:  NetChan Setting Timeout to 30.00 seconds
+11/29 04:16:18 [Client] CL:  Signon traffic "server":  incoming 48.610 KB [17 netframes], outgoing 1.529 KB [17 netframes]
+11/29 04:16:18 [Prediction] Added prediction for player slot 0 ((scrubbed))
+11/29 04:16:18 PREDMAP: C_CitadelPlayerPawn has inert DEFINE_PRED_OVERRIDE_RECURSIVE(m_flCycle), field not found in base classes
+11/29 04:16:18 [Prediction] Scanned 355 entities, activated prediction for 3, total predictable entities now 3
+11/29 04:16:18 [Prediction] Expected tick base to be 123+0=123, but controller tick base is 122
+11/29 04:16:18 [Particles] WARNING: Particle system 'particles/ui/ui_hideout_findingmatch_corner_ranked.vpcf' was not precached correctly. Performing blocking load....
+11/29 04:16:18 [Localization System] CLocalize::FindSafe failed to localize: '#'
+11/29 04:16:18 [Localization System] CLocalize::FindSafe failed to localize: '#'
+11/29 04:16:18 [Localization System] CLocalize::FindSafe failed to localize: '#'
+11/29 04:16:18 **** Panel SpeedDropdownDropDownMenu has fill-parent-flow for width, but isn't in a flowing right layout
+11/29 04:16:18 **** Panel MarkerTypeDropdownDropDownMenu has fill-parent-flow for width, but isn't in a flowing right layout
+11/29 04:16:18 **** Panel TimeControlDropDownDropDownMenu has fill-parent-flow for width, but isn't in a flowing right layout
+11/29 04:16:18 **** Panel AttackerDropdownDropDownMenu has fill-parent-flow for width, but isn't in a flowing right layout
+11/29 04:16:18 **** Panel TargetDropdownDropDownMenu has fill-parent-flow for width, but isn't in a flowing right layout
+11/29 04:16:18 [GCClient] Recv msg 9165 (k_EMsgClientToGCGetAccountStatsResponse), 27 bytes
+11/29 04:16:18 [CL CommandQueue] CQ enabled, using client-controlled synchronous send mode
+11/29 04:16:18 [Prediction] Expected tick base to be 123+0=123, but controller tick base is 122
+11/29 04:16:18 [Prediction] Expected tick base to be 123+0=123, but controller tick base is 122
+11/29 04:16:18 [Prediction] Expected tick base to be 123+0=123, but controller tick base is 122
+11/29 04:16:18 [Prediction] Expected tick base to be 123+0=123, but controller tick base is 122
+11/29 04:16:18 [Prediction] Expected tick base to be 123+0=123, but controller tick base is 122
+11/29 04:16:18 [Prediction] Expected tick base to be 123+0=123, but controller tick base is 122
+11/29 04:16:18 [Particles] WARNING: Particle system 'particles/ui/ui_hideout_findingmatch_corner.vpcf' was not precached correctly. Performing blocking load....
+11/29 04:16:18 [ResourceSystem] Failed loading resource "panorama/images/heroes/boho_card_psd.vtex_c" (ERROR_FILEOPEN: File not found)
+11/29 04:16:19 **** Panel SpeedDropdownDropDownMenu has fill-parent-flow for width, but isn't in a flowing right layout
+11/29 04:16:19 **** Panel MarkerTypeDropdownDropDownMenu has fill-parent-flow for width, but isn't in a flowing right layout
+11/29 04:16:19 **** Panel TimeControlDropDownDropDownMenu has fill-parent-flow for width, but isn't in a flowing right layout
+11/29 04:16:19 **** Panel AttackerDropdownDropDownMenu has fill-parent-flow for width, but isn't in a flowing right layout
+11/29 04:16:19 **** Panel TargetDropdownDropDownMenu has fill-parent-flow for width, but isn't in a flowing right layout
+11/29 04:16:19 [Networking] Netchan queued message new high water mark reached by (scrubbed) at 32 messages
+11/29 04:16:19 [Networking] (scrubbed) @ 127.0.0.1:58801:  NetChan Setting Timeout to 20.00 seconds
+11/29 04:16:19 [Prediction] Expected tick base to be 123+0=123, but controller tick base is 122
+11/29 04:16:19 [Prediction] Expected tick base to be 123+0=123, but controller tick base is 122
+11/29 04:16:19 [Prediction] Expected tick base to be 123+0=123, but controller tick base is 122
+11/29 04:16:19 [Prediction] Expected tick base to be 123+0=123, but controller tick base is 122
+11/29 04:16:19 [Prediction] Expected tick base to be 123+0=123, but controller tick base is 122
+11/29 04:16:19 [Prediction] Expected tick base to be 123+0=123, but controller tick base is 122
+11/29 04:16:19 [Prediction] Expected tick base to be 123+0=123, but controller tick base is 122
+11/29 04:16:19 OnGameStateChanged: GameInProgress (7)
+11/29 04:16:19 citadel_ranked_badge_prop at (11491.500, -6681.406, -185.906) has no model name!
+11/29 04:16:19 WriteSteamRemoteStorageFileAsync( "cfg/cached_hero_builds.kv3" ) -> at 14.404
+11/29 04:16:19 CAsyncWriteInProgress::OnComplete( "cfg/cached_hero_builds.kv3" ) -> Success at 14.423
+11/29 04:16:19 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.062 - teleporting
+11/29 04:16:19 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 04:16:19 [Particles] WARNING: Particle system 'particles/ui/ui_player_spirit_stat_max.vpcf' was not precached correctly. Performing blocking load....
+11/29 04:16:19 [ResourceSystem] Failed loading resource "models/heroes_staging/bebop/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 04:16:19 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 04:16:19 [Particles] WARNING: Particle system 'particles/ui/ui_player_weapon_stat_max.vpcf' was not precached correctly. Performing blocking load....
+11/29 04:16:19 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 04:16:19 [Particles] WARNING: Particle system 'particles/ui/ui_player_spirit_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+11/29 04:16:19 [Particles] WARNING: Particle system 'particles/ui/ui_commend_persistent.vpcf' was not precached correctly. Performing blocking load....
+11/29 04:16:19 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 04:16:19 [Particles] WARNING: Particle system 'particles/ui/ui_player_weapon_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+11/29 04:16:19 [Server] Loaded hero 298/hero_inferno
+11/29 04:16:19 hero_inferno respawned
+11/29 04:16:19 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 04:16:19 [Particles] WARNING: Particle system 'particles/ui/ui_player_vitality_stat_max.vpcf' was not precached correctly. Performing blocking load....
+11/29 04:16:19 [Particles] WARNING: Particle system 'particles/ui/ui_player_vitality_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+11/29 04:16:19 [Server] Loaded hero 300/hero_atlas
+11/29 04:16:19 hero_atlas respawned
+11/29 04:16:19 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 04:16:19 [Particles] WARNING: Particle system 'particles/ui/ui_topbar_killstreak_stylized.vpcf' was not precached correctly. Performing blocking load....
+11/29 04:16:19 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 04:16:19 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 04:16:19 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 04:16:19 [Server] Loaded hero 304/hero_bebop
+11/29 04:16:19 Created bullet handler 000003E55A3FDE80 for weapon 000003E55BAFC800
+11/29 04:16:19 CCitadelBulletManager added BulletHandler for Type [1] now have (3)
+11/29 04:16:19 hero_bebop respawned
+11/29 04:16:19 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 04:16:19 [Server] SV:  "(scrubbed)<0><[U:1:0]><>" STEAM USERID validated
+11/29 04:16:20 [SteamNetSockets] Ping measurement completed in 5.5s.  Relays: 24 valid, 3 great, 11 good+, 16 ok+, 8 ignored
+11/29 04:16:20 [SteamNetSockets] Ping location: sto=5+0,sto2=5+0,waw=34+3/20+0,dfra=36+3/23+0,ams=24+2,fra=29+2/26+0,lhr=28+2,vie=35+3/30+0,dlhr=/30+0,iad=96+9,sgp=265+26/203+17,gru=242+24/226+2
+11/29 04:16:20 [SteamNetSockets] SDR RelayNetworkStatus:  avail=OK  config=OK  anyrelay=OK   (OK.  Relays: 24 valid, 3 great, 11 good+, 16 ok+, 8 ignored)
+11/29 04:16:20 [VProf] VProfLite started.
+11/29 04:16:21 [Client] Current tick is 264, but we have received a message for tick 269.  Processing all messages up to 268 now.
+11/29 04:16:21 [Client] Slamming client tick to server tick.  abs( server tick 268 - client tick 263 = 5 ) > ( cl_clockdrift_max_ticks 3 + sim ticks 1 = 4 )
+11/29 04:16:22 [Client] Current tick is 318, but we have received a message for tick 324.  Processing all messages up to 323 now.
+11/29 04:16:22 [Client] Slamming client tick to server tick.  abs( server tick 323 - client tick 317 = 6 ) > ( cl_clockdrift_max_ticks 3 + sim ticks 1 = 4 )
+11/29 04:16:22 [Client] Current tick is 377, but we have received a message for tick 382.  Processing all messages up to 381 now.
+11/29 04:16:22 [Client] Slamming client tick to server tick.  abs( server tick 381 - client tick 376 = 5 ) > ( cl_clockdrift_max_ticks 3 + sim ticks 1 = 4 )
+11/29 04:16:23 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 04:16:23 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 04:16:24 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 04:16:24 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 04:16:26 [Client] Camera Pose Node "near_01" has a noticeable height overshoot vs the standing pivot ( -1.149996 ), which can result in bad game feel. Zeroing.
+ Camera Pose Node "near_02" has a noticeable height overshoot vs the standing pivot ( 5.750000 ), which can result in bad game feel. Zeroing.
+ VMDL Camera Pose Success! "models/heroes_staging/bebop/bebop.vmdl" has loaded camera poses from vmdl:  "near_" Poses: 3, "far_" Poses: 3 ,"gunaim_" Poses:  3
+11/29 04:16:26 [Client] Camera Pose Node "near_01" has a noticeable height overshoot vs the standing pivot ( -1.149996 ), which can result in bad game feel. Zeroing.
+ Camera Pose Node "near_02" has a noticeable height overshoot vs the standing pivot ( 5.750000 ), which can result in bad game feel. Zeroing.
+ VMDL Camera Pose Success! "models/heroes_staging/bebop/bebop.vmdl" has loaded camera poses from vmdl:  "near_" Poses: 3, "far_" Poses: 3 ,"gunaim_" Poses:  3
+11/29 04:16:28 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting

@@ -1,0 +1,150 @@
+11/29 01:39:24 unknown respawned
+11/29 01:39:24 [Server] [Bot2] cl_interp_ratio='1.0', LerpTime=0
+11/29 01:39:24 hero_targetdummy respawned
+11/29 01:39:24 CreateCitadelBot: Successfully created bot Bot2
+11/29 01:39:24 Created bot 362/hero_targetdummy/hero_targetdummy at location 3432.000000 -1589.494873 112.000000
+11/29 01:39:24 ClientPutInServer create new player controller [Bot3]
+11/29 01:39:24 Initializing bot for player slot 3: k_ECitadelBotDifficulty_Easy
+11/29 01:39:24 unknown respawned
+11/29 01:39:24 [Server] [Bot3] cl_interp_ratio='1.0', LerpTime=0
+11/29 01:39:24 hero_targetdummy respawned
+11/29 01:39:24 CreateCitadelBot: Successfully created bot Bot3
+11/29 01:39:24 Created bot 360/hero_targetdummy/hero_targetdummy at location 2432.000000 -896.000000 32.000000
+11/29 01:39:24 ClientPutInServer create new player controller [Bot4]
+11/29 01:39:24 Initializing bot for player slot 4: k_ECitadelBotDifficulty_Easy
+11/29 01:39:24 unknown respawned
+11/29 01:39:24 [Server] [Bot4] cl_interp_ratio='1.0', LerpTime=0
+11/29 01:39:24 CreateCitadelBot: Successfully created bot Bot4
+11/29 01:39:24 Created bot 358/hero_targetdummy/hero_targetdummy at location 2304.000244 1407.999756 0.000031
+11/29 01:39:24 ClientPutInServer create new player controller [Bot5]
+11/29 01:39:24 Initializing bot for player slot 5: k_ECitadelBotDifficulty_Easy
+11/29 01:39:24 unknown respawned
+11/29 01:39:24 [Server] [Bot5] cl_interp_ratio='1.0', LerpTime=0
+11/29 01:39:24 hero_targetdummy respawned
+11/29 01:39:24 CreateCitadelBot: Successfully created bot Bot5
+11/29 01:39:24 Created bot 339/hero_targetdummy/hero_targetdummy at location 2176.000000 -1152.000000 0.000031
+11/29 01:39:24 CCitadelGameRules::PostSpawnGroupLoad: Marking map entities as spawned
+11/29 01:39:24 [Server] SV:  31 player server started
+11/29 01:39:24 [Server] CSource2Server::GameServerSteamAPIActivated()
+11/29 01:39:24 [Client] CL:  IGameSystem::LoopActivateAllSystems {
+11/29 01:39:24 [Client] CL:  } IGameSystem::LoopActivateAllSystems done
+11/29 01:39:24 [HostStateManager] Host activate: Loading (new_player_basics)
+11/29 01:39:24 [SignonState] CL:  CNetworkGameClient::OnSwitchLoopModeFinished( game : success )
+11/29 01:39:24 [CL CommandQueue] CQ disabled, re-syncing usercmd and simulation clock remainders
+11/29 01:39:24 [Hideout] Hideout Lobby Connection State: Invalid (-1)
+11/29 01:39:24 ChangeGameState: WaitingForPlayersToJoin (2)
+11/29 01:39:24 RollCorruptedPenalties: seed 1632833712
+11/29 01:39:24 Citadel HLTV Director, Entering game state: 2 (WaitingForPlayersToJoin)  (no HLTV server found)
+11/29 01:39:24 [SignonState] Client 0 '(scrubbed)' signon state SIGNONSTATE_SPAWN -> SIGNONSTATE_FULL
+11/29 01:39:24 unknown respawned
+11/29 01:39:24 ChangeGameState: HeroSelection (3)
+11/29 01:39:24 Citadel HLTV Director, Entering game state: 3 (HeroSelection)  (no HLTV server found)
+11/29 01:39:24 [Server] SV:  Sending full update to client (scrubbed) (reason:  initial update)
+11/29 01:39:24 ChangeGameState: MatchIntro (4)
+11/29 01:39:24 Citadel HLTV Director, Entering game state: 4 (MatchIntro)  (no HLTV server found)
+11/29 01:39:24 ChangeGameState: WaitForMapToLoad (5)
+11/29 01:39:24 Citadel HLTV Director, Entering game state: 5 (WaitForMapToLoad)  (no HLTV server found)
+11/29 01:39:24 [Client] CNetworkGameClientBase::OnReceivedUncompressedPacket(), received full update
+11/29 01:39:24 [Prediction] Resetting prediction state because we received a full update
+11/29 01:39:24 [Client] Receiving 7.4K non-incremental update from server
+11/29 01:39:24 [Client] Created physics for new_player_basics
+11/29 01:39:24 [SteamAudio] Dimensions: Loaded baked data file (maps\new_player_basics.custom.dimensions).
+11/29 01:39:24 OnGameStateChanged: HeroSelection (3)
+11/29 01:39:24 [Networking] server @ 127.0.0.1:27015:  NetChan Setting Timeout to 30.00 seconds
+11/29 01:39:24 [Client] CL:  Signon traffic "server":  incoming 52.564 KB [15 netframes], outgoing 1.481 KB [15 netframes]
+11/29 01:39:24 [Prediction] Added prediction for player slot 0 ((scrubbed))
+11/29 01:39:24 [Prediction] Scanned 291 entities, activated prediction for 3, total predictable entities now 3
+11/29 01:39:24 [Particles] WARNING: Particle system 'particles/ui/ui_hideout_findingmatch_corner_ranked.vpcf' was not precached correctly. Performing blocking load....
+11/29 01:39:24 [Particles] WARNING: Particle system 'particles/ui/ui_hideout_findingmatch_corner.vpcf' was not precached correctly. Performing blocking load....
+11/29 01:39:24 [Localization System] CLocalize::FindSafe failed to localize: '#'
+11/29 01:39:24 [Localization System] CLocalize::FindSafe failed to localize: '#'
+11/29 01:39:24 [Localization System] CLocalize::FindSafe failed to localize: '#'
+11/29 01:39:24 [Localization System] CLocalize::FindSafe failed to localize: '#'
+11/29 01:39:24 [Localization System] CLocalize::FindSafe failed to localize: '#'
+11/29 01:39:24 [Localization System] CLocalize::FindSafe failed to localize: '#'
+11/29 01:39:24 [CL CommandQueue] CQ enabled, using client-controlled synchronous send mode
+11/29 01:39:24 ChangeGameState: PreGameWait (6)
+11/29 01:39:24 ChangeGameState: GameInProgress (7)
+11/29 01:39:24 unknown respawned
+11/29 01:39:24 hero_targetdummy respawned
+11/29 01:39:24 hero_targetdummy respawned
+11/29 01:39:24 hero_targetdummy respawned
+11/29 01:39:24 hero_targetdummy respawned
+11/29 01:39:24 Citadel HLTV Director, Entering game state: 7 (GameInProgress)  (no HLTV server found)
+11/29 01:39:24 Skipping replay recording since HLTV server is not running and tv_record_immediate is not enabled
+11/29 01:39:24 Citadel HLTV Director, Entering game state: 7 (GameInProgress)  (no HLTV server found)
+11/29 01:39:24 Skipping replay recording since HLTV server is not running and tv_record_immediate is not enabled
+11/29 01:39:24 [Networking] (scrubbed) @ 127.0.0.1:44443:  NetChan Setting Timeout to 20.00 seconds
+11/29 01:39:24 OnGameStateChanged: GameInProgress (7)
+11/29 01:39:24 C_BasePlayerPawn::OnPostPredictionError( ) prediction distance 1937.322 - teleporting
+11/29 01:39:24 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:24 [ResourceSystem] Failed loading resource "sounds/ambience/beds/ambience_random_wind_gusts.vsnd_c" (ERROR_FILEOPEN: File not found)
+11/29 01:39:24 [Server] Loaded hero 362/hero_targetdummy
+11/29 01:39:24 hero_targetdummy respawned
+11/29 01:39:24 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:24 [Particles] WARNING: Particle system 'particles/ui/ui_player_spirit_stat_max.vpcf' was not precached correctly. Performing blocking load....
+11/29 01:39:24 [Particles] WARNING: Particle system 'particles/ui/ui_player_weapon_stat_max.vpcf' was not precached correctly. Performing blocking load....
+11/29 01:39:24 [Server] Loaded hero 360/hero_targetdummy
+11/29 01:39:24 hero_targetdummy respawned
+11/29 01:39:24 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:24 [Particles] WARNING: Particle system 'particles/ui/ui_player_spirit_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+11/29 01:39:24 [Particles] WARNING: Particle system 'particles/ui/ui_commend_persistent.vpcf' was not precached correctly. Performing blocking load....
+11/29 01:39:24 [Particles] WARNING: Particle system 'particles/ui/ui_player_weapon_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+11/29 01:39:24 [Particles] WARNING: Particle system 'particles/ui/ui_topbar_killstreak_stylized.vpcf' was not precached correctly. Performing blocking load....
+11/29 01:39:24 [Server] Loaded hero 358/hero_targetdummy
+11/29 01:39:24 hero_targetdummy respawned
+11/29 01:39:24 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:24 [Particles] WARNING: Particle system 'particles/ui/ui_player_vitality_stat_max.vpcf' was not precached correctly. Performing blocking load....
+11/29 01:39:24 [Particles] WARNING: Particle system 'particles/ui/ui_player_vitality_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+11/29 01:39:24 [Server] Loaded hero 339/hero_targetdummy
+11/29 01:39:24 hero_targetdummy respawned
+11/29 01:39:24 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:24 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:24 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:24 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:24 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:24 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:24 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:24 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:24 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:24 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:24 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:24 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 01:39:25 FATAL ERROR: crash_error forcing error in main thread
+11/29 01:39:36 ResetBreakpadAppId: Universe is 1 (k_EUniversePublic)

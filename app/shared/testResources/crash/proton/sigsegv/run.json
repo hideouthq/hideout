@@ -1,0 +1,139 @@
+{
+ "scenario": "sigsegv",
+ "note": "SIGSEGV to MainThrd",
+ "kind": "crash",
+ "mod": null,
+ "planted": null,
+ "launch": "steam://rungameid/1422450",
+ "signals": {
+  "t0": 1795911424.135249,
+  "main_exit_s": 0.89,
+  "procs_gone_s": 1.03,
+  "files_seen": [
+   [
+    0.07,
+    "/home/user/.steam/debian-installation/steamapps/common/Deadlock/game/bin/win64/deadlock_2026_1129_011704_0_crash.mdmp",
+    0
+   ],
+   [
+    0.89,
+    "/home/user/.steam/debian-installation/steamapps/common/Deadlock/game/bin/win64/deadlock_2026_1129_011704_0_crash.mdmp",
+    608215
+   ],
+   [
+    1.17,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3371188
+   ]
+  ],
+  "procs": [
+   "deadlock.exe",
+   "explorer.exe",
+   "plugplay.exe",
+   "pressure-vessel",
+   "pv-adverb",
+   "python3",
+   "reaper",
+   "rpcss.exe",
+   "services.exe",
+   "sh",
+   "steam-runtime-l",
+   "svchost.exe",
+   "tabtip.exe",
+   "wine",
+   "wineboot.exe",
+   "winedevice.exe",
+   "wineserver",
+   "xalia.exe"
+  ],
+  "console_clean_markers": {
+   "ShutdownSource2Logging": false,
+   "Source2Shutdown": false,
+   "Host activate: Quitting": false,
+   "MainLoop returning": false
+  },
+  "console_suspicious": [
+   "11/29 01:16:51 [ResourceSystem] Failed loading resource \"materials/sprites/blueglow1.vmat_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 01:16:51 response rule Tengu_Upgrade_Lightning_Crash has no speaker!",
+   "11/29 01:16:52 [SteamNetSockets] src\\steamnetworkingsockets\\clientlib\\steam\\csteamnetworkingsockets_steam.cpp(344): Assertion Failed: m_hSteamPipe == 0",
+   "11/29 01:16:52 [ResourceSystem] Failed loading resource \"materials/minimap/dl_hideout.vmat_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 01:16:52 [ResourceSystem] Failed loading resource \"animgraphs/animgraph2/npc_units/pve/neutral_drain_creature.vnmgraph_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 01:16:52 [ResourceSystem] Failed loading resource \"animgraphs/animgraph2/npc_units/pve/pve_underhand.vnmgraph_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 01:16:52 [ResourceSystem] Failed loading resource \"models/heroes_wip/mcginnis/turret/clips/ui_hero_turret_02_reveal.vnmclip_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 01:16:52 [ResourceSystem] Failed loading resource \"models/heroes_wip/mcginnis/dmx/animation/ui_hero_turret_02_reveal.vnmclip_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 01:16:52 [ResourceSystem] Failed loading resource \"models/heroes_wip/mcginnis/turret/clips/ui_hero_turret_03_reveal.vnmclip_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 01:16:52 [ResourceSystem] Failed loading resource \"models/npc/t2_bull/t2_bull.vmdl_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 01:16:53 [ResourceSystem] Failed loading resource \"materials/sprites/blueglow1.vmat_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 01:16:53 [ResourceSystem] Failed loading resource \"models/heroes_wip/inferno/clips/ui_hero_reveal.vnmclip_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 01:16:53 [ResourceSystem] Failed loading resource \"models/heroes_staging/bebop/clips/ui_hero_reveal.vnmclip_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 01:16:53 Warning: citadel_hideout_button '' failed to parse curve string - Unable to determine buffer encoding.Warning: citadel_hideout_button 'nocooldown_punch_button' failed to parse curve string - Unable to determine buffer encoding.Failed loading resource \"models/heroes_wip/abrams/clips/ui_hero_reveal.vnmclip_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 01:16:53 C_BasePlayerPawn::OnPostPredictionError( ) prediction distance 13129.566 - teleporting",
+   "11/29 01:16:53 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:16:53 [ResourceSystem] Failed loading resource \"panorama/images/heroes/boho_card_psd.vtex_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 01:16:53 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.062 - teleporting",
+   "11/29 01:16:53 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:16:53 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:16:53 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:16:53 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:16:54 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:16:54 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.062 - teleporting",
+   "11/29 01:17:02 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting"
+  ],
+  "gameprocess_log": [
+   "[2026-11-29 01:16:45] AppID 1422450 adding PID 347712 as a tracked process",
+   "[2026-11-29 01:16:45] AppID 1422450 adding PID 347803 as a tracked process",
+   "[2026-11-29 01:16:46] AppID 1422450 adding PID 347804 as a tracked process",
+   "[2026-11-29 01:16:46] AppID 1422450 adding PID 347805 as a tracked process",
+   "[2026-11-29 01:16:46] AppID 1422450 adding PID 347806 as a tracked process",
+   "[2026-11-29 01:16:46] AppID 1422450 adding PID 347809 as a tracked process",
+   "[2026-11-29 01:16:46] AppID 1422450 adding PID 347811 as a tracked process",
+   "[2026-11-29 01:16:46] AppID 1422450 adding PID 347814 as a tracked process",
+   "[2026-11-29 01:16:46] AppID 1422450 adding PID 347824 as a tracked process",
+   "[2026-11-29 01:16:46] AppID 1422450 no longer tracking PID 347806, exit code -1",
+   "[2026-11-29 01:16:46] AppID 1422450 no longer tracking PID 347804, exit code -1",
+   "[2026-11-29 01:16:46] AppID 1422450 no longer tracking PID 347712, exit code -1",
+   "[2026-11-29 01:16:46] AppID 1422450 adding PID 347832 as a tracked process",
+   "[2026-11-29 01:16:46] AppID 1422450 adding PID 347840 as a tracked process",
+   "[2026-11-29 01:16:46] SSGL: change [1422450] LCT -1673893480->0",
+   "[2026-11-29 01:16:46] AppID 1422450 adding PID 347872 as a tracked process",
+   "[2026-11-29 01:16:46] AppID 1422450 no longer tracking PID 347809, exit code -1",
+   "[2026-11-29 01:16:46] AppID 1422450 adding PID 347881 as a tracked process",
+   "[2026-11-29 01:16:46] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 01:16:46] AppID 1422450 adding PID 347883 as a tracked process",
+   "[2026-11-29 01:16:46] AppID 1422450 adding PID 347889 as a tracked process",
+   "[2026-11-29 01:16:48] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 01:16:50] SSGL: persona (player)",
+   "[2026-11-29 01:16:54] SSGL: Game server change [1422450]",
+   "[2026-11-29 01:17:05] AppID 1422450 no longer tracking PID 347883, exit code -1",
+   "[2026-11-29 01:17:05] AppID 1422450 no longer tracking PID 347881, exit code -1",
+   "[2026-11-29 01:17:05] AppID 1422450 no longer tracking PID 347872, exit code -1",
+   "[2026-11-29 01:17:05] AppID 1422450 no longer tracking PID 347840, exit code -1",
+   "[2026-11-29 01:17:05] AppID 1422450 no longer tracking PID 347832, exit code -1",
+   "[2026-11-29 01:17:05] AppID 1422450 no longer tracking PID 347824, exit code -1",
+   "[2026-11-29 01:17:05] AppID 1422450 no longer tracking PID 347814, exit code -1",
+   "[2026-11-29 01:17:05] AppID 1422450 no longer tracking PID 347811, exit code -1",
+   "[2026-11-29 01:17:05] AppID 1422450 no longer tracking PID 347805, exit code -1",
+   "[2026-11-29 01:17:05] AppID 1422450 no longer tracking PID 347803, exit code -1",
+   "[2026-11-29 01:17:05] AppID 1422450 no longer tracking PID 347711, exit code -1",
+   "[2026-11-29 01:17:05] AppID 1422450 no longer tracking PID 347710, exit code -1",
+   "[2026-11-29 01:17:05] AppID 1422450 no longer tracking PID 347709, exit code -1",
+   "[2026-11-29 01:17:05] AppID 1422450 no longer tracking PID 347889, exit code -1",
+   "[2026-11-29 01:17:05] AppID 1422450 no longer tracking PID 347705, exit code 0",
+   "[2026-11-29 01:17:05] Remove 1422450 from running list"
+  ]
+ },
+ "dumps": [
+  {
+   "file": "deadlock_2026_1129_011704_0_crash.mdmp",
+   "bytes": 608215,
+   "exception": {
+    "thread": 316,
+    "code": "0xC000001D",
+    "meaning": "EXCEPTION_ILLEGAL_INSTRUCTION",
+    "address": "0x6FFFFC62503E",
+    "params": [],
+    "module": "tier0.dll+0xA503E"
+   }
+  }
+ ]
+}

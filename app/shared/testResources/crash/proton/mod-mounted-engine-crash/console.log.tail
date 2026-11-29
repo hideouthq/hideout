@@ -1,0 +1,150 @@
+11/29 02:24:34 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:34 [Particles] WARNING: Particle system 'particles/ui/ui_player_vitality_stat_max.vpcf' was not precached correctly. Performing blocking load....
+11/29 02:24:34 [Particles] WARNING: Particle system 'particles/ui/ui_player_vitality_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+11/29 02:24:34 [Particles] WARNING: Particle system 'particles/ui/ui_topbar_killstreak_stylized.vpcf' was not precached correctly. Performing blocking load....
+11/29 02:24:34 [Server] Loaded hero 339/hero_targetdummy
+11/29 02:24:34 hero_targetdummy respawned
+11/29 02:24:34 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:34 [Localization System] CLocalize::FindSafe failed to localize: '#'
+11/29 02:24:34 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:34 [Localization System] CLocalize::FindSafe failed to localize: '#'
+11/29 02:24:34 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:34 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:34 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:34 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:34 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:34 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:34 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:34 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:34 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 [Client] server acknowledged to slot 5 client only predicted into 4 slots, full repredict will occur
+11/29 02:24:35 [Client] server acknowledged to slot 5 client only predicted into 4 slots, full repredict will occur
+11/29 02:24:35 [Client] server acknowledged to slot 5 client only predicted into 4 slots, full repredict will occur
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 [Server] SV:  "(scrubbed)<0><[U:1:0]><>" STEAM USERID validated
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 CGameParticleManager::SetParticleControlEnt: Unable to lookup attachment "ability_apply" on model "" for entity "player"
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 [ResourceSystem] Failed loading resource "models/heroes_staging/lash_v2/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:35 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:36 [Server] Loaded hero 45/hero_lash
+11/29 02:24:36 hero_lash respawned
+11/29 02:24:36 hero_lash respawned
+11/29 02:24:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.250 - teleporting
+11/29 02:24:36 [Client] Camera Pose Node "near_01" has a noticeable height overshoot vs the standing pivot ( -1.284005 ), which can result in bad game feel. Zeroing.
+ Camera Pose Node "near_02" has a noticeable height overshoot vs the standing pivot ( 6.419996 ), which can result in bad game feel. Zeroing.
+ VMDL Camera Pose Success! "models/heroes_wip/lash/lash.vmdl" has loaded camera poses from vmdl:  "near_" Poses: 3, "far_" Poses: 3 ,"gunaim_" Poses:  3
+11/29 02:24:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.062 - teleporting
+11/29 02:24:40 [ResourceSystem] Failed loading resource "models/heroes_wip/chessmaster/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:40 [ResourceSystem] Failed loading resource "models/heroes_wip/artist/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:40 [ResourceSystem] Failed loading resource "models/heroes_wip/familiar/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:40 [ResourceSystem] Failed loading resource "models/heroes_wip/unicorn/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:40 [ResourceSystem] Failed loading resource "models/heroes_wip/werewolf/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:41 [ResourceSystem] Failed loading resource "models/heroes_wip/werewolf/transform/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:41 [ResourceSystem] Failed loading resource "models/heroes_wip/doorman_v2/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:41 [ResourceSystem] Failed loading resource "models/heroes_wip/necro/hand/clips/ui_hero_reveal_3.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:41 [ResourceSystem] Failed loading resource "models/heroes_wip/necro/hand/clips/ui_hero_reveal_2.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:41 [ResourceSystem] Failed loading resource "models/heroes_wip/necro/hand/clips/ui_hero_reveal_1.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:41 [ResourceSystem] Failed loading resource "models/heroes_wip/punkgoat/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:41 [ResourceSystem] Failed loading resource "models/heroes_wip/fencer/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:41 [ResourceSystem] Failed loading resource "models/heroes_wip/frank/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:41 [ResourceSystem] Failed loading resource "models/heroes_wip/necro/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:41 [ResourceSystem] Failed loading resource "models/heroes_wip/priest/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:41 [ResourceSystem] Failed loading resource "models/heroes_wip/necro/gravestone/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:41 [ResourceSystem] Failed loading resource "models/heroes_staging/synth/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:41 [ResourceSystem] Failed loading resource "models/heroes_wip/bookworm/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:41 [ResourceSystem] Failed loading resource "models/heroes_wip/bookworm/clips/ui_dragon_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:41 [ResourceSystem] Failed loading resource "models/heroes_wip/drifter/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:42 [ResourceSystem] Failed loading resource "models/heroes_wip/vampirebat/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:42 [Animation 2] Creating Bone Masks for Skeleton: Couldn't find bone (leg_IKTARGET_L) in skeleton(models/heroes_wip/ratking/ratking.vnmskel) while serializing bone mask (FullBody)
+11/29 02:24:42 [Animation 2] Creating Bone Masks for Skeleton: Couldn't find bone (leg_IKTARGET_R) in skeleton(models/heroes_wip/ratking/ratking.vnmskel) while serializing bone mask (FullBody)
+11/29 02:24:42 [ResourceSystem] Failed loading resource "models/heroes_staging/warden/clip/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:42 [ResourceSystem] Failed loading resource "models/heroes_staging/tengu/tengu_v2/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:42 [ResourceSystem] Failed loading resource "models/heroes_staging/bebop/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:42 [ResourceSystem] Failed loading resource "particles/debug.vpcf_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:42 [ResourceSystem] Failed loading resource "models/heroes_staging/nano/nano_v2/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:42 [ResourceSystem] Failed loading resource "models/heroes_staging/digger/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:42 [ResourceSystem] Failed loading resource "models/heroes_wip/viscous/viscous_tourist_shape.vmdl_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:42 [ResourceSystem] Failed loading resource "models/heroes_wip/abrams/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:43 [ResourceSystem] Failed loading resource "models/heroes_staging/haze/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:43 [ResourceSystem] Failed loading resource "models/heroes_wip/dynamo/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:43 [ResourceSystem] Failed loading resource "models/heroes_staging/chrono/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:43 [ResourceSystem] Failed loading resource "models/heroes_staging/kelvin_v2/clip/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:43 [ResourceSystem] Failed loading resource "models/heroes_wip/mcginnis/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:43 [ResourceSystem] Failed loading resource "models/heroes_wip/haze/haze.vmdl_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:43 [ResourceSystem] Failed loading resource "models/heroes_staging/gigawatt_prisoner/clips/item_crouch_idle.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:43 [ResourceSystem] Failed loading resource "models/heroes_staging/gigawatt_prisoner/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:43 [ResourceSystem] Failed loading resource "models/heroes_staging/ghost/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:43 [ResourceSystem] Failed loading resource "models/heroes_wip/wraith/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:43 [ResourceSystem] Failed loading resource "models/heroes_staging/hornet_v3/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:44 [MeshSystem] Model models/heroes_wip/wraith/wraith_fx.vmdl: Attempted to attach attachment muzzle_fx to an unknown bone muzzle_fx!
+11/29 02:24:44 [ResourceSystem] Failed loading resource "models/heroes_staging/hornet_v3/clips/ui_crow_05_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:44 [ResourceSystem] Failed loading resource "models/heroes_staging/hornet_v3/clips/ui_crow_07_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:44 [ResourceSystem] Failed loading resource "models/heroes_staging/hornet_v3/clips/ui_crow_03_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:44 [ResourceSystem] Failed loading resource "models/heroes_staging/hornet_v3/clips/ui_crow_06_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:44 [ResourceSystem] Failed loading resource "models/heroes_staging/hornet_v3/clips/ui_crow_04_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:44 [ResourceSystem] Failed loading resource "models/heroes_staging/hornet_v3/clips/ui_crow_01_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:44 [ResourceSystem] Failed loading resource "models/heroes_staging/hornet_v3/clips/ui_crow_02_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:44 [ResourceSystem] Failed loading resource "models/heroes_wip/inferno/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:44 [RenderSystem] Resizing IBPool from 33.55 MB -> 67.11 MB
+11/29 02:24:44 [ResourceSystem] Failed loading resource "models/heroes_wip/haze/materials/haze_hair_metal_png_9f036fd4.vtex_c" (ERROR_FILEOPEN: File not found)
+11/29 02:24:45 [RenderSystem] Resizing IBPool from 67.11 MB -> 134.22 MB
+11/29 02:24:45 [RenderSystem] Resizing VBPool from 8.39 MB -> 16.78 MB
+11/29 02:24:45 [GCClient] Recv msg 4005 (k_EMsgGCServerWelcome), 72 bytes
+11/29 02:24:45 [GCClient] Received server welcome from GC.
+11/29 02:24:45 [SOCache] CMsgClientWelcome subscribed: 0 up-to-date, 0 out-of-date
+11/29 02:24:45 GC Connection established for server version 6883
+11/29 02:24:45 [RenderSystem] Resizing IBPool from 134.22 MB -> 268.44 MB
+11/29 02:24:45 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:45 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+11/29 02:24:45 [RenderSystem] Resizing VBPool from 16.78 MB -> 33.55 MB
+11/29 02:24:47 [SteamNetSockets] Waited 2.6ms for SteamNetworkingSockets lock [GetSessionConnectionInfo]
+11/29 02:24:54 [Client] prop_physics([16872): MarkInterpolationLatchFlagsDirty:  C_BaseEntity::IsLatchedPermissible() == false
+11/29 02:24:54 [Client] prop_physics([16872): MarkInterpolationLatchFlagsDirty:  C_BaseEntity::IsLatchedPermissible() == false
+11/29 02:24:54 [Client] prop_physics([16872): MarkInterpolationLatchFlagsDirty:  C_BaseEntity::IsLatchedPermissible() == false
+11/29 02:24:54 [Client] prop_physics([16872): MarkInterpolationLatchFlagsDirty:  C_BaseEntity::IsLatchedPermissible() == false
+11/29 02:24:54 [Client] prop_physics([16872): MarkInterpolationLatchFlagsDirty:  C_BaseEntity::IsLatchedPermissible() == false
+11/29 02:24:54 [Client] prop_physics([16873): MarkInterpolationLatchFlagsDirty:  C_BaseEntity::IsLatchedPermissible() == false
+11/29 02:24:54 [Client] prop_physics([16873): MarkInterpolationLatchFlagsDirty:  C_BaseEntity::IsLatchedPermissible() == false
+11/29 02:24:54 [Client] prop_physics([16873): MarkInterpolationLatchFlagsDirty:  C_BaseEntity::IsLatchedPermissible() == false
+11/29 02:24:54 [Client] prop_physics([16873): MarkInterpolationLatchFlagsDirty:  C_BaseEntity::IsLatchedPermissible() == false
+11/29 02:24:54 [Client] prop_physics([16873): MarkInterpolationLatchFlagsDirty:  C_BaseEntity::IsLatchedPermissible() == false
+11/29 02:24:56 [SteamNetSockets] Waited 2.4ms for SteamNetworkingSockets lock [GetSessionConnectionInfo]
+11/29 02:24:57 ResetBreakpadAppId: Universe is 1 (k_EUniversePublic)

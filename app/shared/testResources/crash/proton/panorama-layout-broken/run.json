@@ -1,0 +1,164 @@
+{
+ "scenario": "mod-panorama-garbage",
+ "note": "addons/pakNN_dir.vpk = panorama-garbage",
+ "kind": "crash?",
+ "mod": "a well-formed VPK whose panorama/layout/hud.vxml_c is garbage (12551 bytes)",
+ "planted": [
+  "pak11_dir.vpk"
+ ],
+ "launch": "steam://rungameid/1422450",
+ "signals": {
+  "t0": 1795914397.3685064,
+  "main_exit_s": 21.24,
+  "procs_gone_s": 21.54,
+  "files_seen": [
+   [
+    2.76,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3471007
+   ],
+   [
+    3.31,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3471615
+   ],
+   [
+    3.58,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3472010
+   ],
+   [
+    3.86,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3472404
+   ],
+   [
+    4.18,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3472480
+   ],
+   [
+    5.82,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3472565
+   ],
+   [
+    8.0,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3472614
+   ],
+   [
+    20.42,
+    "/home/user/.steam/debian-installation/steamapps/common/Deadlock/game/bin/win64/deadlock_2026_1129_020657_0_error.mdmp",
+    0
+   ],
+   [
+    21.24,
+    "/home/user/.steam/debian-installation/steamapps/common/Deadlock/game/bin/win64/deadlock_2026_1129_020657_0_error.mdmp",
+    308963
+   ],
+   [
+    21.55,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3473884
+   ]
+  ],
+  "procs": [
+   "deadlock.exe",
+   "explorer.exe",
+   "plugplay.exe",
+   "pressure-vessel",
+   "pv-adverb",
+   "python3",
+   "reaper",
+   "rpcss.exe",
+   "services.exe",
+   "sh",
+   "steam-runtime-l",
+   "svchost.exe",
+   "tabtip.exe",
+   "wine",
+   "wineboot.exe",
+   "winedevice.exe",
+   "wineserver",
+   "xalia.exe"
+  ],
+  "console_clean_markers": {
+   "ShutdownSource2Logging": false,
+   "Source2Shutdown": false,
+   "Host activate: Quitting": false,
+   "MainLoop returning": false
+  },
+  "console_suspicious": [
+   "11/29 02:06:44 [IME] IME Error:Opening Registry Key failed (2)",
+   "11/29 02:06:45 [ResourceSystem] Failed loading resource \"materials/glass/shatterglass.vmat_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 02:06:45 [ResourceSystem] Failed loading resource \"scripts/periodic_resource_definitions.vdata_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 02:06:45 [ResourceSystem] Failed loading resource \"econ/econ_items.itemdefs_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 02:06:45 [ResourceSystem] Failed loading resource \"scripts/ai_lod.vdata_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 02:06:45 [ResourceSystem] Failed loading resource \"particles/impact_fx/impact_spray_large.vpcf_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 02:06:45 [ResourceSystem] Failed loading resource \"models/match_intro/hero_reveal_card/hero_reveal_card.vmdl_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 02:06:45 [ResourceSystem] Error loading resource \"panorama/layout/hud.vxml\" (Invalid header version: 31333 != 12)",
+   "11/29 02:06:45 [Assert] C:\\buildworker\\citadel_rel_win64\\build\\src\\filesystem\\basefilesystem.cpp (6414) : Assertion Failed in function CBaseFileSystem::MarkContentCorrupt():",
+   "Content being marked corrupt.  bMissingFilesOnly = false, pFile specified as 'NULL', reason: 'Error loading resource \"panorama/layout/hud.vxml\" (Invalid header version: 31333 != 12)",
+   "11/29 02:06:45 Calling Steam to write a minidump for the assert",
+   "11/29 02:06:45 [Assert] C:\\buildworker\\citadel_rel_win64\\build\\src\\filesystem\\basefilesystem.cpp (6414) : Assertion Failed in function CBaseFileSystem::MarkContentCorrupt():",
+   "11/29 02:06:45 FATAL ERROR: Unable to load layout file 'file://{resources}/layout/hud.xml'.  This may indicate a problem with your local install files and validating your install through the Steam client may resolve the issue."
+  ],
+  "gameprocess_log": [
+   "[2026-11-29 02:06:40] AppID 1422450 adding PID 384977 as a tracked process",
+   "[2026-11-29 02:06:40] AppID 1422450 adding PID 384978 as a tracked process",
+   "[2026-11-29 02:06:40] AppID 1422450 adding PID 384979 as a tracked process",
+   "[2026-11-29 02:06:40] AppID 1422450 adding PID 385060 as a tracked process",
+   "[2026-11-29 02:06:40] AppID 1422450 adding PID 385061 as a tracked process",
+   "[2026-11-29 02:06:40] AppID 1422450 adding PID 385062 as a tracked process",
+   "[2026-11-29 02:06:40] AppID 1422450 adding PID 385063 as a tracked process",
+   "[2026-11-29 02:06:40] AppID 1422450 adding PID 385066 as a tracked process",
+   "[2026-11-29 02:06:40] AppID 1422450 adding PID 385068 as a tracked process",
+   "[2026-11-29 02:06:40] AppID 1422450 adding PID 385071 as a tracked process",
+   "[2026-11-29 02:06:40] AppID 1422450 adding PID 385081 as a tracked process",
+   "[2026-11-29 02:06:40] AppID 1422450 no longer tracking PID 385063, exit code -1",
+   "[2026-11-29 02:06:40] AppID 1422450 no longer tracking PID 385061, exit code -1",
+   "[2026-11-29 02:06:40] AppID 1422450 no longer tracking PID 384979, exit code -1",
+   "[2026-11-29 02:06:40] AppID 1422450 adding PID 385087 as a tracked process",
+   "[2026-11-29 02:06:40] AppID 1422450 adding PID 385094 as a tracked process",
+   "[2026-11-29 02:06:41] AppID 1422450 no longer tracking PID 385066, exit code -1",
+   "[2026-11-29 02:06:41] AppID 1422450 adding PID 385127 as a tracked process",
+   "[2026-11-29 02:06:41] AppID 1422450 adding PID 385136 as a tracked process",
+   "[2026-11-29 02:06:41] AppID 1422450 adding PID 385138 as a tracked process",
+   "[2026-11-29 02:06:41] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 02:06:41] AppID 1422450 adding PID 385144 as a tracked process",
+   "[2026-11-29 02:06:43] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 02:06:45] SSGL: persona (player)",
+   "[2026-11-29 02:06:58] AppID 1422450 no longer tracking PID 385138, exit code -1",
+   "[2026-11-29 02:06:58] AppID 1422450 no longer tracking PID 385136, exit code -1",
+   "[2026-11-29 02:06:58] AppID 1422450 no longer tracking PID 385127, exit code -1",
+   "[2026-11-29 02:06:58] AppID 1422450 no longer tracking PID 385094, exit code -1",
+   "[2026-11-29 02:06:58] AppID 1422450 no longer tracking PID 385087, exit code -1",
+   "[2026-11-29 02:06:58] AppID 1422450 no longer tracking PID 385081, exit code -1",
+   "[2026-11-29 02:06:58] AppID 1422450 no longer tracking PID 385071, exit code -1",
+   "[2026-11-29 02:06:58] AppID 1422450 no longer tracking PID 385068, exit code -1",
+   "[2026-11-29 02:06:58] AppID 1422450 no longer tracking PID 385062, exit code -1",
+   "[2026-11-29 02:06:58] AppID 1422450 no longer tracking PID 385060, exit code -1",
+   "[2026-11-29 02:06:58] AppID 1422450 no longer tracking PID 384978, exit code -1",
+   "[2026-11-29 02:06:58] AppID 1422450 no longer tracking PID 384977, exit code -1",
+   "[2026-11-29 02:06:58] AppID 1422450 no longer tracking PID 384976, exit code -1",
+   "[2026-11-29 02:06:58] AppID 1422450 no longer tracking PID 385144, exit code -1",
+   "[2026-11-29 02:06:58] AppID 1422450 no longer tracking PID 384972, exit code 0",
+   "[2026-11-29 02:06:58] Remove 1422450 from running list"
+  ]
+ },
+ "dumps": [
+  {
+   "file": "deadlock_2026_1129_020657_0_error.mdmp",
+   "bytes": 308963,
+   "exception": {
+    "thread": 316,
+    "code": "0x80000003",
+    "meaning": "EXCEPTION_BREAKPOINT",
+    "address": "0x6FFFFFBFD927",
+    "params": [],
+    "module": "kernelbase.dll+0xD927"
+   }
+  }
+ ]
+}

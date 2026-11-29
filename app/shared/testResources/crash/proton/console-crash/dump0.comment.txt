@@ -1,0 +1,177 @@
+Crash
+Uptime( 19.966088 )
+Total frames( 2610 )
+Curtime( 2.246440 )
+Realtime( 0.778625 )
+Current Map: 'new_player_basics'
+Addons: 
+VPK overrides: 
+SpawnCount: 3
+Command Line: "deadlock.exe" -steam -console -condebug -novid
+Launch path: S:\steamapps\common\Deadlock\game\bin\win64\deadlock.exe
+Build: 10973 (revision 11282490)
+OS: Windows 10 Pro (Build: 19045) (UBR: 5796) (Administrator User)
+OS type: Windows 10 (17)
+Windows Game DVR: not enabled
+Windows Game Mode: not active
+App UI Language: english, convar english, localization english_US
+Windows user default LCID: 0x0409
+Misc: rate 786432 update 128 latency 0 msec
+Net: 127.0.0.1:27015
+Time: Sun Nov 29 01:20:37 2026
+Engine thread pool: 23 thread(s)
+
+Render system:  DX11
+Driver Name:  Intel(R) Arc(tm) Pro B50 Graphics (BMG G21)
+Driver Version: 32767.65535.65535.65535
+VendorId / DeviceId:  0x8086 / 0xe212
+SubSystem / Rev:  0x0 / 0x0
+DXLevel:  111
+Texture memory:  17,095,979,008
+GPU memory (use / budget): 2,293,905,152 / 14,962,130,944
+Vid:  Exclusive Fullscreen, render at 3440 x 1440, display at 1920 x 1080, refresh rate 0.00Hz (60Hz desktop)
+Version:20, cpu_level:2, mem_level:2, gpu_mem_level:3, gpu_level:0, knowndevice:0, 
+defaultres:3440, defaultresheight:1440, refreshrate_numerator:0, refreshrate_denominator:0, 
+fullscreen:1, coop_fullscreen:0, nowindowborder:1, mat_vsync:0, fullscreen_min_on_focus_loss:1, 
+high_dpi:0, r_citadel_ssao_quality:0, r_effects_bloom:false, r_post_bloom:false, 
+r_citadel_antialiasing:0, r_citadel_upscaling:0, r_citadel_dlss_settings_mode:0, 
+r_dlss_preset:6, r_depth_of_field:false, r_arealights:false, r_texture_stream_mip_bias:2, 
+r_dashboard_render_quality:0, shaderquality:0, recommendedheight:720, r_citadel_fog_quality:0, 
+r_citadel_motion_blur:0, r_citadel_shadow_quality:0, mat_viewportscale:0.666667, 
+Current commit charge: 3930.20 MiB
+Peak commit charge: 3930.20 MiB
+
+System Memory:
+Memory load: 52%
+Total physical memory: 31251.77 MiB
+Free physical memory: 14788.16 MiB
+Total page file: 39443.77 MiB
+Free page file: 15349.29 MiB
+
+Startup HasInsufficientPagefile() detection: false
+Startup HasLowAvailableVirtualMemory() detection: false
+
+(convars omitted)
+
+Console History (reversed)
+
+4338(19.949732):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4337(19.932319):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4336(19.920043):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4335(19.902410):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4334(19.884590):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4333(19.867430):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4332(19.852115):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4331(19.833432):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4330(19.817817):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4329(19.801862):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4328(19.789104):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4327(19.768588):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4326(19.749631):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4325(19.733837):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4324(19.716027):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4323(19.698297):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4322(19.681260):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4321(19.664959):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4320(19.648142):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4319(19.631224):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4318(19.616712):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4317(19.600460):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4316(19.585912):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4315(19.568967):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4314(19.545505):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4313(19.528496):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4312(19.512278):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4311(19.494754):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4310(19.484152):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4309(19.463995):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4308(19.450340):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4307(19.445045):  hero_targetdummy respawned
+4306(19.442480):  Loaded hero 341/hero_targetdummy
+4305(19.438605):  CLocalize::FindSafe failed to localize: '#'
+4304(19.435138):  WARNING: Particle system 'particles/ui/ui_player_vitality_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+4303(19.433007):  WARNING: Particle system 'particles/ui/ui_player_vitality_stat_max.vpcf' was not precached correctly. Performing blocking load....
+4302(19.431989):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4301(19.426117):  hero_targetdummy respawned
+4300(19.423308):  Loaded hero 358/hero_targetdummy
+4299(19.415290):  WARNING: Particle system 'particles/ui/ui_topbar_killstreak_stylized.vpcf' was not precached correctly. Performing blocking load....
+4298(19.413748):  WARNING: Particle system 'particles/ui/ui_player_weapon_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+4297(19.412936):  WARNING: Particle system 'particles/ui/ui_commend_persistent.vpcf' was not precached correctly. Performing blocking load....
+4296(19.410746):  WARNING: Particle system 'particles/ui/ui_player_spirit_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+4295(19.404600):  hero_targetdummy respawned
+4294(19.400551):  Loaded hero 360/hero_targetdummy
+4293(19.393800):  WARNING: Particle system 'particles/ui/ui_player_weapon_stat_max.vpcf' was not precached correctly. Performing blocking load....
+4292(19.389275):  WARNING: Particle system 'particles/ui/ui_player_spirit_stat_max.vpcf' was not precached correctly. Performing blocking load....
+4291(19.388123):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4290(19.384009):  hero_targetdummy respawned
+4289(19.380219):  Loaded hero 362/hero_targetdummy
+4288(19.377421):  Failed loading resource "sounds/ambience/beds/ambience_random_wind_gusts.vsnd_c" (ERROR_FILEOPEN: File not found)
+4287(19.361496):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4286(19.361486):  C_BasePlayerPawn::OnPostPredictionError( ) prediction distance 1937.322 - teleporting
+4285(19.359723):  OnGameStateChanged: GameInProgress (7)
+4284(19.342299):  (scrubbed) @ 127.0.0.1:59307:  NetChan Setting Timeout to 20.00 seconds
+4283(19.314927):  CQ enabled, using client-controlled synchronous send mode
+4282(19.309927):  CLocalize::FindSafe failed to localize: '#'
+4281(19.309369):  CLocalize::FindSafe failed to localize: '#'
+4280(19.309109):  CLocalize::FindSafe failed to localize: '#'
+4279(19.304287):  CLocalize::FindSafe failed to localize: '#'
+4278(19.301479):  CLocalize::FindSafe failed to localize: '#'
+4277(19.301303):  CLocalize::FindSafe failed to localize: '#'
+4276(19.289462):  WARNING: Particle system 'particles/ui/ui_hideout_findingmatch_corner.vpcf' was not precached correctly. Performing blocking load....
+4275(19.287701):  WARNING: Particle system 'particles/ui/ui_hideout_findingmatch_corner_ranked.vpcf' was not precached correctly. Performing blocking load....
+4274(19.284582):  Scanned 291 entities, activated prediction for 3, total predictable entities now 3
+4273(19.284533):  Added prediction for player slot 0 ((scrubbed))
+4272(19.284524):  CL:  Signon traffic "server":  incoming 52.511 KB [15 netframes], outgoing 1.483 KB [15 netframes]
+4271(19.284497):  server @ 127.0.0.1:27015:  NetChan Setting Timeout to 30.00 seconds
+4270(19.275676):  OnGameStateChanged: MatchIntro (4)
+4269(19.272013):  Dimensions: Loaded baked data file (maps\new_player_basics.custom.dimensions).
+4268(19.269407):  Created physics for new_player_basics
+4267(19.268848):  Receiving 7.3K non-incremental update from server
+4266(19.268839):  Resetting prediction state because we received a full update
+4265(19.268834):  CNetworkGameClientBase::OnReceivedUncompressedPacket(), received full update
+4264(19.267987):  Skipping replay recording since HLTV server is not running and tv_record_immediate is not enabled
+4263(19.267986):  Citadel HLTV Director, Entering game state: 7 (GameInProgress)  (no HLTV server found)
+4262(19.267969):  Skipping replay recording since HLTV server is not running and tv_record_immediate is not enabled
+4261(19.267963):  Citadel HLTV Director, Entering game state: 7 (GameInProgress)  (no HLTV server found)
+4260(19.267919):  hero_targetdummy respawned
+4259(19.267870):  hero_targetdummy respawned
+4258(19.267817):  hero_targetdummy respawned
+4257(19.267711):  hero_targetdummy respawned
+4256(19.267627):  unknown respawned
+4255(19.267422):  ChangeGameState: GameInProgress (7)
+4254(19.267410):  ChangeGameState: PreGameWait (6)
+4253(19.252555):  Citadel HLTV Director, Entering game state: 5 (WaitForMapToLoad)  (no HLTV server found)
+4252(19.252531):  ChangeGameState: WaitForMapToLoad (5)
+4251(19.238109):  SV:  Sending full update to client (scrubbed) (reason:  initial update)
+4250(19.237273):  Citadel HLTV Director, Entering game state: 4 (MatchIntro)  (no HLTV server found)
+4249(19.237266):  ChangeGameState: MatchIntro (4)
+4248(19.236835):  unknown respawned
+4247(19.236240):  Client 0 '(scrubbed)' signon state SIGNONSTATE_SPAWN -> SIGNONSTATE_FULL
+4246(19.222551):  Citadel HLTV Director, Entering game state: 3 (HeroSelection)  (no HLTV server found)
+4245(19.222523):  ChangeGameState: HeroSelection (3)
+4244(19.205542):  Citadel HLTV Director, Entering game state: 2 (WaitingForPlayersToJoin)  (no HLTV server found)
+4243(19.205534):  RollCorruptedPenalties: seed 495260513
+4242(19.205506):  ChangeGameState: WaitingForPlayersToJoin (2)
+4241(19.187483):  Hideout Lobby Connection State: Invalid (-1)
+4240(19.187203):  CQ disabled, re-syncing usercmd and simulation clock remainders
+4239(19.187160):  CL:  CNetworkGameClient::OnSwitchLoopModeFinished( game : success )
+4238(19.187157):  Host activate: Loading (new_player_basics)
+4237(19.187117):  CL:  } IGameSystem::LoopActivateAllSystems done
+4236(19.186533):  CL:  IGameSystem::LoopActivateAllSystems {
+4235(19.186229):  CSource2Server::GameServerSteamAPIActivated()
+4234(19.186222):  SV:  31 player server started
+4233(19.182651):  CCitadelGameRules::PostSpawnGroupLoad: Marking map entities as spawned
+4232(19.179329):  Created bot 341/hero_targetdummy/hero_targetdummy at location 2176.000000 -1152.000000 0.000031
+4231(19.179327):  CreateCitadelBot: Successfully created bot Bot5
+4230(19.179324):  hero_targetdummy respawned
+4229(19.179259):  [Bot5] cl_interp_ratio='1.0', LerpTime=0
+4228(19.179237):  unknown respawned
+4227(19.179034):  Initializing bot for player slot 5: k_ECitadelBotDifficulty_Easy
+4226(19.178918):  ClientPutInServer create new player controller [Bot5]
+4225(19.178691):  Created bot 358/hero_targetdummy/hero_targetdummy at location 2304.000244 1407.999756 0.000031
+4224(19.178688):  CreateCitadelBot: Successfully created bot Bot4
+4223(19.178684):  [Bot4] cl_interp_ratio='1.0', LerpTime=0
+4222(19.178661):  unknown respawned
+4221(19.178454):  Initializing bot for player slot 4: k_ECitadelBotDifficulty_Easy
+4220(19.178333):  ClientPutInServer create new player controller [Bot4]
+4219(19.178009):  Created bot 360/hero_targetdummy/hero_targetdummy at location 2432.000000 -896.000000 32.000000

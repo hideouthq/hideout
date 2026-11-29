@@ -1,0 +1,165 @@
+{
+ "scenario": "mod-chunk-missing",
+ "note": "addons/pakNN_dir.vpk = chunk-missing",
+ "kind": "crash?",
+ "mod": "scripts/heroes.vdata_c in a chunked set: the directory file alone: its _000 chunk is absent",
+ "planted": [
+  "pak11_dir.vpk"
+ ],
+ "launch": "steam://rungameid/1422450",
+ "signals": {
+  "t0": 1795913920.1449382,
+  "main_exit_s": 20.11,
+  "procs_gone_s": 20.41,
+  "files_seen": [
+   [
+    3.03,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3442830
+   ],
+   [
+    3.3,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3442982
+   ],
+   [
+    3.58,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3443286
+   ],
+   [
+    3.85,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3443833
+   ],
+   [
+    4.12,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3444129
+   ],
+   [
+    4.39,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3444518
+   ],
+   [
+    6.3,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3444603
+   ],
+   [
+    8.49,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3444652
+   ],
+   [
+    19.29,
+    "/home/user/.steam/debian-installation/steamapps/common/Deadlock/game/bin/win64/deadlock_2026_1129_015859_0_error.mdmp",
+    0
+   ],
+   [
+    20.11,
+    "/home/user/.steam/debian-installation/steamapps/common/Deadlock/game/bin/win64/deadlock_2026_1129_015859_0_error.mdmp",
+    313120
+   ],
+   [
+    20.69,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3445922
+   ]
+  ],
+  "procs": [
+   "deadlock.exe",
+   "explorer.exe",
+   "i386-linux-gnu-",
+   "plugplay.exe",
+   "pressure-vessel",
+   "pv-adverb",
+   "python3",
+   "reaper",
+   "rpcss.exe",
+   "services.exe",
+   "sh",
+   "steam-runtime-l",
+   "svchost.exe",
+   "tabtip.exe",
+   "wine",
+   "wineboot.exe",
+   "winedevice.exe",
+   "wineserver",
+   "xalia.exe"
+  ],
+  "console_clean_markers": {
+   "ShutdownSource2Logging": false,
+   "Source2Shutdown": false,
+   "Host activate: Quitting": false,
+   "MainLoop returning": false
+  },
+  "console_suspicious": [
+   "11/29 01:58:48 [IME] IME Error:Opening Registry Key failed (2)",
+   "11/29 01:58:48 [ResourceSystem] Failed loading resource \"econ/econ_items.itemdefs_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 01:58:48 [ResourceSystem] Failed loading resource \"materials/glass/shatterglass.vmat_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 01:58:48 [ResourceSystem] Failed loading resource \"scripts/periodic_resource_definitions.vdata_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 01:58:48 FATAL ERROR: Error reading from loaded packed store \"S:\\steamapps\\common\\Deadlock\\game\\citadel\\addons\\pak11_000.vpk\"",
+   "11/29 01:58:48 [ResourceSystem] Failed loading resource \"scripts/ai_lod.vdata_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 01:58:48 [ResourceSystem] Failed loading resource \"models/match_intro/hero_reveal_card/hero_reveal_card.vmdl_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 01:58:48 [ResourceSystem] Failed loading resource \"particles/impact_fx/impact_spray_large.vpcf_c\" (ERROR_FILEOPEN: File not found)"
+  ],
+  "gameprocess_log": [
+   "[2026-11-29 01:58:43] AppID 1422450 adding PID 379567 as a tracked process",
+   "[2026-11-29 01:58:43] AppID 1422450 adding PID 379568 as a tracked process",
+   "[2026-11-29 01:58:43] AppID 1422450 adding PID 379648 as a tracked process",
+   "[2026-11-29 01:58:43] AppID 1422450 adding PID 379649 as a tracked process",
+   "[2026-11-29 01:58:43] AppID 1422450 adding PID 379650 as a tracked process",
+   "[2026-11-29 01:58:43] AppID 1422450 adding PID 379651 as a tracked process",
+   "[2026-11-29 01:58:43] AppID 1422450 adding PID 379654 as a tracked process",
+   "[2026-11-29 01:58:43] AppID 1422450 adding PID 379656 as a tracked process",
+   "[2026-11-29 01:58:43] AppID 1422450 adding PID 379659 as a tracked process",
+   "[2026-11-29 01:58:43] AppID 1422450 adding PID 379671 as a tracked process",
+   "[2026-11-29 01:58:43] AppID 1422450 no longer tracking PID 379651, exit code -1",
+   "[2026-11-29 01:58:43] AppID 1422450 no longer tracking PID 379649, exit code -1",
+   "[2026-11-29 01:58:43] AppID 1422450 no longer tracking PID 379568, exit code -1",
+   "[2026-11-29 01:58:44] AppID 1422450 adding PID 379677 as a tracked process",
+   "[2026-11-29 01:58:44] AppID 1422450 adding PID 379684 as a tracked process",
+   "[2026-11-29 01:58:44] SSGL: change [1422450] LCT 741355569->0",
+   "[2026-11-29 01:58:44] AppID 1422450 no longer tracking PID 379654, exit code -1",
+   "[2026-11-29 01:58:44] AppID 1422450 adding PID 379716 as a tracked process",
+   "[2026-11-29 01:58:44] AppID 1422450 adding PID 379725 as a tracked process",
+   "[2026-11-29 01:58:44] AppID 1422450 adding PID 379727 as a tracked process",
+   "[2026-11-29 01:58:44] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 01:58:44] AppID 1422450 adding PID 379733 as a tracked process",
+   "[2026-11-29 01:58:46] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 01:58:48] SSGL: persona (player)",
+   "[2026-11-29 01:59:00] AppID 1422450 no longer tracking PID 379727, exit code -1",
+   "[2026-11-29 01:59:00] AppID 1422450 no longer tracking PID 379725, exit code -1",
+   "[2026-11-29 01:59:00] AppID 1422450 no longer tracking PID 379716, exit code -1",
+   "[2026-11-29 01:59:00] AppID 1422450 no longer tracking PID 379684, exit code -1",
+   "[2026-11-29 01:59:00] AppID 1422450 no longer tracking PID 379677, exit code -1",
+   "[2026-11-29 01:59:00] AppID 1422450 no longer tracking PID 379671, exit code -1",
+   "[2026-11-29 01:59:00] AppID 1422450 no longer tracking PID 379659, exit code -1",
+   "[2026-11-29 01:59:00] AppID 1422450 no longer tracking PID 379656, exit code -1",
+   "[2026-11-29 01:59:00] AppID 1422450 no longer tracking PID 379650, exit code -1",
+   "[2026-11-29 01:59:00] AppID 1422450 no longer tracking PID 379648, exit code -1",
+   "[2026-11-29 01:59:00] AppID 1422450 no longer tracking PID 379567, exit code -1",
+   "[2026-11-29 01:59:00] AppID 1422450 no longer tracking PID 379566, exit code -1",
+   "[2026-11-29 01:59:00] AppID 1422450 no longer tracking PID 379565, exit code -1",
+   "[2026-11-29 01:59:00] AppID 1422450 no longer tracking PID 379733, exit code -1",
+   "[2026-11-29 01:59:00] AppID 1422450 no longer tracking PID 379561, exit code 0",
+   "[2026-11-29 01:59:00] Remove 1422450 from running list"
+  ]
+ },
+ "dumps": [
+  {
+   "file": "deadlock_2026_1129_015859_0_error.mdmp",
+   "bytes": 313120,
+   "exception": {
+    "thread": 500,
+    "code": "0x80000003",
+    "meaning": "EXCEPTION_BREAKPOINT",
+    "address": "0x6FFFFFBFD927",
+    "params": [],
+    "module": "kernelbase.dll+0xD927"
+   }
+  }
+ ]
+}

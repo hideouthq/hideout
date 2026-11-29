@@ -1,0 +1,145 @@
+{
+ "scenario": "console-crash-error",
+ "note": "`crash_error`: Plat_FatalError on the main thread",
+ "kind": "crash",
+ "mod": null,
+ "planted": null,
+ "launch": "steam://rungameid/1422450",
+ "signals": {
+  "t0": 1795912765.1223993,
+  "main_exit_s": 12.69,
+  "procs_gone_s": 12.7,
+  "files_seen": [
+   [
+    0.77,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3405751
+   ],
+   [
+    11.85,
+    "/home/user/.steam/debian-installation/steamapps/common/Deadlock/game/bin/win64/deadlock_2026_1129_013936_0_error.mdmp",
+    0
+   ],
+   [
+    12.69,
+    "/home/user/.steam/debian-installation/steamapps/common/Deadlock/game/bin/win64/deadlock_2026_1129_013936_0_error.mdmp",
+    400091
+   ],
+   [
+    12.98,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3407021
+   ]
+  ],
+  "procs": [
+   "deadlock.exe",
+   "explorer.exe",
+   "i386-linux-gnu-",
+   "plugplay.exe",
+   "pressure-vessel",
+   "pv-adverb",
+   "python3",
+   "reaper",
+   "rpcss.exe",
+   "services.exe",
+   "sh",
+   "steam-runtime-l",
+   "svchost.exe",
+   "tabtip.exe",
+   "wine",
+   "wineboot.exe",
+   "winedevice.exe",
+   "wineserver",
+   "xalia.exe"
+  ],
+  "console_clean_markers": {
+   "ShutdownSource2Logging": false,
+   "Source2Shutdown": false,
+   "Host activate: Quitting": false,
+   "MainLoop returning": false
+  },
+  "console_suspicious": [
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/29 01:39:25 FATAL ERROR: crash_error forcing error in main thread"
+  ],
+  "gameprocess_log": [
+   "[2026-11-29 01:39:02] AppID 1422450 adding PID 366822 as a tracked process",
+   "[2026-11-29 01:39:02] AppID 1422450 adding PID 366823 as a tracked process",
+   "[2026-11-29 01:39:03] AppID 1422450 adding PID 366824 as a tracked process",
+   "[2026-11-29 01:39:03] AppID 1422450 adding PID 366827 as a tracked process",
+   "[2026-11-29 01:39:03] AppID 1422450 adding PID 366829 as a tracked process",
+   "[2026-11-29 01:39:03] AppID 1422450 adding PID 366832 as a tracked process",
+   "[2026-11-29 01:39:03] AppID 1422450 adding PID 366842 as a tracked process",
+   "[2026-11-29 01:39:03] AppID 1422450 no longer tracking PID 366824, exit code -1",
+   "[2026-11-29 01:39:03] AppID 1422450 no longer tracking PID 366822, exit code -1",
+   "[2026-11-29 01:39:03] AppID 1422450 no longer tracking PID 366738, exit code -1",
+   "[2026-11-29 01:39:03] AppID 1422450 adding PID 366864 as a tracked process",
+   "[2026-11-29 01:39:03] AppID 1422450 adding PID 366872 as a tracked process",
+   "[2026-11-29 01:39:03] SSGL: change [1422450] LCT 96469248->0",
+   "[2026-11-29 01:39:03] AppID 1422450 no longer tracking PID 366827, exit code -1",
+   "[2026-11-29 01:39:03] AppID 1422450 adding PID 366904 as a tracked process",
+   "[2026-11-29 01:39:03] AppID 1422450 adding PID 366913 as a tracked process",
+   "[2026-11-29 01:39:03] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 01:39:03] AppID 1422450 adding PID 366915 as a tracked process",
+   "[2026-11-29 01:39:03] AppID 1422450 adding PID 366921 as a tracked process",
+   "[2026-11-29 01:39:05] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 01:39:07] SSGL: persona (player)",
+   "[2026-11-29 01:39:12] SSGL: Game server change [1422450]",
+   "[2026-11-29 01:39:23] SSGL: Game server change [1422450]",
+   "[2026-11-29 01:39:25] SSGL: Game server change [1422450]",
+   "[2026-11-29 01:39:37] AppID 1422450 no longer tracking PID 366915, exit code -1",
+   "[2026-11-29 01:39:37] AppID 1422450 no longer tracking PID 366913, exit code -1",
+   "[2026-11-29 01:39:37] AppID 1422450 no longer tracking PID 366904, exit code -1",
+   "[2026-11-29 01:39:37] AppID 1422450 no longer tracking PID 366872, exit code -1",
+   "[2026-11-29 01:39:37] AppID 1422450 no longer tracking PID 366864, exit code -1",
+   "[2026-11-29 01:39:37] AppID 1422450 no longer tracking PID 366842, exit code -1",
+   "[2026-11-29 01:39:37] AppID 1422450 no longer tracking PID 366832, exit code -1",
+   "[2026-11-29 01:39:37] AppID 1422450 no longer tracking PID 366829, exit code -1",
+   "[2026-11-29 01:39:37] AppID 1422450 no longer tracking PID 366823, exit code -1",
+   "[2026-11-29 01:39:37] AppID 1422450 no longer tracking PID 366821, exit code -1",
+   "[2026-11-29 01:39:37] AppID 1422450 no longer tracking PID 366737, exit code -1",
+   "[2026-11-29 01:39:37] AppID 1422450 no longer tracking PID 366736, exit code -1",
+   "[2026-11-29 01:39:37] AppID 1422450 no longer tracking PID 366735, exit code -1",
+   "[2026-11-29 01:39:37] AppID 1422450 no longer tracking PID 366921, exit code -1",
+   "[2026-11-29 01:39:37] AppID 1422450 no longer tracking PID 366731, exit code 0",
+   "[2026-11-29 01:39:37] Remove 1422450 from running list"
+  ]
+ },
+ "dumps": [
+  {
+   "file": "deadlock_2026_1129_013936_0_error.mdmp",
+   "bytes": 400091,
+   "exception": {
+    "thread": 316,
+    "code": "0x80000003",
+    "meaning": "EXCEPTION_BREAKPOINT",
+    "address": "0x6FFFFFBFD927",
+    "params": [],
+    "module": "kernelbase.dll+0xD927"
+   }
+  }
+ ]
+}

@@ -1,0 +1,178 @@
+{
+ "scenario": "mod-panorama-garbage",
+ "note": "addons\\pakNN_dir.vpk = panorama-garbage",
+ "kind": "crash?",
+ "mod": "a well-formed VPK whose panorama/layout/hud.vxml_c is garbage (12551 bytes)",
+ "planted": [
+  "pak11_dir.vpk"
+ ],
+ "launch": null,
+ "signals": {
+  "main_exit_s": 25.38,
+  "exit_code": "0x00000001",
+  "new_procs": [
+   "MicrosoftEdgeUpdate",
+   "OpenConsole",
+   "RuntimeBroker",
+   "WindowsTerminal",
+   "backgroundTaskHost",
+   "conhost",
+   "csc",
+   "deadlock",
+   "gameoverlayui64",
+   "powershell",
+   "sppsvc",
+   "sshd",
+   "steamerrorreporter64"
+  ],
+  "files_seen": [
+   [
+    1.88,
+    "C:\\program files (x86)\\steam\\logs\\gameprocess_log.txt",
+    213010
+   ],
+   [
+    2.78,
+    "C:\\program files (x86)\\steam\\logs\\gameprocess_log.txt",
+    213074
+   ],
+   [
+    3.73,
+    "C:\\program files (x86)\\steam\\logs\\gameprocess_log.txt",
+    213159
+   ],
+   [
+    5.94,
+    "C:\\program files (x86)\\steam\\logs\\gameprocess_log.txt",
+    213208
+   ],
+   [
+    6.86,
+    "C:\\program files (x86)\\steam\\dumps\\crash_deadlock.exe_20261129041356_1.dmp",
+    1019951
+   ],
+   [
+    6.86,
+    "C:\\program files (x86)\\steam\\logs\\gameprocess_log.txt",
+    213348
+   ],
+   [
+    25.03,
+    "C:\\program files (x86)\\steam\\steamapps\\common\\Deadlock\\game\\bin\\win64\\deadlock_2026_1129_041415_0_error.mdmp",
+    0
+   ],
+   [
+    25.03,
+    "C:\\program files (x86)\\steam\\dumps\\crash_deadlock.exe_20261129041414_1.dmp",
+    1018361
+   ],
+   [
+    25.38,
+    "C:\\program files (x86)\\steam\\steamapps\\common\\Deadlock\\game\\bin\\win64\\deadlock_2026_1129_041415_0_error.mdmp",
+    1415097
+   ],
+   [
+    37.24,
+    "C:\\program files (x86)\\steam\\logs\\gameprocess_log.txt",
+    213560
+   ]
+  ],
+  "responding": [
+   [
+    1.88,
+    true
+   ]
+  ],
+  "events": [],
+  "console_clean_markers": {
+   "ShutdownSource2Logging": false,
+   "Source2Shutdown": false,
+   "Host activate: Quitting": false,
+   "MainLoop returning": false
+  },
+  "console_suspicious": [
+   "11/29 04:13:55 [ResourceSystem] Failed loading resource \"particles/impact_fx/impact_spray_large.vpcf_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 04:13:55 [ResourceSystem] Failed loading resource \"scripts/periodic_resource_definitions.vdata_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 04:13:55 [ResourceSystem] Failed loading resource \"materials/glass/shatterglass.vmat_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 04:13:55 [ResourceSystem] Failed loading resource \"econ/econ_items.itemdefs_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 04:13:55 [ResourceSystem] Failed loading resource \"scripts/ai_lod.vdata_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 04:13:56 [ResourceSystem] Failed loading resource \"models/match_intro/hero_reveal_card/hero_reveal_card.vmdl_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 04:13:56 [ResourceSystem] Error loading resource \"panorama/layout/hud.vxml\" (Invalid header version: 31333 != 12)",
+   "Content being marked corrupt.  bMissingFilesOnly = false, pFile specified as 'NULL', reason: 'Error loading resource \"panorama/layout/hud.vxml\" (Invalid header version: 31333 != 12)",
+   "11/29 04:13:56 Calling Steam to write a minidump for the assert",
+   "11/29 04:13:56 FATAL ERROR: Unable to load layout file 'file://{resources}/layout/hud.xml'.  This may indicate a problem with your local install files and validating your install through the Steam client may resolve the issue."
+  ],
+  "gameprocess_log": [
+   "[2026-11-29 03:24:24] SSGL: change [1422450] LCT 1964828907->0",
+   "[2026-11-29 03:24:27] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 03:24:37] SSGL: persona (player)",
+   "[2026-11-29 03:24:45] SSGL: Game server change [1422450]",
+   "[2026-11-29 03:27:41] AppID 1422450 no longer tracking PID 12856, exit code -1",
+   "[2026-11-29 03:27:41] Remove 1422450 from running list",
+   "[2026-11-29 03:40:20] AppID 1422450 adding PID 7588 as a tracked process \"\"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Deadlock\\game\\bin\\win64\\deadlock.exe\" -steam -console -condebug -novid\"",
+   "[2026-11-29 03:40:20] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 03:40:21] SSGL: change [1422450] LCT 82->0",
+   "[2026-11-29 03:40:22] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 03:40:22] AppID 1422450 adding PID 11492 as a tracked process \"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe -pid=7588\"",
+   "[2026-11-29 04:10:50] AppID 1422450 no longer tracking PID 11492, exit code 0",
+   "[2026-11-29 04:10:50] AppID 1422450 no longer tracking PID 7588, exit code 1",
+   "[2026-11-29 04:10:50] Remove 1422450 from running list",
+   "[2026-11-29 04:12:28] AppID 1422450 adding PID 8020 as a tracked process \"\"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Deadlock\\game\\bin\\win64\\deadlock.exe\" -steam -console -condebug -novid\"",
+   "[2026-11-29 04:12:28] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 04:12:29] SSGL: change [1422450] LCT 1964828907->0",
+   "[2026-11-29 04:12:30] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 04:12:33] SSGL: persona (player)",
+   "[2026-11-29 04:13:03] AppID 1422450 no longer tracking PID 8020, exit code 1",
+   "[2026-11-29 04:13:03] Remove 1422450 from running list",
+   "[2026-11-29 04:13:51] AppID 1422450 adding PID 3696 as a tracked process \"\"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Deadlock\\game\\bin\\win64\\deadlock.exe\" -steam -console -condebug -novid\"",
+   "[2026-11-29 04:13:51] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 04:13:52] SSGL: change [1422450] LCT 1964828907->0",
+   "[2026-11-29 04:13:53] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 04:13:55] SSGL: persona (player)",
+   "[2026-11-29 04:13:56] AppID 1422450 adding PID 1592 as a tracked process \"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe -pid=3696\"",
+   "[2026-11-29 04:14:27] AppID 1422450 no longer tracking PID 1592, exit code 0",
+   "[2026-11-29 04:14:27] AppID 1422450 no longer tracking PID 3696, exit code 1",
+   "[2026-11-29 04:14:27] Remove 1422450 from running list"
+  ]
+ },
+ "dumps": [
+  {
+   "file": "C_program files (x86)_steam_dumps_crash_deadlock.exe_20261129041356_1.dmp",
+   "bytes": 1019951,
+   "exception": {
+    "thread": 7144,
+    "code": "0x80000003",
+    "meaning": "EXCEPTION_BREAKPOINT",
+    "address": "0x7FFC8FB7B1CE",
+    "params": [
+     "0x0"
+    ],
+    "module": "tier0.dll+0x13B1CE"
+   }
+  },
+  {
+   "file": "C_program files (x86)_steam_dumps_crash_deadlock.exe_20261129041414_1.dmp",
+   "bytes": 1018361,
+   "exception": {
+    "thread": 7144,
+    "code": "0x80000003",
+    "meaning": "EXCEPTION_BREAKPOINT",
+    "address": "0x7FFCE31873FA",
+    "params": [],
+    "module": "KERNELBASE.dll+0xC73FA"
+   }
+  },
+  {
+   "file": "C_program files (x86)_steam_steamapps_common_Deadlock_game_bin_win64_deadlock_2026_1129_041415_0_error.mdmp",
+   "bytes": 1415097,
+   "exception": {
+    "thread": 7144,
+    "code": "0x80000003",
+    "meaning": "EXCEPTION_BREAKPOINT",
+    "address": "0x7FFCE31873FA",
+    "params": [],
+    "module": "KERNELBASE.dll+0xC73FA"
+   }
+  }
+ ]
+}

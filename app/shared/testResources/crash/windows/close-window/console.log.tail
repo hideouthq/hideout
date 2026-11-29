@@ -1,0 +1,150 @@
+11/29 04:17:45 [Networking]             Totals
+11/29 04:17:45 [Networking]                 Sent:        827 pkts         125,232 bytes
+11/29 04:17:45 [Networking]                 Recv:        923 pkts         349,013 bytes
+11/29 04:17:45 [Networking]                 Recv w seq:        921 pkts
+11/29 04:17:45 [Networking]                 Dropped   :          0 pkts   0.00%
+11/29 04:17:45 [Networking]                 OutOfOrder:          0 pkts   0.00%
+11/29 04:17:45 [Networking]                 OOOFixed  :          0 pkts   0.00%
+11/29 04:17:45 [Networking]                 Duplicate :          0 pkts   0.00%
+11/29 04:17:45 [Networking]                 SeqLurch  :          0 pkts   0.00%
+11/29 04:17:45 [Networking]             Ping histogram: (598 total samples)
+11/29 04:17:45 [Networking]                      0-25    25-50    50-75   75-100  100-125  125-150  150-200  200-300     300+
+11/29 04:17:45 [Networking]                       598        0        0        0        0        0        0        0        0
+11/29 04:17:45 [Networking]                    100.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%
+11/29 04:17:45 [Networking]             Ping distribution:
+11/29 04:17:45 [Networking]                 5th   50th   75th   95th   98th
+11/29 04:17:45 [Networking]                 0ms    0ms    0ms    0ms    0ms
+11/29 04:17:45 [Networking]             No connection quality distribution available.  (2 measurement intervals)
+11/29 04:17:45 [Networking]             Latency variance histogram: (920 total measurements)
+11/29 04:17:45 [Networking]                       <1     1-2     2-5    5-10   10-20     >20
+11/29 04:17:45 [Networking]                      920       0       0       0       0       0
+11/29 04:17:45 [Networking]                   100.0%    0.0%    0.0%    0.0%    0.0%    0.0%
+11/29 04:17:45 [Networking]         No rate stats received from remote host
+11/29 04:17:45 [Networking]         No lifetime stats received from remote host
+11/29 04:17:45 [Networking]     
+11/29 04:17:45 [SteamNetSockets] [#577738001 UDP steamid:90298508183756814@127.0.0.1:27015 'server'] closed by app, entering linger state (1059) NETWORK_DISCONNECT_EXITING
+11/29 04:17:45 [NetSteamConn] Removing Steam Net Connection for 127.0.0.1:27015, handle #577738001
+11/29 04:17:45 [Networking] Closing 'client' poll group
+11/29 04:17:45 [Server] SV:  Server shutting down: NETWORK_DISCONNECT_EXITING (59)
+11/29 04:17:45 [Server] CNetworkGameServerBase::SetServerState (ss_active -> ss_dead)
+11/29 04:17:45 [Server] Disconnect client '(player)' from server: NETWORK_DISCONNECT_SHUTDOWN (Server shutdown)
+11/29 04:17:45 [SignonState] Client 0 '(scrubbed)' signon state SIGNONSTATE_FULL -> SIGNONSTATE_NONE
+11/29 04:17:45 [NetSteamConn] CloseSteamNetConnection handle #304347613 (userdata 0)
+11/29 04:17:45 [NetSteamConn] Disassociating NetChan (scrubbed) @  (unknown) from Steam Net Connection handle #304347613 (userdata 0)
+11/29 04:17:45 [Networking] Summary of connection [#304347613 UDP steamid:76561190000000000@127.0.0.1:63682 '(scrubbed)']:
+11/29 04:17:45 [Networking]     End-to-end connection: connected
+11/29 04:17:45 [Networking]         Current rates:
+11/29 04:17:45 [Networking]             Sent:  63.9 pkts/sec  18.5 K/sec
+11/29 04:17:45 [Networking]             Recv:  64.1 pkts/sec   9.0 K/sec
+11/29 04:17:45 [Networking]             Ping:0ms    Max latency variance: 0.3ms
+11/29 04:17:45 [Networking]             Quality:  100%  (Dropped:0.00%  WeirdSeq:0.00%)
+11/29 04:17:45 [Networking]             Est avail bandwidth: 768.0KB/s  
+11/29 04:17:45 [Networking]             Bytes buffered: 0
+11/29 04:17:45 [Networking]         Lifetime stats:
+11/29 04:17:45 [Networking]             Totals
+11/29 04:17:45 [Networking]                 Sent:        922 pkts         348,987 bytes
+11/29 04:17:45 [Networking]                 Recv:        826 pkts         124,720 bytes
+11/29 04:17:45 [Networking]                 Recv w seq:        825 pkts
+11/29 04:17:45 [Networking]                 Dropped   :          0 pkts   0.00%
+11/29 04:17:45 [Networking]                 OutOfOrder:          0 pkts   0.00%
+11/29 04:17:45 [Networking]                 OOOFixed  :          0 pkts   0.00%
+11/29 04:17:45 [Networking]                 Duplicate :          0 pkts   0.00%
+11/29 04:17:45 [Networking]                 SeqLurch  :          0 pkts   0.00%
+11/29 04:17:45 [Networking]             Ping histogram: (588 total samples)
+11/29 04:17:45 [Networking]                      0-25    25-50    50-75   75-100  100-125  125-150  150-200  200-300     300+
+11/29 04:17:45 [Networking]                       588        0        0        0        0        0        0        0        0
+11/29 04:17:45 [Networking]                    100.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%     0.0%
+11/29 04:17:45 [Networking]             Ping distribution:
+11/29 04:17:45 [Networking]                 5th   50th   75th   95th   98th
+11/29 04:17:45 [Networking]                 0ms    0ms    0ms    0ms    0ms
+11/29 04:17:45 [Networking]             No connection quality distribution available.  (2 measurement intervals)
+11/29 04:17:45 [Networking]             Latency variance histogram: (824 total measurements)
+11/29 04:17:45 [Networking]                       <1     1-2     2-5    5-10   10-20     >20
+11/29 04:17:45 [Networking]                      820       4       0       0       0       0
+11/29 04:17:45 [Networking]                    99.5%    0.5%    0.0%    0.0%    0.0%    0.0%
+11/29 04:17:45 [Networking]         No rate stats received from remote host
+11/29 04:17:45 [Networking]         No lifetime stats received from remote host
+11/29 04:17:45 [Networking]     
+11/29 04:17:45 [SteamNetSockets] [#304347613 UDP steamid:76561190000000000@127.0.0.1:63682 '(scrubbed)'] closed by app, linger requested but not needed (1001) NETWORK_DISCONNECT_SHUTDOWN
+11/29 04:17:45 [NetSteamConn] Removing Steam Net Connection for 127.0.0.1:63682, handle #304347613
+11/29 04:17:45 CPlayerVoiceListener::PostSpawnGroupUnload()
+11/29 04:17:45 CPlayerVoiceListener::PostSpawnGroupUnload()
+11/29 04:17:45 CPlayerVoiceListener::PostSpawnGroupUnload()
+11/29 04:17:45 CPlayerVoiceListener::PostSpawnGroupUnload()
+11/29 04:17:45 [Server] CSteam3ServerS1::ShutdownGameServer
+11/29 04:17:45 [Networking] CNetworkSystem::ShutdownGameServer
+11/29 04:17:45 [Networking] Closing 'server' UDP listen socket
+11/29 04:17:45 [Networking] Closing 'server' P2P listen socket
+11/29 04:17:45 [Networking] Closing 'server' poll group
+11/29 04:17:45 [Server] CSource2Server::GameServerSteamAPIDeactivated()
+11/29 04:17:45 [Client] CL:  IGameSystem::LoopDeactivateAllSystems {
+11/29 04:17:45 [VProf] 
+11/29 04:17:45 [VProf] -- Performance report --
+11/29 04:17:45 [VProf] Summary of 514 frames and 11 1-second intervals.  (67 frames excluded from analysis.)
+11/29 04:17:45 [VProf] FPS: Avg=54.0, P1=31.5
+11/29 04:17:45 [VProf] 
+11/29 04:17:45 [VProf]                       All frames         Active frames       1s max (all)      1s max (active)  
+11/29 04:17:45 [VProf]                         Avg    P99        N    Avg    P99      P50    P95        N    P50    P95
+11/29 04:17:45 [VProf] -------------------- ------ ------   ------ ------ ------   ------ ------   ------ ------ ------
+11/29 04:17:45 [VProf]           FrameTotal  18.53  31.71      514  18.53  31.71    31.60  32.00       11  31.60  32.00
+11/29 04:17:45 [VProf]     Client Rendering  13.74  27.96      514  13.74  27.96    27.42  29.85       11  27.42  29.85
+11/29 04:17:45 [VProf]           Prediction   0.51   1.51      474   0.55   1.55     0.96   2.49       11   0.96   2.49
+11/29 04:17:45 [VProf]          Unaccounted   0.42   1.40      514   0.42   1.40     1.25   3.15       11   1.25   3.15
+11/29 04:17:45 [VProf]           PanoramaUI   0.37   0.76      514   0.37   0.76     0.68   4.75       11   0.68   4.75
+11/29 04:17:45 [VProf]     Server Animation   0.37   2.05      453   0.42   2.19     1.68   3.35       11   1.68   3.35
+11/29 04:17:45 [VProf]           Networking   0.31   1.23      463   0.34   1.29     0.53   1.91       11   0.53   1.91
+11/29 04:17:45 [VProf]        Interpolation   0.30   2.07      514   0.30   2.07     1.17   2.49       11   1.17   2.49
+11/29 04:17:45 [VProf]          Server Game   0.23   0.45      453   0.26   0.45     0.42   0.58       11   0.42   0.58
+11/29 04:17:45 [VProf]  Server PackEntities   0.18   1.51      453   0.20   1.55     1.26   3.08       11   1.26   3.08
+11/29 04:17:45 [VProf]       Input Handling   0.16   0.33      514   0.16   0.33     0.29   0.87       11   0.29   0.87
+11/29 04:17:45 [VProf]       Client Physics   0.14   0.36      514   0.14   0.36     0.21   0.88       11   0.21   0.88
+11/29 04:17:45 [VProf]    Server Simulation   0.14   0.31      462   0.15   0.32     0.32   0.66       11   0.32   0.66
+11/29 04:17:45 [VProf]     Client_Animation   0.13   0.33      508   0.13   0.34     0.27   0.73       11   0.27   0.73
+11/29 04:17:45 [VProf]   ClientSimulateTick   0.12   0.31      446   0.14   0.32     0.30   0.56       11   0.30   0.56
+11/29 04:17:45 [VProf]        PhysicsTraces   0.12   0.21      514   0.12   0.21     0.20   0.23       11   0.20   0.23
+11/29 04:17:45 [VProf]       Server Physics   0.12   0.26      514   0.12   0.26     0.22   1.42       11   0.22   1.42
+11/29 04:17:45 [VProf]   InterpolationLatch   0.11   1.12      446   0.13   1.12     1.06   2.03       11   1.06   2.03
+11/29 04:17:45 [VProf] Server CheckTransmit   0.10   0.97      453   0.12   1.02     0.56   2.32       11   0.56   2.32
+11/29 04:17:45 [VProf]             Movement   0.10   0.19      466   0.11   0.19     0.18   0.24       11   0.18   0.24
+11/29 04:17:45 [VProf]             Sleeping   0.03   1.06       27   0.65   1.13     0.00   0.85        2   0.60   1.09
+11/29 04:17:45 [VProf] 
+11/29 04:17:45 [VProf] VProfLite stopped.
+11/29 04:17:45 [Client] CL:  } IGameSystem::LoopDeactivateAllSystems done
+11/29 04:17:45 [stringtables] Client: CNetworkStringTableContainer::RemoveAllTables:  removing 14 tables
+11/29 04:17:45 [Server] SV:  IGameSystem::LoopDeactivateAllSystems {
+11/29 04:17:45 [Host] HO:  IGameSystem::LoopDeactivateAllSystems {
+11/29 04:17:45 [Host] HO:  } IGameSystem::LoopDeactivateAllSystems done
+11/29 04:17:45 [Server] SV:  } IGameSystem::LoopDeactivateAllSystems done
+11/29 04:17:45 [stringtables] SV: CNetworkStringTableContainer::RemoveAllTables:  removing 14 tables
+11/29 04:17:45 [stringtables] CL: CNetworkStringTableContainer::RemoveAllTables:  removing 14 tables
+11/29 04:17:45 WriteSteamRemoteStorageFileAsync( "cfg/cached_hero_builds.kv3" ) -> at 26.055
+11/29 04:17:45 [Client] CL:  CGameRulesGameSystem::GameShutdown uninstalled game rules
+11/29 04:17:45 [Client] CL:  CGameRules::CGameRules destructed
+11/29 04:17:45 WriteSteamRemoteStorageFileAsync( "voice_ban.dt" ) -> at 26.058
+11/29 04:17:45 CPlayerVoiceListener::GameShutdown()
+11/29 04:17:45 Destroying bullet handler 00000202D7D7F770
+11/29 04:17:45 CCitadelBulletManager removed BulletHandler 00000202D7D7F770 (now 2)
+11/29 04:17:45 Destroying bullet handler 00000202D7D7F690
+11/29 04:17:45 CCitadelBulletManager removed BulletHandler 00000202D7D7F690 (now 1)
+11/29 04:17:45 [Server] SV:  CGameRulesGameSystem::GameShutdown uninstalled game rules
+11/29 04:17:45 [Server] SV:  CGameRules::CGameRules destructed
+11/29 04:17:45 Destroying the match data watcher
+11/29 04:17:45 [HostStateManager] Host activate: Quitting
+11/29 04:17:45 Dispatching EventAppShutdown_t {
+11/29 04:17:45 [SplitScreen] Saved 'user_keys.vcfg' to SteamRemoteStorage, 55 bytes OK
+11/29 04:17:45 [SplitScreen] Saved user config file 'cfg/user_keys_0_slot0.vcfg': type 1
+11/29 04:17:45 [SplitScreen] Saved user config file 'cfg/user_keys_0_slot0.vcfg_lastclouded': type 3
+11/29 04:17:45 [SplitScreen] Saved 'user_convars.vcfg' to SteamRemoteStorage, 5155 bytes OK
+11/29 04:17:45 [SplitScreen] Saved user config file 'cfg/user_convars_0_slot0.vcfg': type 1
+11/29 04:17:45 [SplitScreen] Saved user config file 'cfg/user_convars_0_slot0.vcfg_lastclouded': type 3
+11/29 04:17:45 [SplitScreen] Saved 'user_keys.vcfg' to SteamRemoteStorage, 55 bytes OK
+11/29 04:17:45 [SplitScreen] Saved user config file 'cfg/user_keys_0_slot0.vcfg': type 1
+11/29 04:17:45 [SplitScreen] Saved user config file 'cfg/user_keys_0_slot0.vcfg_lastclouded': type 3
+11/29 04:17:45 [SplitScreen] Saved user config file 'cfg/user_keys_0_slot1.vcfg': type 1
+11/29 04:17:45 [SplitScreen] Saved user config file 'cfg/user_keys_0_slot2.vcfg': type 1
+11/29 04:17:45 [SplitScreen] Saved user config file 'cfg/user_keys_0_slot3.vcfg': type 1
+11/29 04:17:45 } Dispatched EventAppShutdown_t
+11/29 04:17:45 MainLoop returning
+11/29 04:17:45 [Server] CSharedEdictChangeInfo high water mark 275
+11/29 04:17:45 Source2Shutdown
+11/29 04:17:45 ShutdownSource2Logging

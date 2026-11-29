@@ -1,0 +1,143 @@
+error
+
+AbortMessage({FATAL ERROR: Error reading from loaded packed store "S:\steamapps\common\Deadlock\game\citadel\addons\pak11_dir.vpk"
+})
+Uptime( 12.539323 )
+Total frames( 18446744073709551615 )
+Current Map: '(unknown)'
+Addons: 
+VPK overrides: 
+SpawnCount: 0
+Command Line: "deadlock.exe" -steam -console -condebug -novid
+Launch path: S:\steamapps\common\Deadlock\game\bin\win64\deadlock.exe
+Build: 10973 (revision 11282490)
+OS: Windows 10 Pro (Build: 19045) (UBR: 5796) (Administrator User)
+OS type: Windows 10 (17)
+Windows Game DVR: not enabled
+Windows Game Mode: not active
+App UI Language: english, convar english, localization english_US
+Windows user default LCID: 0x0409
+Misc: rate 786432 update 128 latency -1 msec
+Net: Not Connected
+Time: Sun Nov 29 01:50:39 2026
+Engine thread pool: 23 thread(s)
+
+Render system:  DX11
+Driver Name:  Intel(R) Arc(tm) Pro B50 Graphics (BMG G21)
+Driver Version: 32767.65535.65535.65535
+VendorId / DeviceId:  0x8086 / 0xe212
+SubSystem / Rev:  0x0 / 0x0
+DXLevel:  111
+Texture memory:  17,095,979,008
+GPU memory (use / budget): 478,023,680 / 15,068,037,120
+Vid:  Exclusive Fullscreen, render at 3440 x 1440, display at 1920 x 1080, refresh rate 0.00Hz (60Hz desktop)
+Version:20, cpu_level:2, mem_level:2, gpu_mem_level:3, gpu_level:0, knowndevice:0, 
+defaultres:3440, defaultresheight:1440, refreshrate_numerator:0, refreshrate_denominator:0, 
+fullscreen:1, coop_fullscreen:0, nowindowborder:1, mat_vsync:0, fullscreen_min_on_focus_loss:1, 
+high_dpi:0, r_citadel_ssao_quality:0, r_effects_bloom:false, r_post_bloom:false, 
+r_citadel_antialiasing:0, r_citadel_upscaling:0, r_citadel_dlss_settings_mode:0, 
+r_dlss_preset:6, r_depth_of_field:false, r_arealights:false, r_texture_stream_mip_bias:2, 
+r_dashboard_render_quality:0, shaderquality:0, recommendedheight:720, r_citadel_fog_quality:0, 
+r_citadel_motion_blur:0, r_citadel_shadow_quality:0, mat_viewportscale:0.666667, 
+Current commit charge: 1347.66 MiB
+Peak commit charge: 1347.66 MiB
+
+System Memory:
+Memory load: 40%
+Total physical memory: 31251.77 MiB
+Free physical memory: 18687.16 MiB
+Total page file: 39443.77 MiB
+Free page file: 18687.17 MiB
+
+Startup HasInsufficientPagefile() detection: false
+Startup HasLowAvailableVirtualMemory() detection: false
+
+(convars omitted)
+
+Console History (reversed)
+
+82(2.262892):  Failed loading resource "particles/impact_fx/impact_spray_large.vpcf_c" (ERROR_FILEOPEN: File not found)
+81(2.225340):  Failed loading resource "models/match_intro/hero_reveal_card/hero_reveal_card.vmdl_c" (ERROR_FILEOPEN: File not found)
+80(2.221076):  Failed loading resource "scripts/ai_lod.vdata_c" (ERROR_FILEOPEN: File not found)
+79(2.216456):  FATAL ERROR: Error reading from loaded packed store "S:\steamapps\common\Deadlock\game\citadel\addons\pak11_dir.vpk"
+78(2.130462):  Failed loading resource "econ/econ_items.itemdefs_c" (ERROR_FILEOPEN: File not found)
+77(2.130356):  Failed loading resource "scripts/periodic_resource_definitions.vdata_c" (ERROR_FILEOPEN: File not found)
+76(2.130326):  Failed loading resource "materials/glass/shatterglass.vmat_c" (ERROR_FILEOPEN: File not found)
+75(2.111398):  [STARTUP] {2.111} server module init ok
+74(2.110905):  CEntitySystem::BuildEntityNetworking (parallel build of server) took 24.488 msecs for 897 out of 984 classes
+73(2.081277):  Local bot match: Init. -citadel_local_lobby='', -citadel_local_report_port=0
+72(2.076306):  Event System loaded 106 events from file: vpk:S:/steamapps/common/Deadlock/game/citadel/pak01.vpk:resource/game.gameevents.
+71(2.076302):  street_brawl_state_changed overrides identical base gameevent in 'resource/game.gameevents'
+70(2.076152):  Event System loaded 94 events from file: vpk:S:/steamapps/common/Deadlock/game/core/pak01.vpk:resource/core.gameevents.
+69(2.074401):  ILocalize::AddFile() failed to load file "resource/localization/citadel_vdata/econ_items/econ_items_english.txt".
+68(2.033706):  CEntitySystem::BuildEntityNetworking (parallel build of client) took 29.200 msecs for 915 out of 1000 classes
+67(1.999811):  ReadSteamRemoteStorageFile( bufOut, "cfg/pending_replay_requests.lst" ) -> 0.000341 seconds
+66(1.979744):  Failed to load font file 'resource/HL2crosshairs.vfont'
+65(1.977620):  Event System loaded 106 events from file: vpk:S:/steamapps/common/Deadlock/game/citadel/pak01.vpk:resource/game.gameevents.
+64(1.977597):  street_brawl_state_changed overrides identical base gameevent in 'resource/game.gameevents'
+63(1.974296):  Event System loaded 94 events from file: vpk:S:/steamapps/common/Deadlock/game/core/pak01.vpk:resource/core.gameevents.
+62(1.961404):  CClientSteamContext init ok, logged on = 1
+61(1.924085):  IME Error:Opening Registry Key failed (2)
+60(1.883330):  Sound Initialization: Finish, Device Sampling Rate: 44100
+59(1.821048):  Physics Console Communications is not initialized
+58(1.496215):  Initialized Embree v4.04.00.
+57(1.445638):  Network System Initialized
+56(1.445633):  Got ISteamNetworkingSockets user interfaces from standalone lib
+55(1.445491):  SDR RelayNetworkStatus:  avail=Attempting  config=Attempting  anyrelay=Waiting   (Attempt #1 to fetch config (only-if-cached) from https://api.steampowered.com/ISteamApps/GetSDRConfig/v1?appid=1422450)
+54(1.445489):  Pending ping measurement until network config is obtained.
+53(1.445485):  AuthStatus (steamid:76561190000000000):  Attempting  (Requesting cert)
+52(1.444686):  SDR RelayNetworkStatus:  avail=Attempting  config=Attempting  anyrelay=Not Attempted   (Attempt #1 to fetch config (only-if-cached) from https://api.steampowered.com/ISteamApps/GetSDRConfig/v1?appid=1422450)
+51(1.444014):  Initialized low level socket/threading support.
+50(1.323414):  -steam -console -condebug -novid
+49(1.323413):  command line arguments:
+48(1.323405):  USRLOCAL             "S:\userdata\0\1422450\local\" 
+47(1.323404):  SHADER_SOURCE_ROOT   "S:\steamapps\common\Deadlock\src\shaders\" 
+46(1.323403):  SHADER_SOURCE_MOD    "S:\steamapps\common\Deadlock\src\shaders\citadel\addons\" 
+45(1.323402):  SHADER_SOURCE        "S:\steamapps\common\Deadlock\src\shaders\core\" 
+44(1.323401):  SHADER_SOURCE        "S:\steamapps\common\Deadlock\src\shaders\citadel\" 
+43(1.323400):  SHADER_SOURCE        "S:\steamapps\common\Deadlock\src\shaders\citadel\addons\" 
+42(1.323397):  PLATFORM             "S:\steamapps\common\Deadlock\game\core\" 
+41(1.323396):  PLATFORM             "S:\steamapps\common\Deadlock\game\core\pak01.vpk" (vpk) S:\steamapps\common\Deadlock\game\core\pak01.vpk
+40(1.323395):  MOD                  "S:\steamapps\common\Deadlock\game\citadel\" 
+39(1.323393):  MOD                  "S:\steamapps\common\Deadlock\game\citadel\pak01.vpk" (vpk) S:\steamapps\common\Deadlock\game\citadel\pak01.vpk
+38(1.323392):  GAMEROOT             "S:\steamapps\common\Deadlock\game\" 
+37(1.323392):  GAMEBIN              "S:\steamapps\common\Deadlock\game\core\bin\" 
+36(1.323390):  GAMEBIN              "S:\steamapps\common\Deadlock\game\core\bin\win64\" 
+35(1.323389):  GAMEBIN              "S:\steamapps\common\Deadlock\game\citadel\bin\" 
+34(1.323388):  GAMEBIN              "S:\steamapps\common\Deadlock\game\citadel\bin\win64\" 
+33(1.323386):  GAMEBIN              "S:\steamapps\common\Deadlock\game\citadel\addons\bin\" 
+32(1.323385):  GAMEBIN              "S:\steamapps\common\Deadlock\game\citadel\addons\bin\win64\" 
+31(1.323384):  GAME                 "S:\steamapps\common\Deadlock\game\core\" 
+30(1.323382):  GAME                 "S:\steamapps\common\Deadlock\game\citadel\" 
+29(1.323382):  GAME                 "S:\steamapps\common\Deadlock\game\citadel\addons\" 
+28(1.323381):  GAME                 "S:\steamapps\common\Deadlock\game\core\shaders_pc.vpk" (vpk) S:\steamapps\common\Deadlock\game\core\shaders_pc.vpk
+27(1.323379):  GAME                 "S:\steamapps\common\Deadlock\game\citadel\shaders_pc.vpk" (vpk) S:\steamapps\common\Deadlock\game\citadel\shaders_pc.vpk
+26(1.323378):  GAME                 "S:\steamapps\common\Deadlock\game\core\pak01.vpk" (vpk) S:\steamapps\common\Deadlock\game\core\pak01.vpk
+25(1.323376):  GAME                 "S:\steamapps\common\Deadlock\game\citadel\pak01.vpk" (vpk) S:\steamapps\common\Deadlock\game\citadel\pak01.vpk
+24(1.323374):  GAME                 "S:\steamapps\common\Deadlock\game\citadel\addons\pak11.vpk" (vpk) S:\steamapps\common\Deadlock\game\citadel\addons\pak11.vpk
+23(1.323373):  EXECUTABLE_PATH      "S:\steamapps\common\Deadlock\game\bin\" 
+22(1.323372):  EXECUTABLE_PATH      "S:\steamapps\common\Deadlock\game\bin\win64\" 
+21(1.323371):  DEFAULT_WRITE_PATH   "S:\steamapps\common\Deadlock\game\citadel\" 
+20(1.323370):  DEFAULT_WRITE_PATH   "S:\steamapps\common\Deadlock\game\citadel\pak01.vpk" (vpk) S:\steamapps\common\Deadlock\game\citadel\pak01.vpk
+19(1.323368):  CONTENTROOT          "S:\steamapps\common\Deadlock\content\" 
+18(1.323366):  CONTENT              "S:\steamapps\common\Deadlock\content\core\" 
+17(1.323361):  CONTENT              "S:\steamapps\common\Deadlock\content\citadel\" 
+16(1.323359):  CONTENT              "S:\steamapps\common\Deadlock\content\citadel\addons\" 
+15(1.323345):  Path ID:             File Path:
+14(1.323333):  ---------------
+13(1.256355):  Pagefile: estimated 1mb CPU 14384mb GPU needed, 20193mb pagefile free
+12(1.253813):  Successfully created dx11 swap chain [    Discard |    NoTear]
+11(0.195399):  Loaded video settings config from 'cfg\video.txt'
+10(0.193366):  Creating render device for graphics adapter 0 'Intel(R) Arc(tm) Pro B50 Graphics (BMG G21)' [VendorId 0x8086 / DeviceId 0xE212]: 32767.65535.65535.65535
+9(0.180410):  Determined driver version for graphics adapter 0 [output 0] '': 32767.65535.65535.65535
+8(0.152102):  USRLOCAL path using Steam profile data folder:
+S:\userdata\0\1422450\local
+7(0.121497):  Visibility enabled.
+6(0.046077):  CSteam3Client::Activate succeeded.  SteamID is [U:1:0] (76561190000000000), AppID is 1422450
+5(0.046036):  InitSteamLogin: SteamAPI_SetBreakpadAppID: 1422450
+4(0.046034):  ResetBreakpadAppId: Universe is 1 (k_EUniversePublic)
+3(0.046022):  SteamAPI_Init succeeded.  SteamID is [U:1:0] (76561190000000000), AppID is 1422450
+2(0.014107):  InitSteamLogin: Initializing breakpad.
+1(0.014100):  Steam AppId(1422450)
+setpos 0.000000 0.000000 0.000000;setang 0.000000 0.000000 0.000000
+

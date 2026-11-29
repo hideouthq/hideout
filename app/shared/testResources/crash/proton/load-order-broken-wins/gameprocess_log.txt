@@ -1,0 +1,40 @@
+[2026-11-29 03:28:23] AppID 1422450 adding PID 435252 as a tracked process
+[2026-11-29 03:28:23] AppID 1422450 adding PID 435253 as a tracked process
+[2026-11-29 03:28:23] AppID 1422450 adding PID 435254 as a tracked process
+[2026-11-29 03:28:23] AppID 1422450 adding PID 435336 as a tracked process
+[2026-11-29 03:28:23] AppID 1422450 adding PID 435337 as a tracked process
+[2026-11-29 03:28:23] AppID 1422450 adding PID 435338 as a tracked process
+[2026-11-29 03:28:23] AppID 1422450 adding PID 435339 as a tracked process
+[2026-11-29 03:28:23] AppID 1422450 adding PID 435342 as a tracked process
+[2026-11-29 03:28:23] AppID 1422450 adding PID 435344 as a tracked process
+[2026-11-29 03:28:23] AppID 1422450 adding PID 435347 as a tracked process
+[2026-11-29 03:28:23] AppID 1422450 adding PID 435357 as a tracked process
+[2026-11-29 03:28:24] AppID 1422450 no longer tracking PID 435339, exit code -1
+[2026-11-29 03:28:24] AppID 1422450 no longer tracking PID 435337, exit code -1
+[2026-11-29 03:28:24] AppID 1422450 no longer tracking PID 435254, exit code -1
+[2026-11-29 03:28:24] AppID 1422450 adding PID 435363 as a tracked process
+[2026-11-29 03:28:24] AppID 1422450 adding PID 435370 as a tracked process
+[2026-11-29 03:28:24] AppID 1422450 adding PID 435403 as a tracked process
+[2026-11-29 03:28:24] AppID 1422450 adding PID 435412 as a tracked process
+[2026-11-29 03:28:24] AppID 1422450 no longer tracking PID 435342, exit code -1
+[2026-11-29 03:28:24] AppID 1422450 adding PID 435414 as a tracked process
+[2026-11-29 03:28:24] SSGL: InternalUpdateClientGame indicates change to games list
+[2026-11-29 03:28:24] AppID 1422450 adding PID 435420 as a tracked process
+[2026-11-29 03:28:26] SSGL: InternalUpdateClientGame indicates change to games list
+[2026-11-29 03:28:28] SSGL: persona (player)
+[2026-11-29 03:28:42] AppID 1422450 no longer tracking PID 435414, exit code -1
+[2026-11-29 03:28:42] AppID 1422450 no longer tracking PID 435412, exit code -1
+[2026-11-29 03:28:42] AppID 1422450 no longer tracking PID 435403, exit code -1
+[2026-11-29 03:28:42] AppID 1422450 no longer tracking PID 435370, exit code -1
+[2026-11-29 03:28:42] AppID 1422450 no longer tracking PID 435363, exit code -1
+[2026-11-29 03:28:42] AppID 1422450 no longer tracking PID 435357, exit code -1
+[2026-11-29 03:28:42] AppID 1422450 no longer tracking PID 435347, exit code -1
+[2026-11-29 03:28:42] AppID 1422450 no longer tracking PID 435344, exit code -1
+[2026-11-29 03:28:42] AppID 1422450 no longer tracking PID 435338, exit code -1
+[2026-11-29 03:28:42] AppID 1422450 no longer tracking PID 435336, exit code -1
+[2026-11-29 03:28:42] AppID 1422450 no longer tracking PID 435253, exit code -1
+[2026-11-29 03:28:42] AppID 1422450 no longer tracking PID 435252, exit code -1
+[2026-11-29 03:28:42] AppID 1422450 no longer tracking PID 435251, exit code -1
+[2026-11-29 03:28:42] AppID 1422450 no longer tracking PID 435420, exit code -1
+[2026-11-29 03:28:42] AppID 1422450 no longer tracking PID 435247, exit code 0
+[2026-11-29 03:28:42] Remove 1422450 from running list

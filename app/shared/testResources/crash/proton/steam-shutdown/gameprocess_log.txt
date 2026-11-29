@@ -1,0 +1,40 @@
+[2026-11-29 02:32:16] AppID 1422450 adding PID 401144 as a tracked process
+[2026-11-29 02:32:16] AppID 1422450 adding PID 401145 as a tracked process
+[2026-11-29 02:32:16] AppID 1422450 adding PID 401148 as a tracked process
+[2026-11-29 02:32:16] AppID 1422450 adding PID 401150 as a tracked process
+[2026-11-29 02:32:16] AppID 1422450 adding PID 401153 as a tracked process
+[2026-11-29 02:32:16] AppID 1422450 adding PID 401163 as a tracked process
+[2026-11-29 02:32:16] AppID 1422450 no longer tracking PID 401145, exit code -1
+[2026-11-29 02:32:16] AppID 1422450 no longer tracking PID 401143, exit code -1
+[2026-11-29 02:32:16] AppID 1422450 no longer tracking PID 401059, exit code -1
+[2026-11-29 02:32:16] AppID 1422450 adding PID 401169 as a tracked process
+[2026-11-29 02:32:16] AppID 1422450 adding PID 401176 as a tracked process
+[2026-11-29 02:32:16] AppID 1422450 adding PID 401209 as a tracked process
+[2026-11-29 02:32:16] AppID 1422450 adding PID 401218 as a tracked process
+[2026-11-29 02:32:16] AppID 1422450 no longer tracking PID 401148, exit code -1
+[2026-11-29 02:32:16] SSGL: InternalUpdateClientGame indicates change to games list
+[2026-11-29 02:32:16] AppID 1422450 adding PID 401220 as a tracked process
+[2026-11-29 02:32:16] AppID 1422450 adding PID 401226 as a tracked process
+[2026-11-29 02:32:18] SSGL: InternalUpdateClientGame indicates change to games list
+[2026-11-29 02:32:20] SSGL: persona (player)
+[2026-11-29 02:32:24] SSGL: Game server change [1422450]
+[2026-11-29 02:32:34] AppID 1422450 no longer tracking PID 401220, exit code -1
+[2026-11-29 02:32:34] AppID 1422450 no longer tracking PID 401218, exit code -1
+[2026-11-29 02:32:34] AppID 1422450 no longer tracking PID 401209, exit code -1
+[2026-11-29 02:32:34] AppID 1422450 no longer tracking PID 401169, exit code -1
+[2026-11-29 02:32:34] AppID 1422450 no longer tracking PID 401163, exit code -1
+[2026-11-29 02:32:34] AppID 1422450 no longer tracking PID 401153, exit code -1
+[2026-11-29 02:32:34] AppID 1422450 no longer tracking PID 401150, exit code -1
+[2026-11-29 02:32:34] AppID 1422450 no longer tracking PID 401144, exit code -1
+[2026-11-29 02:32:34] AppID 1422450 no longer tracking PID 401142, exit code -1
+[2026-11-29 02:32:34] AppID 1422450 no longer tracking PID 401058, exit code -1
+[2026-11-29 02:32:34] AppID 1422450 no longer tracking PID 401057, exit code -1
+[2026-11-29 02:32:34] AppID 1422450 no longer tracking PID 401056, exit code -1
+[2026-11-29 02:32:36] AppID 1422450 no longer tracking PID 401226, exit code -1
+[2026-11-29 02:32:36] AppID 1422450 no longer tracking PID 401176, exit code -1
+[2026-11-29 02:32:36] AppID 1422450 no longer tracking PID 401052, exit code 143
+[2026-11-29 02:32:36] Remove 1422450 from running list
+
+
+[2026-11-29 02:33:06] Client version: 1794536281
+[2026-11-29 02:33:06] SSGL: UI mode (0->7)

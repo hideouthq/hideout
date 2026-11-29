@@ -1,0 +1,56 @@
+error
+
+AbortMessage({FATAL ERROR: VPK directory for 'S:\steamapps\common\Deadlock\game\citadel\addons\pak11.vpk' corrupt
+})
+Uptime( 11.237764 )
+Total frames( 18446744073709551615 )
+Current Map: '(unknown)'
+Addons: 
+
+SpawnCount: 0
+Command Line: "deadlock.exe" -steam -console -condebug -novid
+Launch path: S:\steamapps\common\Deadlock\game\bin\win64\deadlock.exe
+Build: 10973 (revision 11282490)
+OS: Windows 10 Pro (Build: 19045) (UBR: 5796) (Administrator User)
+OS type: Windows 10 (17)
+Windows Game DVR: not enabled
+Windows Game Mode: not active
+App UI Language: english, convar english
+Windows user default LCID: 0x0409
+Misc: rate 786432 update 0 latency -1 msec
+Net: Not Connected
+Time: Sun Nov 29 01:46:12 2026
+Engine thread pool: 23 thread(s)
+
+g_pRenderDeviceMgr is NULL. Driver data unavailable
+Current commit charge: 76.11 MiB
+Peak commit charge: 76.11 MiB
+
+System Memory:
+Memory load: 44%
+Total physical memory: 31251.77 MiB
+Free physical memory: 17324.80 MiB
+Total page file: 39443.77 MiB
+Free page file: 17324.80 MiB
+
+Startup HasInsufficientPagefile() detection: false
+Startup HasLowAvailableVirtualMemory() detection: false
+
+(convars omitted)
+
+Console History (reversed)
+
+12(0.132849):  FATAL ERROR: VPK directory for 'S:\steamapps\common\Deadlock\game\citadel\addons\pak11.vpk' corrupt
+11(0.132721):  Sending Steam API content notification
+10(0.132712):  Calling Steam to write a minidump for the assert
+9(0.131552):  C:\buildworker\citadel_rel_win64\build\src\filesystem\basefilesystem.cpp (6414) : Assertion Failed in function CBaseFileSystem::MarkContentCorrupt():
+Content being marked corrupt.  bMissingFilesOnly = false, pFile specified as 'S:\steamapps\common\Deadlock\game\citadel\addons\pak11.vpk', reason: 'NULL'
+8(0.131492):  WARNING: File might be corrupt or missing - 'S:\steamapps\common\Deadlock\game\citadel\addons\pak11.vpk'
+7(0.128021):  Visibility enabled.
+6(0.044997):  CSteam3Client::Activate succeeded.  SteamID is [U:1:0] (76561190000000000), AppID is 1422450
+5(0.044955):  InitSteamLogin: SteamAPI_SetBreakpadAppID: 1422450
+4(0.044953):  ResetBreakpadAppId: Universe is 1 (k_EUniversePublic)
+3(0.044941):  SteamAPI_Init succeeded.  SteamID is [U:1:0] (76561190000000000), AppID is 1422450
+2(0.014615):  InitSteamLogin: Initializing breakpad.
+1(0.014608):  Steam AppId(1422450)
+

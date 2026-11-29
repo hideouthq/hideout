@@ -1,0 +1,175 @@
+{
+ "file": "deadlock_2026_1129_020657_0_error.mdmp",
+ "bytes": 308963,
+ "streams": [
+  {
+   "type": 7,
+   "name": "SystemInfo",
+   "size": 56
+  },
+  {
+   "type": 3,
+   "name": "ThreadList",
+   "size": 3892
+  },
+  {
+   "type": 24,
+   "name": "ThreadNames",
+   "size": 976
+  },
+  {
+   "type": 4,
+   "name": "ModuleList",
+   "size": 13720
+  },
+  {
+   "type": 65520,
+   "name": "0xfff0",
+   "size": 11452
+  },
+  {
+   "type": 5,
+   "name": "MemoryList",
+   "size": 2596
+  },
+  {
+   "type": 15,
+   "name": "MiscInfo",
+   "size": 24
+  },
+  {
+   "type": 6,
+   "name": "Exception",
+   "size": 168
+  },
+  {
+   "type": 10,
+   "name": "CommentA",
+   "size": 14504
+  },
+  {
+   "type": 0,
+   "name": "0x0",
+   "size": 0
+  },
+  {
+   "type": 0,
+   "name": "0x0",
+   "size": 0
+  },
+  {
+   "type": 0,
+   "name": "0x0",
+   "size": 0
+  }
+ ],
+ "exception": {
+  "thread": 316,
+  "code": "0x80000003",
+  "meaning": "EXCEPTION_BREAKPOINT",
+  "address": "0x6FFFFFBFD927",
+  "params": [],
+  "module": "kernelbase.dll+0xD927"
+ },
+ "modules": 127,
+ "thread_names": [
+  "MainThrd",
+  "GlobPool/P0",
+  "GlobPool/P1",
+  "GlobPool/P2",
+  "GlobPool/P3",
+  "GlobPool/P4",
+  "GlobPool/P5",
+  "GlobPool/P6",
+  "GlobPool/E7",
+  "GlobPool/E8",
+  "GlobPool/E9",
+  "GlobPool/E10",
+  "GlobPool/E11",
+  "GlobPool/E12",
+  "GlobPool/E13",
+  "GlobPool/E14",
+  "GlobPool/E15",
+  "GlobPool/E16",
+  "GlobPool/E17",
+  "GlobPool/E18",
+  "GlobPool/E19",
+  "GlobPool/E20",
+  "GlobPool/E21",
+  "GlobPool/E22",
+  "DeviceHotplugThread",
+  "wine_sechost_device_notify",
+  "",
+  "AsyncIOService/0",
+  "AsyncIOService/1",
+  "AsyncIOService/2",
+  "AsyncTextureHookup/0",
+  "dxvk-submit",
+  "dxvk-queue",
+  "dxvk-cs",
+  "",
+  "Async Shader Compile/P0",
+  "Async Shader Compile/P1",
+  "Async Shader Compile/P2",
+  "Async Shader Compile/P3",
+  "Async Shader Compile/P4",
+  "Async Shader Compile/P5",
+  "Async Shader Compile/P6",
+  "D3D11RenderThread",
+  "wine_rpcrt4_server",
+  "dxvk-shader-l",
+  "dxvk-shader-l",
+  "dxvk-shader-l",
+  "dxvk-shader-l",
+  "dxvk-shader-l",
+  "dxvk-shader-l",
+  "dxvk-shader-n",
+  "dxvk-shader-n",
+  "dxvk-shader-n",
+  "dxvk-shader-n",
+  "dxvk-shader-n",
+  "dxvk-shader-n",
+  "dxvk-shader-n",
+  "dxvk-shader-n",
+  "dxvk-shader-n",
+  "dxvk-shader-n",
+  "dxvk-shader-h",
+  "dxvk-shader-h",
+  "dxvk-shader-h",
+  "dxvk-shader-h",
+  "dxvk-shader-h",
+  "dxvk-shader-h",
+  "dxvk-shader-h",
+  "dxvk-shader-h",
+  "dxvk-frame",
+  "",
+  "",
+  "",
+  "CSteamAudioReverbSimulator",
+  "CSteamAudioPartitioner",
+  "",
+  "SDLWASAPIMgmt",
+  "wine_mmdevapi_notification",
+  "audio_client_main",
+  "SDLAudioP15",
+  "Panorama Image Decode",
+  "SaveJob/0"
+ ],
+ "misc": {
+  "size": 24,
+  "flags": "0x1",
+  "process_create_time": 0,
+  "user_time": 0,
+  "kernel_time": 0
+ },
+ "paths_in_memory": [
+  "S:\\steamapps\\common\\Deadlock\\game\\citadel\\addons\\bin\\",
+  "S:\\steamapps\\common\\Deadlock\\game\\citadel\\addons\\bin\\win64\\",
+  "S:\\steamapps\\common\\Deadlock\\game\\citadel\\addons\\pak11.vpk",
+  "materials/glass/shatterglass.vmat_c",
+  "models/match_intro/hero_reveal_card/hero_reveal_card.vmdl_c",
+  "particles/impact_fx/impact_spray_large.vpcf_c",
+  "scripts/ai_lod.vdata_c",
+  "scripts/periodic_resource_definitions.vdata_c"
+ ]
+}

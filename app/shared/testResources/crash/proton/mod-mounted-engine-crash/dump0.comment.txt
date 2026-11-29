@@ -1,0 +1,177 @@
+Crash
+Uptime( 42.357943 )
+Total frames( 5304 )
+Curtime( 24.071245 )
+Realtime( 23.254499 )
+Current Map: 'new_player_basics'
+Addons: 
+VPK overrides: 
+SpawnCount: 3
+Command Line: "deadlock.exe" -steam -console -condebug -novid
+Launch path: S:\steamapps\common\Deadlock\game\bin\win64\deadlock.exe
+Build: 10973 (revision 11282490)
+OS: Windows 10 Pro (Build: 19045) (UBR: 5796) (Administrator User)
+OS type: Windows 10 (17)
+Windows Game DVR: not enabled
+Windows Game Mode: not active
+App UI Language: english, convar english, localization english_US
+Windows user default LCID: 0x0409
+Misc: rate 786432 update 128 latency 0 msec
+Net: 127.0.0.1:27015
+Time: Sun Nov 29 02:24:57 2026
+Engine thread pool: 23 thread(s)
+
+Render system:  DX11
+Driver Name:  Intel(R) Arc(tm) Pro B50 Graphics (BMG G21)
+Driver Version: 32767.65535.65535.65535
+VendorId / DeviceId:  0x8086 / 0xe212
+SubSystem / Rev:  0x0 / 0x0
+DXLevel:  111
+Texture memory:  17,095,979,008
+GPU memory (use / budget): 4,835,493,376 / 15,216,934,912
+Vid:  Exclusive Fullscreen, render at 3440 x 1440, display at 1920 x 1080, refresh rate 0.00Hz (60Hz desktop)
+Version:20, cpu_level:2, mem_level:2, gpu_mem_level:3, gpu_level:0, knowndevice:0, 
+defaultres:3440, defaultresheight:1440, refreshrate_numerator:0, refreshrate_denominator:0, 
+fullscreen:1, coop_fullscreen:0, nowindowborder:1, mat_vsync:0, fullscreen_min_on_focus_loss:1, 
+high_dpi:0, r_citadel_ssao_quality:0, r_effects_bloom:false, r_post_bloom:false, 
+r_citadel_antialiasing:0, r_citadel_upscaling:0, r_citadel_dlss_settings_mode:0, 
+r_dlss_preset:6, r_depth_of_field:false, r_arealights:false, r_texture_stream_mip_bias:2, 
+r_dashboard_render_quality:0, shaderquality:0, recommendedheight:720, r_citadel_fog_quality:0, 
+r_citadel_motion_blur:0, r_citadel_shadow_quality:0, mat_viewportscale:0.666667, 
+Current commit charge: 5119.53 MiB
+Peak commit charge: 5119.53 MiB
+
+System Memory:
+Memory load: 53%
+Total physical memory: 31251.77 MiB
+Free physical memory: 14452.13 MiB
+Total page file: 39443.77 MiB
+Free page file: 14452.13 MiB
+
+Startup HasInsufficientPagefile() detection: false
+Startup HasLowAvailableVirtualMemory() detection: false
+
+(convars omitted)
+
+Console History (reversed)
+
+4403(40.930054):  Waited 2.4ms for SteamNetworkingSockets lock [GetSessionConnectionInfo]
+4402(38.984671):  prop_physics([16873): MarkInterpolationLatchFlagsDirty:  C_BaseEntity::IsLatchedPermissible() == false
+4401(38.984670):  prop_physics([16873): MarkInterpolationLatchFlagsDirty:  C_BaseEntity::IsLatchedPermissible() == false
+4400(38.984667):  prop_physics([16873): MarkInterpolationLatchFlagsDirty:  C_BaseEntity::IsLatchedPermissible() == false
+4399(38.984662):  prop_physics([16873): MarkInterpolationLatchFlagsDirty:  C_BaseEntity::IsLatchedPermissible() == false
+4398(38.984660):  prop_physics([16873): MarkInterpolationLatchFlagsDirty:  C_BaseEntity::IsLatchedPermissible() == false
+4397(38.984640):  prop_physics([16872): MarkInterpolationLatchFlagsDirty:  C_BaseEntity::IsLatchedPermissible() == false
+4396(38.984638):  prop_physics([16872): MarkInterpolationLatchFlagsDirty:  C_BaseEntity::IsLatchedPermissible() == false
+4395(38.984635):  prop_physics([16872): MarkInterpolationLatchFlagsDirty:  C_BaseEntity::IsLatchedPermissible() == false
+4394(38.984619):  prop_physics([16872): MarkInterpolationLatchFlagsDirty:  C_BaseEntity::IsLatchedPermissible() == false
+4393(38.984600):  prop_physics([16872): MarkInterpolationLatchFlagsDirty:  C_BaseEntity::IsLatchedPermissible() == false
+4392(32.477831):  Waited 2.6ms for SteamNetworkingSockets lock [GetSessionConnectionInfo]
+4391(30.296950):  Resizing VBPool from 16.78 MB -> 33.55 MB
+4390(30.216047):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4389(30.192035):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4388(30.183981):  Resizing IBPool from 134.22 MB -> 268.44 MB
+4387(30.100063):  GC Connection established for server version 6883
+4386(30.100049):  CMsgClientWelcome subscribed: 0 up-to-date, 0 out-of-date
+4385(30.100042):  Received server welcome from GC.
+4384(30.100017):  Recv msg 4005 (k_EMsgGCServerWelcome), 72 bytes
+4383(29.748645):  Resizing VBPool from 8.39 MB -> 16.78 MB
+4382(29.709516):  Resizing IBPool from 67.11 MB -> 134.22 MB
+4381(29.579684):  Failed loading resource "models/heroes_wip/haze/materials/haze_hair_metal_png_9f036fd4.vtex_c" (ERROR_FILEOPEN: File not found)
+4380(29.302336):  Resizing IBPool from 33.55 MB -> 67.11 MB
+4379(29.003541):  Failed loading resource "models/heroes_wip/inferno/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4378(28.923382):  Failed loading resource "models/heroes_staging/hornet_v3/clips/ui_crow_02_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4377(28.923379):  Failed loading resource "models/heroes_staging/hornet_v3/clips/ui_crow_01_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4376(28.923375):  Failed loading resource "models/heroes_staging/hornet_v3/clips/ui_crow_04_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4375(28.923314):  Failed loading resource "models/heroes_staging/hornet_v3/clips/ui_crow_06_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4374(28.917778):  Failed loading resource "models/heroes_staging/hornet_v3/clips/ui_crow_03_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4373(28.917775):  Failed loading resource "models/heroes_staging/hornet_v3/clips/ui_crow_07_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4372(28.917753):  Failed loading resource "models/heroes_staging/hornet_v3/clips/ui_crow_05_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4371(28.850341):  Model models/heroes_wip/wraith/wraith_fx.vmdl: Attempted to attach attachment muzzle_fx to an unknown bone muzzle_fx!
+4370(28.591742):  Failed loading resource "models/heroes_staging/hornet_v3/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4369(28.421766):  Failed loading resource "models/heroes_wip/wraith/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4368(28.370362):  Failed loading resource "models/heroes_staging/ghost/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4367(28.336329):  Failed loading resource "models/heroes_staging/gigawatt_prisoner/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4366(28.301506):  Failed loading resource "models/heroes_staging/gigawatt_prisoner/clips/item_crouch_idle.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4365(28.270049):  Failed loading resource "models/heroes_wip/haze/haze.vmdl_c" (ERROR_FILEOPEN: File not found)
+4364(28.164264):  Failed loading resource "models/heroes_wip/mcginnis/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4363(28.039759):  Failed loading resource "models/heroes_staging/kelvin_v2/clip/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4362(27.963758):  Failed loading resource "models/heroes_staging/chrono/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4361(27.849177):  Failed loading resource "models/heroes_wip/dynamo/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4360(27.769007):  Failed loading resource "models/heroes_staging/haze/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4359(27.625723):  Failed loading resource "models/heroes_wip/abrams/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4358(27.428948):  Failed loading resource "models/heroes_wip/viscous/viscous_tourist_shape.vmdl_c" (ERROR_FILEOPEN: File not found)
+4357(27.428176):  Failed loading resource "models/heroes_staging/digger/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4356(27.327295):  Failed loading resource "models/heroes_staging/nano/nano_v2/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4355(27.262647):  Failed loading resource "particles/debug.vpcf_c" (ERROR_FILEOPEN: File not found)
+4354(27.205767):  Failed loading resource "models/heroes_staging/bebop/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4353(27.170557):  Failed loading resource "models/heroes_staging/tengu/tengu_v2/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4352(26.973708):  Failed loading resource "models/heroes_staging/warden/clip/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4351(26.831659):  Creating Bone Masks for Skeleton: Couldn't find bone (leg_IKTARGET_R) in skeleton(models/heroes_wip/ratking/ratking.vnmskel) while serializing bone mask (FullBody)
+4350(26.831640):  Creating Bone Masks for Skeleton: Couldn't find bone (leg_IKTARGET_L) in skeleton(models/heroes_wip/ratking/ratking.vnmskel) while serializing bone mask (FullBody)
+4349(26.797420):  Failed loading resource "models/heroes_wip/vampirebat/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4348(26.596744):  Failed loading resource "models/heroes_wip/drifter/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4347(26.513846):  Failed loading resource "models/heroes_wip/bookworm/clips/ui_dragon_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4346(26.437080):  Failed loading resource "models/heroes_wip/bookworm/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4345(26.364598):  Failed loading resource "models/heroes_staging/synth/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4344(26.296408):  Failed loading resource "models/heroes_wip/necro/gravestone/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4343(26.193745):  Failed loading resource "models/heroes_wip/priest/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4342(26.148245):  Failed loading resource "models/heroes_wip/necro/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4341(26.088374):  Failed loading resource "models/heroes_wip/frank/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4340(26.086041):  Failed loading resource "models/heroes_wip/fencer/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4339(26.062692):  Failed loading resource "models/heroes_wip/punkgoat/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4338(26.002599):  Failed loading resource "models/heroes_wip/necro/hand/clips/ui_hero_reveal_1.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4337(26.002352):  Failed loading resource "models/heroes_wip/necro/hand/clips/ui_hero_reveal_2.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4336(26.002333):  Failed loading resource "models/heroes_wip/necro/hand/clips/ui_hero_reveal_3.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4335(25.963973):  Failed loading resource "models/heroes_wip/doorman_v2/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4334(25.706409):  Failed loading resource "models/heroes_wip/werewolf/transform/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4333(25.551694):  Failed loading resource "models/heroes_wip/werewolf/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4332(25.505605):  Failed loading resource "models/heroes_wip/unicorn/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4331(25.418040):  Failed loading resource "models/heroes_wip/familiar/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4330(25.167144):  Failed loading resource "models/heroes_wip/artist/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4329(25.124477):  Failed loading resource "models/heroes_wip/chessmaster/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4328(20.886074):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.062 - teleporting
+4327(20.859715):  Camera Pose Node "near_01" has a noticeable height overshoot vs the standing pivot ( -1.284005 ), which can result in bad game feel. Zeroing.
+ Camera Pose Node "near_02" has a noticeable height overshoot vs the standing pivot ( 6.419996 ), which can result in bad game feel. Zeroing.
+ VMDL Camera Pose Success! "models/heroes_wip/lash/lash.vmdl" has loaded camera poses from vmdl:  "near_" Poses: 3, "far_" Poses: 3 ,"gunaim_" Poses:  3
+4326(20.859028):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.250 - teleporting
+4325(20.838727):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4324(20.830297):  hero_lash respawned
+4323(20.828189):  hero_lash respawned
+4322(20.826199):  Loaded hero 45/hero_lash
+4321(20.822545):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4320(20.809486):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4319(20.791743):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4318(20.775619):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4317(20.757319):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4316(20.745058):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4315(20.726075):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4314(20.706968):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4313(20.688465):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4312(20.672640):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4311(20.661309):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4310(20.647521):  Failed loading resource "models/heroes_staging/lash_v2/clips/ui_hero_reveal.vnmclip_c" (ERROR_FILEOPEN: File not found)
+4309(20.645439):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4308(20.626548):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4307(20.604686):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4306(20.592818):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4305(20.574704):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4304(20.568120):  CGameParticleManager::SetParticleControlEnt: Unable to lookup attachment "ability_apply" on model "" for entity "player"
+4303(20.557340):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4302(20.539316):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4301(20.523903):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4300(20.505871):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4299(20.494907):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4298(20.475458):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4297(20.459336):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4296(20.442476):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4295(20.422703):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4294(20.404450):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4293(20.386836):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4292(20.370369):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4291(20.355542):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4290(20.337216):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4289(20.323946):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4288(20.306202):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4287(20.289490):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+4286(20.273798):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting

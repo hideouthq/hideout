@@ -1,0 +1,40 @@
+[2026-11-24 16:39:25] SSGL: Game server change [1422450]
+[2026-11-24 16:39:48] SSGL: Game server change [1422450]
+[2026-11-24 16:39:51] AppID 1422450 no longer tracking PID 7852, exit code 0
+[2026-11-24 16:39:51] Remove 1422450 from running list
+
+
+[2026-11-29 03:08:23] Client version: 1794536281
+[2026-11-29 03:08:23] SSGL: UI mode (0->7)
+[2026-11-29 03:24:23] AppID 1422450 adding PID 12856 as a tracked process ""C:\Program Files (x86)\Steam\steamapps\common\Deadlock\game\bin\win64\deadlock.exe" -steam -console -condebug -novid"
+[2026-11-29 03:24:23] SSGL: InternalUpdateClientGame indicates change to games list
+[2026-11-29 03:24:24] SSGL: change [1422450] LCT 1964828907->0
+[2026-11-29 03:24:27] SSGL: InternalUpdateClientGame indicates change to games list
+[2026-11-29 03:24:37] SSGL: persona (player)
+[2026-11-29 03:24:45] SSGL: Game server change [1422450]
+[2026-11-29 03:27:41] AppID 1422450 no longer tracking PID 12856, exit code -1
+[2026-11-29 03:27:41] Remove 1422450 from running list
+[2026-11-29 03:40:20] AppID 1422450 adding PID 7588 as a tracked process ""C:\Program Files (x86)\Steam\steamapps\common\Deadlock\game\bin\win64\deadlock.exe" -steam -console -condebug -novid"
+[2026-11-29 03:40:20] SSGL: InternalUpdateClientGame indicates change to games list
+[2026-11-29 03:40:21] SSGL: change [1422450] LCT 82->0
+[2026-11-29 03:40:22] SSGL: InternalUpdateClientGame indicates change to games list
+[2026-11-29 03:40:22] AppID 1422450 adding PID 11492 as a tracked process "C:\Program Files (x86)\Steam\steamerrorreporter64.exe -pid=7588"
+[2026-11-29 04:10:50] AppID 1422450 no longer tracking PID 11492, exit code 0
+[2026-11-29 04:10:50] AppID 1422450 no longer tracking PID 7588, exit code 1
+[2026-11-29 04:10:50] Remove 1422450 from running list
+[2026-11-29 04:12:28] AppID 1422450 adding PID 8020 as a tracked process ""C:\Program Files (x86)\Steam\steamapps\common\Deadlock\game\bin\win64\deadlock.exe" -steam -console -condebug -novid"
+[2026-11-29 04:12:28] SSGL: InternalUpdateClientGame indicates change to games list
+[2026-11-29 04:12:29] SSGL: change [1422450] LCT 1964828907->0
+[2026-11-29 04:12:30] SSGL: InternalUpdateClientGame indicates change to games list
+[2026-11-29 04:12:33] SSGL: persona (player)
+[2026-11-29 04:13:03] AppID 1422450 no longer tracking PID 8020, exit code 1
+[2026-11-29 04:13:03] Remove 1422450 from running list
+[2026-11-29 04:13:51] AppID 1422450 adding PID 3696 as a tracked process ""C:\Program Files (x86)\Steam\steamapps\common\Deadlock\game\bin\win64\deadlock.exe" -steam -console -condebug -novid"
+[2026-11-29 04:13:51] SSGL: InternalUpdateClientGame indicates change to games list
+[2026-11-29 04:13:52] SSGL: change [1422450] LCT 1964828907->0
+[2026-11-29 04:13:53] SSGL: InternalUpdateClientGame indicates change to games list
+[2026-11-29 04:13:55] SSGL: persona (player)
+[2026-11-29 04:13:56] AppID 1422450 adding PID 1592 as a tracked process "C:\Program Files (x86)\Steam\steamerrorreporter64.exe -pid=3696"
+[2026-11-29 04:14:27] AppID 1422450 no longer tracking PID 1592, exit code 0
+[2026-11-29 04:14:27] AppID 1422450 no longer tracking PID 3696, exit code 1
+[2026-11-29 04:14:27] Remove 1422450 from running list

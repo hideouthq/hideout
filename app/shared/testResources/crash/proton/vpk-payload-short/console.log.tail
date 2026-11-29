@@ -1,0 +1,75 @@
+11/29 01:50:27 [RenderSystem] Determined driver version for graphics adapter 0 [output 0] '': 32767.65535.65535.65535
+11/29 01:50:27 [RenderSystem] Creating render device for graphics adapter 0 'Intel(R) Arc(tm) Pro B50 Graphics (BMG G21)' [VendorId 0x8086 / DeviceId 0xE212]: 32767.65535.65535.65535
+11/29 01:50:27 [RenderSystem] Loaded video settings config from 'cfg\video.txt'
+11/29 01:50:28 [RenderSystem] Successfully created dx11 swap chain [    Discard |    NoTear]
+11/29 01:50:28 Pagefile: estimated 1mb CPU 14384mb GPU needed, 20193mb pagefile free
+11/29 01:50:28 [Filesystem] ---------------
+11/29 01:50:28 [Filesystem] Path ID:             File Path:
+11/29 01:50:28 [Filesystem] CONTENT              "S:\steamapps\common\Deadlock\content\citadel\addons\" 
+11/29 01:50:28 [Filesystem] CONTENT              "S:\steamapps\common\Deadlock\content\citadel\" 
+11/29 01:50:28 [Filesystem] CONTENT              "S:\steamapps\common\Deadlock\content\core\" 
+11/29 01:50:28 [Filesystem] CONTENTROOT          "S:\steamapps\common\Deadlock\content\" 
+11/29 01:50:28 [Filesystem] DEFAULT_WRITE_PATH   "S:\steamapps\common\Deadlock\game\citadel\pak01.vpk" (vpk) S:\steamapps\common\Deadlock\game\citadel\pak01.vpk
+11/29 01:50:28 [Filesystem] DEFAULT_WRITE_PATH   "S:\steamapps\common\Deadlock\game\citadel\" 
+11/29 01:50:28 [Filesystem] EXECUTABLE_PATH      "S:\steamapps\common\Deadlock\game\bin\win64\" 
+11/29 01:50:28 [Filesystem] EXECUTABLE_PATH      "S:\steamapps\common\Deadlock\game\bin\" 
+11/29 01:50:28 [Filesystem] GAME                 "S:\steamapps\common\Deadlock\game\citadel\addons\pak11.vpk" (vpk) S:\steamapps\common\Deadlock\game\citadel\addons\pak11.vpk
+11/29 01:50:28 [Filesystem] GAME                 "S:\steamapps\common\Deadlock\game\citadel\pak01.vpk" (vpk) S:\steamapps\common\Deadlock\game\citadel\pak01.vpk
+11/29 01:50:28 [Filesystem] GAME                 "S:\steamapps\common\Deadlock\game\core\pak01.vpk" (vpk) S:\steamapps\common\Deadlock\game\core\pak01.vpk
+11/29 01:50:28 [Filesystem] GAME                 "S:\steamapps\common\Deadlock\game\citadel\shaders_pc.vpk" (vpk) S:\steamapps\common\Deadlock\game\citadel\shaders_pc.vpk
+11/29 01:50:28 [Filesystem] GAME                 "S:\steamapps\common\Deadlock\game\core\shaders_pc.vpk" (vpk) S:\steamapps\common\Deadlock\game\core\shaders_pc.vpk
+11/29 01:50:28 [Filesystem] GAME                 "S:\steamapps\common\Deadlock\game\citadel\addons\" 
+11/29 01:50:28 [Filesystem] GAME                 "S:\steamapps\common\Deadlock\game\citadel\" 
+11/29 01:50:28 [Filesystem] GAME                 "S:\steamapps\common\Deadlock\game\core\" 
+11/29 01:50:28 [Filesystem] GAMEBIN              "S:\steamapps\common\Deadlock\game\citadel\addons\bin\win64\" 
+11/29 01:50:28 [Filesystem] GAMEBIN              "S:\steamapps\common\Deadlock\game\citadel\addons\bin\" 
+11/29 01:50:28 [Filesystem] GAMEBIN              "S:\steamapps\common\Deadlock\game\citadel\bin\win64\" 
+11/29 01:50:28 [Filesystem] GAMEBIN              "S:\steamapps\common\Deadlock\game\citadel\bin\" 
+11/29 01:50:28 [Filesystem] GAMEBIN              "S:\steamapps\common\Deadlock\game\core\bin\win64\" 
+11/29 01:50:28 [Filesystem] GAMEBIN              "S:\steamapps\common\Deadlock\game\core\bin\" 
+11/29 01:50:28 [Filesystem] GAMEROOT             "S:\steamapps\common\Deadlock\game\" 
+11/29 01:50:28 [Filesystem] MOD                  "S:\steamapps\common\Deadlock\game\citadel\pak01.vpk" (vpk) S:\steamapps\common\Deadlock\game\citadel\pak01.vpk
+11/29 01:50:28 [Filesystem] MOD                  "S:\steamapps\common\Deadlock\game\citadel\" 
+11/29 01:50:28 [Filesystem] PLATFORM             "S:\steamapps\common\Deadlock\game\core\pak01.vpk" (vpk) S:\steamapps\common\Deadlock\game\core\pak01.vpk
+11/29 01:50:28 [Filesystem] PLATFORM             "S:\steamapps\common\Deadlock\game\core\" 
+11/29 01:50:28 [Filesystem] SHADER_SOURCE        "S:\steamapps\common\Deadlock\src\shaders\citadel\addons\" 
+11/29 01:50:28 [Filesystem] SHADER_SOURCE        "S:\steamapps\common\Deadlock\src\shaders\citadel\" 
+11/29 01:50:28 [Filesystem] SHADER_SOURCE        "S:\steamapps\common\Deadlock\src\shaders\core\" 
+11/29 01:50:28 [Filesystem] SHADER_SOURCE_MOD    "S:\steamapps\common\Deadlock\src\shaders\citadel\addons\" 
+11/29 01:50:28 [Filesystem] SHADER_SOURCE_ROOT   "S:\steamapps\common\Deadlock\src\shaders\" 
+11/29 01:50:28 [Filesystem] USRLOCAL             "S:\userdata\0\1422450\local\" 
+11/29 01:50:28 [CommandLine] command line arguments:
+11/29 01:50:28 [CommandLine] -steam -console -condebug -novid
+11/29 01:50:28 [SteamNetSockets] Initialized low level socket/threading support.
+11/29 01:50:28 [SteamNetSockets] SDR RelayNetworkStatus:  avail=Attempting  config=Attempting  anyrelay=Not Attempted   (Attempt #1 to fetch config (only-if-cached) from https://api.steampowered.com/ISteamApps/GetSDRConfig/v1?appid=1422450)
+11/29 01:50:28 [SteamNetSockets] AuthStatus (steamid:76561190000000000):  Attempting  (Requesting cert)
+11/29 01:50:28 [SteamNetSockets] Pending ping measurement until network config is obtained.
+11/29 01:50:28 [SteamNetSockets] SDR RelayNetworkStatus:  avail=Attempting  config=Attempting  anyrelay=Waiting   (Attempt #1 to fetch config (only-if-cached) from https://api.steampowered.com/ISteamApps/GetSDRConfig/v1?appid=1422450)
+11/29 01:50:28 [Networking] Got ISteamNetworkingSockets user interfaces from standalone lib
+11/29 01:50:28 [Networking] Network System Initialized
+11/29 01:50:28 [SteamAudio] Initialized Embree v4.04.00.
+11/29 01:50:28 Physics Console Communications is not initialized
+11/29 01:50:28 [SoundSystem] Sound Initialization: Finish, Device Sampling Rate: 44100
+11/29 01:50:28 [IME] IME Error:Opening Registry Key failed (2)
+11/29 01:50:28 [Client] CClientSteamContext init ok, logged on = 1
+11/29 01:50:28 [Client] Event System loaded 94 events from file: vpk:S:/steamapps/common/Deadlock/game/core/pak01.vpk:resource/core.gameevents.
+11/29 01:50:28 [Client] street_brawl_state_changed overrides identical base gameevent in 'resource/game.gameevents'
+11/29 01:50:28 [Client] Event System loaded 106 events from file: vpk:S:/steamapps/common/Deadlock/game/citadel/pak01.vpk:resource/game.gameevents.
+11/29 01:50:28 Failed to load font file 'resource/HL2crosshairs.vfont'
+11/29 01:50:28 ReadSteamRemoteStorageFile( bufOut, "cfg/pending_replay_requests.lst" ) -> 0.000341 seconds
+11/29 01:50:29 [Networking] CEntitySystem::BuildEntityNetworking (parallel build of client) took 29.200 msecs for 915 out of 1000 classes
+11/29 01:50:29 ILocalize::AddFile() failed to load file "resource/localization/citadel_vdata/econ_items/econ_items_english.txt".
+11/29 01:50:29 [Server] Event System loaded 94 events from file: vpk:S:/steamapps/common/Deadlock/game/core/pak01.vpk:resource/core.gameevents.
+11/29 01:50:29 [Server] street_brawl_state_changed overrides identical base gameevent in 'resource/game.gameevents'
+11/29 01:50:29 [Server] Event System loaded 106 events from file: vpk:S:/steamapps/common/Deadlock/game/citadel/pak01.vpk:resource/game.gameevents.
+11/29 01:50:29 Local bot match: Init. -citadel_local_lobby='', -citadel_local_report_port=0
+11/29 01:50:29 [Networking] CEntitySystem::BuildEntityNetworking (parallel build of server) took 24.488 msecs for 897 out of 984 classes
+11/29 01:50:29 [STARTUP] {2.111} server module init ok
+11/29 01:50:29 [ResourceSystem] Failed loading resource "materials/glass/shatterglass.vmat_c" (ERROR_FILEOPEN: File not found)
+11/29 01:50:29 [ResourceSystem] Failed loading resource "scripts/periodic_resource_definitions.vdata_c" (ERROR_FILEOPEN: File not found)
+11/29 01:50:29 [ResourceSystem] Failed loading resource "econ/econ_items.itemdefs_c" (ERROR_FILEOPEN: File not found)
+11/29 01:50:29 FATAL ERROR: Error reading from loaded packed store "S:\steamapps\common\Deadlock\game\citadel\addons\pak11_dir.vpk"
+11/29 01:50:29 [ResourceSystem] Failed loading resource "scripts/ai_lod.vdata_c" (ERROR_FILEOPEN: File not found)
+11/29 01:50:29 [ResourceSystem] Failed loading resource "models/match_intro/hero_reveal_card/hero_reveal_card.vmdl_c" (ERROR_FILEOPEN: File not found)
+11/29 01:50:29 [ResourceSystem] Failed loading resource "particles/impact_fx/impact_spray_large.vpcf_c" (ERROR_FILEOPEN: File not found)
+11/29 01:50:39 ResetBreakpadAppId: Universe is 1 (k_EUniversePublic)

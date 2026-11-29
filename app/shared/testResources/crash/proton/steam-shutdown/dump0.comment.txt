@@ -1,0 +1,2 @@
+Assert( CefCrashReportingEnabled() ):../webhelper/html_chrome.cpp:622
+

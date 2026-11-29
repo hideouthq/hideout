@@ -1,0 +1,112 @@
+{
+ "scenario": "mod-vpk-tree-scrambled",
+ "note": "addons\\pakNN_dir.vpk = vpk-tree-scrambled",
+ "kind": "crash?",
+ "mod": "a VPK holding scripts/heroes.vdata_c with header intact and its 44-byte tree random",
+ "planted": [
+  "pak11_dir.vpk"
+ ],
+ "launch": null,
+ "signals": {
+  "main_exit_s": 19.09,
+  "exit_code": "0xFFFFFFFF",
+  "new_procs": [
+   "OpenConsole",
+   "WindowsTerminal",
+   "conhost",
+   "csc",
+   "cvtres",
+   "deadlock",
+   "powershell",
+   "sshd",
+   "steamerrorreporter64"
+  ],
+  "files_seen": [
+   [
+    1.85,
+    "C:\\program files (x86)\\steam\\logs\\gameprocess_log.txt",
+    216013
+   ],
+   [
+    2.77,
+    "C:\\program files (x86)\\steam\\logs\\gameprocess_log.txt",
+    216077
+   ],
+   [
+    4.05,
+    "C:\\program files (x86)\\steam\\logs\\gameprocess_log.txt",
+    216162
+   ],
+   [
+    4.37,
+    "C:\\program files (x86)\\steam\\dumps\\crash_deadlock.exe_20261129042047_1.dmp",
+    276770
+   ],
+   [
+    4.37,
+    "C:\\program files (x86)\\steam\\logs\\gameprocess_log.txt",
+    216302
+   ],
+   [
+    21.65,
+    "C:\\program files (x86)\\steam\\logs\\gameprocess_log.txt",
+    216515
+   ]
+  ],
+  "responding": [
+   [
+    1.85,
+    true
+   ]
+  ],
+  "events": [],
+  "gameprocess_log": [
+   "[2026-11-29 04:16:05] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 04:16:14] SSGL: persona (player)",
+   "[2026-11-29 04:16:19] SSGL: Game server change [1422450]",
+   "[2026-11-29 04:16:33] AppID 1422450 no longer tracking PID 9324, exit code -1",
+   "[2026-11-29 04:16:33] Remove 1422450 from running list",
+   "[2026-11-29 04:17:17] AppID 1422450 adding PID 6928 as a tracked process \"\"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Deadlock\\game\\bin\\win64\\deadlock.exe\" -steam -console -condebug -novid\"",
+   "[2026-11-29 04:17:17] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 04:17:18] SSGL: change [1422450] LCT 82->0",
+   "[2026-11-29 04:17:20] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 04:17:28] SSGL: persona (player)",
+   "[2026-11-29 04:17:33] SSGL: Game server change [1422450]",
+   "[2026-11-29 04:17:45] SSGL: Game server change [1422450]",
+   "[2026-11-29 04:17:48] AppID 1422450 no longer tracking PID 6928, exit code 0",
+   "[2026-11-29 04:17:48] Remove 1422450 from running list",
+   "[2026-11-29 04:18:44] AppID 1422450 adding PID 11676 as a tracked process \"\"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Deadlock\\game\\bin\\win64\\deadlock.exe\" -steam -console -condebug -novid\"",
+   "[2026-11-29 04:18:44] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 04:18:45] SSGL: change [1422450] LCT 1964828907->0",
+   "[2026-11-29 04:18:46] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 04:18:46] AppID 1422450 adding PID 13012 as a tracked process \"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe -pid=11676\"",
+   "[2026-11-29 04:19:14] AppID 1422450 no longer tracking PID 13012, exit code 0",
+   "[2026-11-29 04:19:14] AppID 1422450 no longer tracking PID 11676, exit code 1",
+   "[2026-11-29 04:19:14] Remove 1422450 from running list",
+   "[2026-11-29 04:20:44] AppID 1422450 adding PID 1116 as a tracked process \"\"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Deadlock\\game\\bin\\win64\\deadlock.exe\" -steam -console -condebug -novid\"",
+   "[2026-11-29 04:20:44] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 04:20:45] SSGL: change [1422450] LCT 1964828907->0",
+   "[2026-11-29 04:20:47] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 04:20:47] AppID 1422450 adding PID 1592 as a tracked process \"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe -pid=1116\"",
+   "[2026-11-29 04:21:04] AppID 1422450 no longer tracking PID 1592, exit code 0",
+   "[2026-11-29 04:21:04] AppID 1422450 no longer tracking PID 1116, exit code -1",
+   "[2026-11-29 04:21:04] Remove 1422450 from running list"
+  ]
+ },
+ "dumps": [
+  {
+   "file": "C_program files (x86)_steam_dumps_crash_deadlock.exe_20261129042047_1.dmp",
+   "bytes": 276770,
+   "exception": {
+    "thread": 11636,
+    "code": "0x80000003",
+    "meaning": "EXCEPTION_BREAKPOINT",
+    "address": "0x7FFC8FB7B1CE",
+    "params": [
+     "0x0"
+    ],
+    "module": "tier0.dll+0x13B1CE"
+   }
+  }
+ ]
+}

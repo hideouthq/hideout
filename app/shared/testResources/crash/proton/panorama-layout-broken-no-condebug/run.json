@@ -1,0 +1,182 @@
+{
+ "scenario": "mod-panorama-garbage",
+ "note": "addons/pakNN_dir.vpk = panorama-garbage",
+ "kind": "crash?",
+ "mod": "pak11: a well-formed VPK whose panorama/layout/hud.vxml_c is garbage (12551 bytes)",
+ "planted": [
+  "pak11_dir.vpk"
+ ],
+ "launch": "steam://rungameid/1422450",
+ "signals": {
+  "t0": 1795920142.6632428,
+  "main_exit_s": 21.22,
+  "procs_gone_s": 21.46,
+  "files_seen": [
+   [
+    2.76,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3698808
+   ],
+   [
+    3.03,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3698960
+   ],
+   [
+    3.3,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3699264
+   ],
+   [
+    3.58,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3699811
+   ],
+   [
+    3.85,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3700109
+   ],
+   [
+    4.13,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3700498
+   ],
+   [
+    6.04,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3700583
+   ],
+   [
+    8.23,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3700632
+   ],
+   [
+    20.4,
+    "/home/user/.steam/debian-installation/steamapps/common/Deadlock/game/bin/win64/deadlock_2026_1129_034243_0_error.mdmp",
+    0
+   ],
+   [
+    21.22,
+    "/home/user/.steam/debian-installation/steamapps/common/Deadlock/game/bin/win64/deadlock_2026_1129_034243_0_error.mdmp",
+    302827
+   ],
+   [
+    21.5,
+    "/home/user/.steam/debian-installation/logs/gameprocess_log.txt",
+    3701902
+   ]
+  ],
+  "procs": [
+   "deadlock.exe",
+   "explorer.exe",
+   "i386-linux-gnu-",
+   "plugplay.exe",
+   "pressure-vessel",
+   "pv-adverb",
+   "python3",
+   "reaper",
+   "rpcss.exe",
+   "services.exe",
+   "sh",
+   "steam-runtime-l",
+   "svchost.exe",
+   "tabtip.exe",
+   "wine",
+   "wineboot.exe",
+   "winedevice.exe",
+   "wineserver",
+   "xalia.exe"
+  ],
+  "console_clean_markers": {
+   "ShutdownSource2Logging": true,
+   "Source2Shutdown": true,
+   "Host activate: Quitting": true,
+   "MainLoop returning": true
+  },
+  "console_suspicious": [
+   "11/23 19:12:35 [ResourceSystem] Failed loading resource \"models/heroes_wip/mcginnis/dmx/animation/ui_hero_turret_02_reveal.vnmclip_c\" (ERROR_FILEOPEN: File not found)",
+   "11/23 19:12:35 [ResourceSystem] Failed loading resource \"models/heroes_wip/mcginnis/turret/clips/ui_hero_turret_02_reveal.vnmclip_c\" (ERROR_FILEOPEN: File not found)",
+   "11/23 19:12:35 [ResourceSystem] Failed loading resource \"models/heroes_wip/mcginnis/turret/clips/ui_hero_turret_03_reveal.vnmclip_c\" (ERROR_FILEOPEN: File not found)",
+   "11/23 19:12:35 [ResourceSystem] Failed loading resource \"models/npc/t2_bull/t2_bull.vmdl_c\" (ERROR_FILEOPEN: File not found)",
+   "11/23 19:12:35 [ResourceSystem] Failed loading resource \"materials/minimap/dl_hideout.vmat_c\" (ERROR_FILEOPEN: File not found)",
+   "11/23 19:12:35 [ResourceSystem] Failed loading resource \"materials/sprites/blueglow1.vmat_c\" (ERROR_FILEOPEN: File not found)",
+   "11/23 19:12:36 [ResourceSystem] Failed loading resource \"models/heroes_wip/inferno/clips/ui_hero_reveal.vnmclip_c\" (ERROR_FILEOPEN: File not found)",
+   "11/23 19:12:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.062 - teleporting",
+   "11/23 19:12:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/23 19:12:36 [ResourceSystem] Failed loading resource \"models/heroes_staging/bebop/clips/ui_hero_reveal.vnmclip_c\" (ERROR_FILEOPEN: File not found)",
+   "11/23 19:12:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/23 19:12:36 [ResourceSystem] Failed loading resource \"models/heroes_wip/abrams/clips/ui_hero_reveal.vnmclip_c\" (ERROR_FILEOPEN: File not found)",
+   "11/23 19:12:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/23 19:12:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/23 19:12:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/23 19:12:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/23 19:12:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/23 19:12:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/23 19:12:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/23 19:12:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/23 19:12:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/23 19:12:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/23 19:12:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting",
+   "11/23 19:12:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.062 - teleporting",
+   "11/23 19:17:36 C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting"
+  ],
+  "gameprocess_log": [
+   "[2026-11-29 03:42:25] AppID 1422450 adding PID 442942 as a tracked process",
+   "[2026-11-29 03:42:25] AppID 1422450 adding PID 442943 as a tracked process",
+   "[2026-11-29 03:42:25] AppID 1422450 adding PID 443024 as a tracked process",
+   "[2026-11-29 03:42:25] AppID 1422450 adding PID 443025 as a tracked process",
+   "[2026-11-29 03:42:25] AppID 1422450 adding PID 443026 as a tracked process",
+   "[2026-11-29 03:42:25] AppID 1422450 adding PID 443027 as a tracked process",
+   "[2026-11-29 03:42:25] AppID 1422450 adding PID 443030 as a tracked process",
+   "[2026-11-29 03:42:25] AppID 1422450 adding PID 443032 as a tracked process",
+   "[2026-11-29 03:42:26] AppID 1422450 adding PID 443035 as a tracked process",
+   "[2026-11-29 03:42:26] AppID 1422450 adding PID 443045 as a tracked process",
+   "[2026-11-29 03:42:26] AppID 1422450 no longer tracking PID 443027, exit code -1",
+   "[2026-11-29 03:42:26] AppID 1422450 no longer tracking PID 443025, exit code -1",
+   "[2026-11-29 03:42:26] AppID 1422450 no longer tracking PID 442943, exit code -1",
+   "[2026-11-29 03:42:26] AppID 1422450 adding PID 443051 as a tracked process",
+   "[2026-11-29 03:42:26] AppID 1422450 adding PID 443058 as a tracked process",
+   "[2026-11-29 03:42:26] SSGL: change [1422450] LCT -1003503568->0",
+   "[2026-11-29 03:42:26] AppID 1422450 no longer tracking PID 443030, exit code -1",
+   "[2026-11-29 03:42:26] AppID 1422450 adding PID 443091 as a tracked process",
+   "[2026-11-29 03:42:26] AppID 1422450 adding PID 443100 as a tracked process",
+   "[2026-11-29 03:42:26] AppID 1422450 adding PID 443102 as a tracked process",
+   "[2026-11-29 03:42:26] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 03:42:26] AppID 1422450 adding PID 443108 as a tracked process",
+   "[2026-11-29 03:42:28] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 03:42:30] SSGL: persona (player)",
+   "[2026-11-29 03:42:44] AppID 1422450 no longer tracking PID 443102, exit code -1",
+   "[2026-11-29 03:42:44] AppID 1422450 no longer tracking PID 443100, exit code -1",
+   "[2026-11-29 03:42:44] AppID 1422450 no longer tracking PID 443091, exit code -1",
+   "[2026-11-29 03:42:44] AppID 1422450 no longer tracking PID 443058, exit code -1",
+   "[2026-11-29 03:42:44] AppID 1422450 no longer tracking PID 443051, exit code -1",
+   "[2026-11-29 03:42:44] AppID 1422450 no longer tracking PID 443045, exit code -1",
+   "[2026-11-29 03:42:44] AppID 1422450 no longer tracking PID 443035, exit code -1",
+   "[2026-11-29 03:42:44] AppID 1422450 no longer tracking PID 443032, exit code -1",
+   "[2026-11-29 03:42:44] AppID 1422450 no longer tracking PID 443026, exit code -1",
+   "[2026-11-29 03:42:44] AppID 1422450 no longer tracking PID 443024, exit code -1",
+   "[2026-11-29 03:42:44] AppID 1422450 no longer tracking PID 442942, exit code -1",
+   "[2026-11-29 03:42:44] AppID 1422450 no longer tracking PID 442941, exit code -1",
+   "[2026-11-29 03:42:44] AppID 1422450 no longer tracking PID 442940, exit code -1",
+   "[2026-11-29 03:42:44] AppID 1422450 no longer tracking PID 443108, exit code -1",
+   "[2026-11-29 03:42:44] AppID 1422450 no longer tracking PID 442936, exit code 0",
+   "[2026-11-29 03:42:44] Remove 1422450 from running list"
+  ]
+ },
+ "dumps": [
+  {
+   "file": "deadlock_2026_1129_034243_0_error.mdmp",
+   "bytes": 302827,
+   "exception": {
+    "thread": 316,
+    "code": "0x80000003",
+    "meaning": "EXCEPTION_BREAKPOINT",
+    "address": "0x6FFFFFBFD927",
+    "params": [],
+    "module": "kernelbase.dll+0xD927"
+   }
+  }
+ ]
+}

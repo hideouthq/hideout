@@ -1,0 +1,148 @@
+{
+ "scenario": "mod-chunk-missing",
+ "note": "addons\\pakNN_dir.vpk = chunk-missing",
+ "kind": "crash?",
+ "mod": "scripts/heroes.vdata_c in a chunked set: the directory file alone: its _000 chunk is absent",
+ "planted": [
+  "pak11_dir.vpk"
+ ],
+ "launch": null,
+ "signals": {
+  "main_exit_s": 25.42,
+  "exit_code": "0x00000001",
+  "new_procs": [
+   "OpenConsole",
+   "WindowsTerminal",
+   "conhost",
+   "csc",
+   "deadlock",
+   "gameoverlayui64",
+   "powershell",
+   "sshd",
+   "steamerrorreporter64",
+   "taskhostw"
+  ],
+  "files_seen": [
+   [
+    1.87,
+    "C:\\program files (x86)\\steam\\logs\\gameprocess_log.txt",
+    212399
+   ],
+   [
+    3.08,
+    "C:\\program files (x86)\\steam\\logs\\gameprocess_log.txt",
+    212463
+   ],
+   [
+    4.39,
+    "C:\\program files (x86)\\steam\\logs\\gameprocess_log.txt",
+    212548
+   ],
+   [
+    6.78,
+    "C:\\program files (x86)\\steam\\logs\\gameprocess_log.txt",
+    212597
+   ],
+   [
+    24.81,
+    "C:\\program files (x86)\\steam\\dumps\\crash_deadlock.exe_20261129041251_1.dmp",
+    0
+   ],
+   [
+    25.12,
+    "C:\\program files (x86)\\steam\\steamapps\\common\\Deadlock\\game\\bin\\win64\\deadlock_2026_1129_041251_0_error.mdmp",
+    1504443
+   ],
+   [
+    25.12,
+    "C:\\program files (x86)\\steam\\dumps\\crash_deadlock.exe_20261129041251_1.dmp",
+    1039663
+   ],
+   [
+    37.45,
+    "C:\\program files (x86)\\steam\\logs\\gameprocess_log.txt",
+    212731
+   ]
+  ],
+  "responding": [
+   [
+    1.87,
+    true
+   ]
+  ],
+  "events": [],
+  "console_clean_markers": {
+   "ShutdownSource2Logging": false,
+   "Source2Shutdown": false,
+   "Host activate: Quitting": false,
+   "MainLoop returning": false
+  },
+  "console_suspicious": [
+   "11/29 04:12:33 [ResourceSystem] Failed loading resource \"materials/glass/shatterglass.vmat_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 04:12:33 [ResourceSystem] Failed loading resource \"scripts/periodic_resource_definitions.vdata_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 04:12:33 [ResourceSystem] Failed loading resource \"econ/econ_items.itemdefs_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 04:12:33 FATAL ERROR: Error reading from loaded packed store \"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Deadlock\\game\\citadel\\addons\\pak11_000.vpk\"",
+   "11/29 04:12:33 [ResourceSystem] Failed loading resource \"scripts/ai_lod.vdata_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 04:12:33 [ResourceSystem] Failed loading resource \"models/match_intro/hero_reveal_card/hero_reveal_card.vmdl_c\" (ERROR_FILEOPEN: File not found)",
+   "11/29 04:12:33 [ResourceSystem] Failed loading resource \"particles/impact_fx/impact_spray_large.vpcf_c\" (ERROR_FILEOPEN: File not found)"
+  ],
+  "gameprocess_log": [
+   "[2026-11-24 16:39:48] SSGL: Game server change [1422450]",
+   "[2026-11-24 16:39:51] AppID 1422450 no longer tracking PID 7852, exit code 0",
+   "[2026-11-24 16:39:51] Remove 1422450 from running list",
+   "",
+   "",
+   "[2026-11-29 03:08:23] Client version: 1794536281",
+   "[2026-11-29 03:08:23] SSGL: UI mode (0->7)",
+   "[2026-11-29 03:24:23] AppID 1422450 adding PID 12856 as a tracked process \"\"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Deadlock\\game\\bin\\win64\\deadlock.exe\" -steam -console -condebug -novid\"",
+   "[2026-11-29 03:24:23] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 03:24:24] SSGL: change [1422450] LCT 1964828907->0",
+   "[2026-11-29 03:24:27] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 03:24:37] SSGL: persona (player)",
+   "[2026-11-29 03:24:45] SSGL: Game server change [1422450]",
+   "[2026-11-29 03:27:41] AppID 1422450 no longer tracking PID 12856, exit code -1",
+   "[2026-11-29 03:27:41] Remove 1422450 from running list",
+   "[2026-11-29 03:40:20] AppID 1422450 adding PID 7588 as a tracked process \"\"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Deadlock\\game\\bin\\win64\\deadlock.exe\" -steam -console -condebug -novid\"",
+   "[2026-11-29 03:40:20] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 03:40:21] SSGL: change [1422450] LCT 82->0",
+   "[2026-11-29 03:40:22] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 03:40:22] AppID 1422450 adding PID 11492 as a tracked process \"C:\\Program Files (x86)\\Steam\\steamerrorreporter64.exe -pid=7588\"",
+   "[2026-11-29 04:10:50] AppID 1422450 no longer tracking PID 11492, exit code 0",
+   "[2026-11-29 04:10:50] AppID 1422450 no longer tracking PID 7588, exit code 1",
+   "[2026-11-29 04:10:50] Remove 1422450 from running list",
+   "[2026-11-29 04:12:28] AppID 1422450 adding PID 8020 as a tracked process \"\"C:\\Program Files (x86)\\Steam\\steamapps\\common\\Deadlock\\game\\bin\\win64\\deadlock.exe\" -steam -console -condebug -novid\"",
+   "[2026-11-29 04:12:28] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 04:12:29] SSGL: change [1422450] LCT 1964828907->0",
+   "[2026-11-29 04:12:30] SSGL: InternalUpdateClientGame indicates change to games list",
+   "[2026-11-29 04:12:33] SSGL: persona (player)",
+   "[2026-11-29 04:13:03] AppID 1422450 no longer tracking PID 8020, exit code 1",
+   "[2026-11-29 04:13:03] Remove 1422450 from running list"
+  ]
+ },
+ "dumps": [
+  {
+   "file": "C_program files (x86)_steam_dumps_crash_deadlock.exe_20261129041251_1.dmp",
+   "bytes": 1039663,
+   "exception": {
+    "thread": 8308,
+    "code": "0x80000003",
+    "meaning": "EXCEPTION_BREAKPOINT",
+    "address": "0x7FFCE31873FA",
+    "params": [],
+    "module": "KERNELBASE.dll+0xC73FA"
+   }
+  },
+  {
+   "file": "C_program files (x86)_steam_steamapps_common_Deadlock_game_bin_win64_deadlock_2026_1129_041251_0_error.mdmp",
+   "bytes": 1504443,
+   "exception": {
+    "thread": 8308,
+    "code": "0x80000003",
+    "meaning": "EXCEPTION_BREAKPOINT",
+    "address": "0x7FFCE31873FA",
+    "params": [],
+    "module": "KERNELBASE.dll+0xC73FA"
+   }
+  }
+ ]
+}
