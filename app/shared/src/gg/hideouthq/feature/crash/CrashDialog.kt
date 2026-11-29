@@ -192,7 +192,7 @@ private class DialogButton(val label: String, val action: CrashAction?, val vari
 
 @Composable
 private fun contentOf(dialog: CrashDialog, library: LibraryState, cover: (String) -> String?): Content = when (dialog) {
-    is CrashDialog.Looking -> Content(stringResource(Res.string.crash_title), listOf(stringResource(Res.string.crash_looking)), null, emptyList(), null)
+    CrashDialog.Looking -> Content(stringResource(Res.string.crash_title), listOf(stringResource(Res.string.crash_looking)), null, emptyList(), null)
     is CrashDialog.Ready -> reportContent(dialog, library, cover)
     is CrashDialog.Round -> roundContent(dialog)
     is CrashDialog.Found -> foundContent(dialog, library, cover)
@@ -228,7 +228,7 @@ private fun roundContent(round: CrashDialog.Round): Content {
         null,
     )
     val ready = round.step == RoundStep.ReadyToStart
-    val repro = stringResource(Res.string.crash_round_repro, round.repro.secondsIn)
+    val repro = stringResource(Res.string.crash_round_repro, round.secondsIn)
     val body = when {
         ready -> "${stringResource(Res.string.crash_round_body, round.modsOn, round.modsTotal)} $repro"
         round.problem != null -> stringResource(Res.string.crash_round_not_set_up, LibraryLabels.problem(round.problem))
@@ -238,7 +238,7 @@ private fun roundContent(round: CrashDialog.Round): Content {
     else DialogButton(stringResource(Res.string.crash_button_start), null, ButtonVariant.Primary, HideoutIcons.Play, enabled = ready)
     return Content(
         stringResource(Res.string.crash_round_title, round.number, round.estimate),
-        listOf(body, "${stringResource(Res.string.crash_round_quit, round.repro.secondsIn + 30)} ${stringResource(Res.string.crash_round_profile)}"),
+        listOf(body, "${stringResource(Res.string.crash_round_quit, round.playFor)} ${stringResource(Res.string.crash_round_profile)}"),
         null,
         listOf(stop, next),
         null,

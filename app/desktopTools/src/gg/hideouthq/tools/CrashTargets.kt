@@ -110,7 +110,7 @@ private fun SearchApp(searched: Searched, foreign: Boolean = false, saves: Boole
     val main = manifest.profiles.activeProfile
     val scratch = main.copy(id = ProfileId("finding-the-crash"), name = "Finding the crash", colour = ProfileColour.Blue)
     val journal = """{"dump":"deadlock_2026_1129_061500_0_crash.mdmp","signature":"fault:c0000005:engine2.dll","all":["lilith","werecat"],""" +
-        """"original":"${main.id.value}","scratch":"${scratch.id.value}","repro":{"map":"new_player_basics","secondsIn":40},"playForMs":70000,"history":${searched.history}}"""
+        """"original":"${main.id.value}","scratch":"${scratch.id.value}","secondsIn":40,"history":${searched.history}}"""
     AppContainer.fake(
         config, images = SampleCovers,
         files = sampleGameFiles(config).apply { if (foreign) putBytes(SampleGameRoot, "game/citadel/addons/pak${ForeignPak}_dir.vpk", ByteArray(64)) },

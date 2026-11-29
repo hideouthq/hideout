@@ -1,6 +1,8 @@
 package gg.hideouthq.core.crash
 
 import kotlinx.serialization.Serializable
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlin.math.ceil
 import kotlin.math.ln
 import kotlin.math.max
@@ -18,9 +20,8 @@ internal data class SearchJournal(
     val all: List<String>,
     val original: String,
     val scratch: String,
-    val repro: Repro,
-    /** A launch that runs this long without a dump ran fine. */
-    val playForMs: Long,
+    /** About how far into the game it stopped. */
+    val secondsIn: Int,
     val history: List<TrialResult> = emptyList(),
     /** The mods on for the launch being set up or played; null between launches. */
     val pending: Set<String>? = null,
@@ -28,7 +29,10 @@ internal data class SearchJournal(
     val strays: Int = 0,
     /** The player stopped it, or another crash ended it: putting their profile back is all that is left, and nothing is announced. */
     val stopped: Boolean = false,
-)
+) {
+    /** A launch that runs this long without a dump ran fine. */
+    val playFor: Duration get() = (secondsIn + 30).seconds
+}
 
 @Serializable
 internal data class TrialResult(val on: Set<String>, val crashed: Boolean)

@@ -53,7 +53,7 @@ import kotlin.time.Instant
 /** What the crash dialog shows; null while there is nothing to say. */
 sealed interface CrashDialog {
     /** The dump named no file, so the mounted sets are being checked. */
-    data class Looking(val dump: DumpName) : CrashDialog
+    data object Looking : CrashDialog
 
     /** [problem] is why the last fix asked for was refused; it stays offered to try again. */
     data class Ready(val report: CrashReport, val problem: LibraryProblem? = null) : CrashDialog
@@ -63,7 +63,7 @@ sealed interface CrashDialog {
      * on. [problem] is why the library could not set those mods up yet, while it is [RoundStep.Preparing].
      */
     data class Round(
-        val number: Int, val estimate: Int, val modsOn: Int, val modsTotal: Int, val step: RoundStep, val repro: Repro,
+        val number: Int, val estimate: Int, val modsOn: Int, val modsTotal: Int, val step: RoundStep, val secondsIn: Int, val playFor: Int,
         val playedSeconds: Int = 0, val problem: LibraryProblem? = null,
     ) : CrashDialog
 
@@ -74,7 +74,7 @@ sealed interface CrashDialog {
      * It still crashed with every one of Hideout's mods off. [foreign] are the sets Hideout did not install that load
      * from `addons`, which the search never turns off.
      */
-    data class NotAMod(val repro: Repro, val foreign: List<String> = emptyList()) : CrashDialog
+    data class NotAMod(val foreign: List<String> = emptyList()) : CrashDialog
 
     /** The search is over but the player's own profile is not active again, for [problem]; its answer waits until it is. */
     data class ProfileNotBack(val problem: LibraryProblem) : CrashDialog
@@ -89,8 +89,8 @@ class CrashReport internal constructor(
     val blame: Blame,
     /** The game marked its files damaged, so Steam checks them before its next start, which turns mods off. */
     val steamChecks: Boolean,
-    val repro: Repro,
-    val crashedAt: Instant,
+    /** About how far into the game it stopped. */
+    val secondsIn: Int,
     /** For a bug report: what the game said, where and when, with no path above the game folder. */
     val details: String,
     internal val signature: String,
@@ -115,10 +115,6 @@ class CrashReport internal constructor(
 }
 
 enum class Aftermath { WillCheck, AlreadyOff }
-
-/** Where the game stopped: what a round of the search asks the player to do again. */
-@Serializable
-data class Repro(val map: String?, val secondsIn: Int)
 
 sealed interface CrashAction {
     data object Fix : CrashAction
@@ -254,7 +250,7 @@ class CrashWatch(
                             CrashAction.Dismiss -> close()
                             else -> Unit
                         }
-                        is CrashDialog.Looking, null -> Unit
+                        CrashDialog.Looking, null -> Unit
                     }
                 }
             }
@@ -278,7 +274,7 @@ class CrashWatch(
     }
 
     private fun holdsReapply(dialog: CrashDialog?, state: LibraryState): Boolean = when (dialog) {
-        is CrashDialog.Looking -> true
+        CrashDialog.Looking -> true
         is CrashDialog.Ready -> dialog.report.culprits().any { it is Culprit.Mod && fixFor(it, state) != null }
         null, is CrashDialog.Round, is CrashDialog.Found, is CrashDialog.NotAMod, is CrashDialog.ProfileNotBack -> false
     }
@@ -293,10 +289,7 @@ class CrashWatch(
             is MutationResult.Done -> made.value
             is MutationResult.Refused -> return log("Couldn't start the search: ${made.problem}")
         }
-        val journal = SearchJournal(
-            report.dump.value, report.signature, report.modsOn, book.active.value, scratch.value, report.repro,
-            playForMs = (report.repro.secondsIn.seconds + PlayMore).inWholeMilliseconds,
-        )
+        val journal = SearchJournal(report.dump.value, report.signature, report.modsOn, book.active.value, scratch.value, report.secondsIn)
         if (!save(loaded().copy(search = journal)) || library.switchProfile(scratch) is MutationResult.Refused) {
             restore(journal)
             return log("Couldn't start the search: its journal or profile was not saved")
@@ -340,7 +333,7 @@ class CrashWatch(
         val titles = (library.state.value.library as? LibraryStatus.Ready)?.records.orEmpty().associate { it.installId to it.title }
         when (step) {
             is Step.Found -> published.value = CrashDialog.Found(journal.all.filter { it in step.mods }.map { Culprit.Mod(it, titles[it] ?: it) })
-            Step.NotAMod -> published.value = CrashDialog.NotAMod(journal.repro, library.state.value.mountedNow().orEmpty().mapNotNull { (it.by as? Mounted.Foreign)?.name })
+            Step.NotAMod -> published.value = CrashDialog.NotAMod(library.state.value.mountedNow().orEmpty().mapNotNull { (it.by as? Mounted.Foreign)?.name })
             is Step.Run, null -> close()
         }
         return true
@@ -380,7 +373,8 @@ class CrashWatch(
     }
 
     private fun round(journal: SearchJournal, step: RoundStep, played: Int = 0) = CrashDialog.Round(
-        journal.history.size + 1, maxOf(launchesFor(journal.all.size), journal.history.size + 1), journal.pending?.size ?: 0, journal.all.size, step, journal.repro, played,
+        journal.history.size + 1, maxOf(launchesFor(journal.all.size), journal.history.size + 1), journal.pending?.size ?: 0, journal.all.size, step,
+        journal.secondsIn, journal.playFor.inWholeSeconds.toInt(), played,
     )
 
     /** Back to the player's own profile, the scratch one gone, then the journal; safe to run any number of times. Null once done, else what stopped it. */
@@ -429,7 +423,7 @@ class CrashWatch(
         }
         if (session == null) return true
         val played = clock.now() - session.at
-        if (fresh != null && played.inWholeMilliseconds >= journal.playForMs) advance(journal.answered(on, false))
+        if (fresh != null && played >= journal.playFor) advance(journal.answered(on, false))
         else published.value = round(journal, RoundStep.AskDidItCrash, played.inWholeSeconds.toInt())
         return true
     }
@@ -451,12 +445,12 @@ class CrashWatch(
         val dump = Dump.parse(file, parts)
         val world = session?.takeIf { it.at in dump.session.startedAt - StartSlack..dump.session.crashedAt }
             ?.let { World(it.state, World.Provenance.FrozenAtStart) } ?: World(library.state.value, World.Provenance.ReadNow)
-        if (dump.needsCheck) published.value = CrashDialog.Looking(file.name)
+        if (dump.needsCheck) published.value = CrashDialog.Looking
         val blame = blame(dump, world, lookups(root, world))
         shown = file.name
         val modsOn = world.mounts.mapNotNull { (it.by as? Mounted.Managed)?.installId }.distinct()
-        val repro = Repro(dump.session.map, dump.session.uptime?.inWholeSeconds?.toInt() ?: 0)
-        published.value = CrashDialog.Ready(CrashReport(file.name, blame, dump.contentMarkedCorrupt, repro, dump.session.crashedAt, details(dump, blame, world), dump.signature, modsOn))
+        val secondsIn = dump.session.uptime?.inWholeSeconds?.toInt() ?: 0
+        published.value = CrashDialog.Ready(CrashReport(file.name, blame, dump.contentMarkedCorrupt, secondsIn, details(dump, blame, world), dump.signature, modsOn))
         if (dump.contentMarkedCorrupt) save(loaded().copy(aftermathSinceMs = now.toEpochMilliseconds()))
         log("Deadlock crashed: ${dump.signature}, ${blame.level()}, ${file.name.value}, ${world.provenance}")
     }
@@ -569,7 +563,6 @@ class CrashWatch(
         const val SettleTries = 20
         const val MaxStrays = 2
         const val SearchProfile = "Finding the crash"
-        val PlayMore: Duration = 30.seconds
     }
 }
 

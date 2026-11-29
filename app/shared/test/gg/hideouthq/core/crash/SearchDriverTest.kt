@@ -94,7 +94,7 @@ class SearchDriverTest {
         watched.watch.act(CrashAction.FindTheMod)
         watched.settle()
         watched.launch(emptySet())
-        assertEquals(CrashDialog.NotAMod(Repro("new_player_basics", 42)), watched.watch.dialog.value)
+        assertEquals(CrashDialog.NotAMod(), watched.watch.dialog.value)
         assertEquals(1, watched.profiles.profiles.size)
         assertEquals(setOf("a", "b", "c", "d"), watched.on)
     }
@@ -106,7 +106,7 @@ class SearchDriverTest {
         watched.watch.act(CrashAction.FindTheMod)
         watched.settle()
         watched.launch(emptySet())
-        assertEquals(CrashDialog.NotAMod(Repro("new_player_basics", 42), foreign = listOf("pak05_dir.vpk")), watched.watch.dialog.value, "it stayed on for every launch")
+        assertEquals(CrashDialog.NotAMod(foreign = listOf("pak05_dir.vpk")), watched.watch.dialog.value, "it stayed on for every launch")
     }
 
     @Test
@@ -250,7 +250,7 @@ class SearchDriverTest {
         watched.world.store.refuse = { null }
         watched.watch.act(CrashAction.TryAgain)
         watched.settle()
-        assertEquals(CrashDialog.NotAMod(Repro("new_player_basics", 42)), watched.watch.dialog.value)
+        assertEquals(CrashDialog.NotAMod(), watched.watch.dialog.value)
         assertEquals(original, watched.profiles.active)
         assertEquals(1, watched.profiles.profiles.size)
     }
@@ -269,7 +269,7 @@ class SearchDriverTest {
         first.world.store.refuse = { null }
         val again = Watched(this, mods, storage, first.dumps, first.world)
         again.start()
-        assertEquals(CrashDialog.NotAMod(Repro("new_player_basics", 42)), again.watch.dialog.value)
+        assertEquals(CrashDialog.NotAMod(), again.watch.dialog.value)
         assertEquals(original, again.profiles.active)
         assertEquals(1, again.profiles.profiles.size)
     }

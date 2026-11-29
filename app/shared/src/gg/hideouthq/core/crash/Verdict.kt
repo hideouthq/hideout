@@ -44,15 +44,11 @@ sealed interface Culprit {
 }
 
 sealed interface Fix {
-    sealed interface ModFix : Fix {
-        val installId: String
-    }
-
     /** The files differ from what Hideout wrote, and it has their original to put back. */
-    data class Reinstall(override val installId: String) : ModFix
+    data class Reinstall(val installId: String) : Fix
 
     /** Anything else: reinstalling a mod whose files are as Hideout wrote them changes nothing. */
-    data class TurnOff(override val installId: String) : ModFix
+    data class TurnOff(val installId: String) : Fix
 
     data class MoveOut(val leftover: Leftover) : Fix
 }

@@ -53,8 +53,7 @@ class Sized(val ranges: Ranges, val size: Long)
 /** How much a check has read, against its budget. */
 class Meter(private val budget: Budget, time: TimeSource = TimeSource.Monotonic) {
     private val started = time.markNow()
-    var bytes: Long = 0L
-        private set
+    private var bytes: Long = 0L
 
     fun take(count: Long): Boolean {
         bytes += count
