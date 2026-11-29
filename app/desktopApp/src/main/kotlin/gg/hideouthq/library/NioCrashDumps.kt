@@ -11,7 +11,7 @@ import gg.hideouthq.core.library.GameRoot
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.io.IOException
-import java.nio.ByteBuffer
+import java.nio.channels.FileChannel
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.NoSuchFileException
@@ -26,15 +26,16 @@ object NioCrashDumps : CrashDumps {
     override suspend fun list(root: GameRoot): DumpListing = withContext(Dispatchers.IO) {
         try {
             val folder = gameFolder(root, Segments)
-            val files = Files.newDirectoryStream(folder) { DumpName.parse(it.fileName.toString()) != null }.use { entries ->
+            val files = Files.newDirectoryStream(folder).use { entries ->
                 entries.mapNotNull { path ->
+                    val name = DumpName.parse(path.fileName.toString()) ?: return@mapNotNull null
                     val attributes = Files.readAttributes(path, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
                     if (!attributes.isRegularFile) return@mapNotNull null
-                    DumpFile(DumpName.parse(path.fileName.toString())!!, FileStamp(attributes.size(), attributes.lastModifiedTime().toMillis()))
+                    DumpFile(name, FileStamp(attributes.size(), attributes.lastModifiedTime().toMillis()))
                 }
             }
             DumpListing.Listed(files)
-        } catch (e: NoSuchFileException) {
+        } catch (_: NoSuchFileException) {
             DumpListing.Listed(emptyList())
         } catch (e: IOException) {
             DumpListing.Unreadable(e.message ?: e::class.simpleName.orEmpty())
@@ -49,12 +50,7 @@ object NioCrashDumps : CrashDumps {
         }
     }
 
-    internal fun read(file: Path): DumpRead = Files.newByteChannel(file, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS).use { channel ->
-        Minidump.read({ offset, length ->
-            val buffer = ByteBuffer.allocate(length)
-            channel.position(offset)
-            while (buffer.hasRemaining()) if (channel.read(buffer) < 0) break
-            buffer.array().takeIf { !buffer.hasRemaining() }
-        }, channel.size())
+    internal fun read(file: Path): DumpRead = FileChannel.open(file, StandardOpenOption.READ, LinkOption.NOFOLLOW_LINKS).use { channel ->
+        Minidump.read(channel.ranges(), channel.size())
     }
 }

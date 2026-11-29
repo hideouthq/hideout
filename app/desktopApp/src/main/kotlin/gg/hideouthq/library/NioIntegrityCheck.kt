@@ -6,6 +6,7 @@ import gg.hideouthq.core.crash.Damage
 import gg.hideouthq.core.crash.Depth
 import gg.hideouthq.core.crash.IntegrityCheck
 import gg.hideouthq.core.crash.IntegrityReport
+import gg.hideouthq.core.crash.Ranges
 import gg.hideouthq.core.crash.SetCheck
 import gg.hideouthq.core.crash.Sized
 import gg.hideouthq.core.crash.checkSet
@@ -40,14 +41,16 @@ class NioIntegrityCheck : IntegrityCheck {
         null
     }
 
-    private fun sized(channel: FileChannel) = Sized({ offset, length ->
-        val buffer = ByteBuffer.allocate(length)
-        var at = offset
-        while (buffer.hasRemaining()) {
-            val read = channel.read(buffer, at)
-            if (read < 0) break
-            at += read
-        }
-        buffer.array().takeIf { !buffer.hasRemaining() }
-    }, channel.size())
+    private fun sized(channel: FileChannel) = Sized(channel.ranges(), channel.size())
+}
+
+internal fun FileChannel.ranges() = Ranges { offset, length ->
+    val buffer = ByteBuffer.allocate(length)
+    var at = offset
+    while (buffer.hasRemaining()) {
+        val read = read(buffer, at)
+        if (read < 0) break
+        at += read
+    }
+    buffer.array().takeIf { !buffer.hasRemaining() }
 }
