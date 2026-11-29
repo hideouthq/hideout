@@ -453,13 +453,7 @@ private fun Blame.level(): String = when (this) {
 }
 
 private fun details(dump: Dump, blame: Blame, world: World): String = buildList {
-    when (val ending = dump.ending) {
-        is Ending.Fatal -> add("Deadlock said: ${ending.said}")
-        is Ending.Fault -> add("Deadlock stopped on ${ending.record?.let { "0x${it.code.toString(16).uppercase()} in ${it.module ?: "an unknown module"}" } ?: "an exception"}")
-        Ending.Unreadable -> add("Deadlock's crash report could not be read")
-    }
-    add("After ${dump.session.uptime?.inWholeSeconds ?: "?"} s${dump.session.map?.let { " on $it" } ?: if (dump.session.beforeFirstFrame) ", while starting" else ""}")
-    dump.build?.let { add("Build $it") }
+    addAll(dump.summary)
     add("Crash file ${dump.file.name.value}")
     add(
         "Hideout: " + when (blame) {

@@ -1,5 +1,7 @@
 package gg.hideouthq.core.report
 
+import gg.hideouthq.core.crash.Dump
+import gg.hideouthq.core.crash.DumpFile
 import gg.hideouthq.core.customgames.redactInvites
 import gg.hideouthq.core.customgames.FolderRead
 import gg.hideouthq.core.customgames.LiveSession
@@ -63,7 +65,11 @@ data class ReportFacts(
     val gameFreeBytes: Long?,
     val dataFreeBytes: Long?,
     val log: String,
+    /** The game's own crash dumps, newest first, and the newest one read; null without a game or when they could not be listed. */
+    val crashes: CrashFacts? = null,
 )
+
+data class CrashFacts(val dumps: List<DumpFile>, val newest: Dump?)
 
 /** What a report says of custom games: the session as published, and the modes and list this computer has. */
 data class CustomGamesFacts(val live: LiveSession, val modes: ModeList)
@@ -86,6 +92,7 @@ fun bugReport(facts: ReportFacts): String = render(
         profiles(facts.library),
         work(facts.library),
         backups(facts.library),
+        crashes(facts.crashes),
         customGames(facts.customGames, facts.settings),
         settings(facts.settings),
         ReportSection("Log", listOf(ReportEntry.Text(facts.log.ifEmpty { "(empty)\n" }))),
@@ -293,6 +300,18 @@ private fun backups(state: LibraryState) = ReportSection(
     "Backups",
     state.backups.map { Item("${it.id.value}, ${Instant.fromEpochMilliseconds(it.createdAt)}, ${it.reason.name}, ${counted(it.mods, "mod")}") },
 )
+
+private fun crashes(facts: CrashFacts?): ReportSection = ReportSection(
+    "Crashes",
+    if (facts == null) listOf(Fact("Dumps", "not read")) else listOf(Fact("Dumps", "${facts.dumps.size} in game/bin/win64")) + facts.dumps.take(MaxCrashes).map { file ->
+        Item(
+            "${file.name.value}, ${sizeText(file.stamp.sizeBytes)}, ${Instant.fromEpochMilliseconds(file.stamp.modifiedAt)}",
+            facts.newest?.takeIf { it.file.name == file.name }?.summary.orEmpty(),
+        )
+    },
+)
+
+private const val MaxCrashes = 5
 
 private fun customGames(games: CustomGamesFacts?, settings: SettingsSnapshot): ReportSection {
     if (games == null) return ReportSection("Custom games", listOf(Fact("Available", "no, this build has no custom games helper")))

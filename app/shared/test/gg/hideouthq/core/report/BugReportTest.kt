@@ -1,5 +1,7 @@
 package gg.hideouthq.core.report
 
+import gg.hideouthq.core.crash.CrashFixtures
+import gg.hideouthq.core.crash.Dump
 import gg.hideouthq.core.customgames.Choices
 import gg.hideouthq.core.customgames.CustomGamesFetch
 import gg.hideouthq.core.customgames.GameRecord
@@ -234,6 +236,28 @@ class BugReportTest {
     }
 
     @Test
+    fun theGamesCrashDumpsAreListedWithWhatTheNewestSaid() {
+        val real = CrashFixtures.gameDump("windows/vpk-directory-corrupt")
+        val older = CrashFixtures.gameDump("proton/console-crash").file()
+        val newest = Dump.parse(real.file(), real.parts)
+        val text = report(state, FolderListing.Listed(emptyList()), crashes = CrashFacts(listOf(newest.file, older), newest))
+        assertSection(
+            text,
+            """
+            ## Crashes
+            Dumps: 2 in game/bin/win64
+            - deadlock_2026_1129_041038_0_error.mdmp, 403.1 KB, 2026-11-29T04:10:38Z
+                Deadlock said: VPK directory for 'game\citadel\addons\pak11.vpk' corrupt
+                After 1815 s, while starting
+                Build 10973 (revision 11282490)
+                It marked its files damaged, so Steam checks them before the next start
+            - deadlock_2026_1129_012037_0_accessviolation.mdmp, 388.3 KB, ${Instant.fromEpochMilliseconds(older.stamp.modifiedAt)}
+            """,
+        )
+        assertFalse("Program Files" in text.substringAfter("## Crashes").substringBefore("## Custom games"))
+    }
+
+    @Test
     fun aBuildWithoutCustomGamesSaysSoInOneLine() {
         assertSection(
             report(state, FolderListing.Listed(emptyList())),
@@ -244,7 +268,10 @@ class BugReportTest {
         )
     }
 
-    private fun report(state: LibraryState, addons: FolderListing, customGames: CustomGamesFacts? = null, gameInfo: FileRead? = null, past: Map<SetFolder.On, FolderListing> = emptyMap()) = bugReport(
+    private fun report(
+        state: LibraryState, addons: FolderListing, customGames: CustomGamesFacts? = null, gameInfo: FileRead? = null,
+        past: Map<SetFolder.On, FolderListing> = emptyMap(), crashes: CrashFacts? = null,
+    ) = bugReport(
         ReportFacts(
             savedAt = Instant.parse("2026-11-16T10:05:00Z"),
             machine = Machine("1.2.3", "appimage package, updates itself", "Linux 6.8 amd64 (Ubuntu 24.04)", "KDE, wayland", "en-GB", "Java 25, Substrate VM"),
@@ -256,6 +283,7 @@ class BugReportTest {
             gameFreeBytes = 1_610_612_736,
             dataFreeBytes = null,
             log = "2026-11-16T10:00:00Z Hideout 1.2.3 started\n",
+            crashes = crashes,
         ),
     )
 

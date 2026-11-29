@@ -3,18 +3,24 @@ package gg.hideouthq.data
 import gg.hideouthq.OnWindows
 import gg.hideouthq.appupdate.isNativeImage
 import gg.hideouthq.appupdate.packageFormat
+import gg.hideouthq.core.crash.Dump
+import gg.hideouthq.core.crash.DumpListing
+import gg.hideouthq.core.crash.DumpRead
 import gg.hideouthq.core.data.MaxConfigBytes
 import gg.hideouthq.core.data.ReportExport
 import gg.hideouthq.core.data.SettingsSnapshot
 import gg.hideouthq.core.library.ConfigTarget
+import gg.hideouthq.core.library.GameRoot
 import gg.hideouthq.core.library.GameStatus
 import gg.hideouthq.core.library.LibraryState
 import gg.hideouthq.core.library.SetFolder
 import gg.hideouthq.core.library.inCitadel
+import gg.hideouthq.core.report.CrashFacts
 import gg.hideouthq.core.report.CustomGamesFacts
 import gg.hideouthq.core.report.Machine
 import gg.hideouthq.core.report.ReportFacts
 import gg.hideouthq.core.report.bugReport
+import gg.hideouthq.library.NioCrashDumps
 import gg.hideouthq.library.NioGameInventory
 import gg.hideouthq.library.replaceAtomically
 import kotlinx.coroutines.Dispatchers
@@ -63,12 +69,19 @@ class DesktopReportExport(
         val root = (library.game as? GameStatus.Ready)?.root
         val loading = root?.let { SetFolder.Loading.associateWith { folder -> NioGameInventory.list(it, folder.inCitadel) } }
         val gameInfo = root?.let { NioGameInventory.read(it, ConfigTarget.GameInfo.Path, MaxConfigBytes) }
+        val crashes = root?.let { crashFacts(it) }
         withContext(Dispatchers.IO) {
-            val facts = ReportFacts(Clock.System.now(), machine, library, settings, customGames, loading, gameInfo, root?.let { freeBytes(Path.of(it.path)) }, freeBytes(dataFolder), log.read())
+            val facts = ReportFacts(Clock.System.now(), machine, library, settings, customGames, loading, gameInfo, root?.let { freeBytes(Path.of(it.path)) }, freeBytes(dataFolder), log.read(), crashes)
             replaceAtomically(target.toPath(), withoutUser(bugReport(facts), home).encodeToByteArray())
         }
         return target.name
     }
+}
+
+private suspend fun crashFacts(root: GameRoot): CrashFacts? {
+    val dumps = (NioCrashDumps.list(root) as? DumpListing.Listed)?.files?.sortedByDescending { it.stamp.modifiedAt } ?: return null
+    val newest = dumps.firstOrNull()?.let { file -> Dump.parse(file, (NioCrashDumps.read(root, file.name) as? DumpRead.Present)?.parts) }
+    return CrashFacts(dumps, newest)
 }
 
 internal fun readMachine(version: String, updatesItself: Boolean): Machine {

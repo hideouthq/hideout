@@ -62,6 +62,19 @@ class Dump internal constructor(
             Ending.Unreadable -> "unreadable:${file.name.reason}"
         }
 
+    /** What the game said, where and when, for a bug report: no path above the game folder, no account. */
+    val summary: List<String>
+        get() = listOfNotNull(
+            when (val e = ending) {
+                is Ending.Fatal -> "Deadlock said: ${e.said}"
+                is Ending.Fault -> "Deadlock stopped on ${e.record?.let { "0x${it.code.toString(16).uppercase()} in ${it.module ?: "an unknown module"}" } ?: "an exception"}"
+                Ending.Unreadable -> "Deadlock's crash report could not be read"
+            },
+            "After ${session.uptime?.inWholeSeconds ?: "?"} s" + (session.map?.let { " on $it" } ?: if (session.beforeFirstFrame) ", while starting" else ""),
+            build?.let { "Build $it" },
+            "It marked its files damaged, so Steam checks them before the next start".takeIf { contentMarkedCorrupt },
+        )
+
     companion object {
         fun parse(file: DumpFile, parts: MinidumpParts?): Dump {
             val text = parts?.comment
