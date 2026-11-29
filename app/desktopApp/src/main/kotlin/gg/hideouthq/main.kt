@@ -67,7 +67,9 @@ import gg.hideouthq.library.DesktopInstall
 import gg.hideouthq.library.DesktopManagerData
 import gg.hideouthq.library.FileLibraryStore
 import gg.hideouthq.library.FileMigrationRecords
+import gg.hideouthq.library.NioCrashDumps
 import gg.hideouthq.library.NioGameInventory
+import gg.hideouthq.library.NioIntegrityCheck
 import gg.hideouthq.library.NioResourceIndexSource
 import gg.hideouthq.library.SteamGameLocator
 import gg.hideouthq.library.SteamLauncher
@@ -279,6 +281,8 @@ private fun liveContainer(previewCache: PreviewCache?, build: DesktopBuild, user
         customGamesFeed = customGamesFeed(client, data),
         customGamesSite = site,
         socialNetwork = social?.network,
+        crashDumps = NioCrashDumps,
+        integrity = NioIntegrityCheck(),
     ).also { container ->
         registerAppImageLinks(log::write)
         val inGame = container.inGame?.let { inGame ->

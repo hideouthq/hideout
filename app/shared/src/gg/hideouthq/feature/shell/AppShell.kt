@@ -24,6 +24,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import gg.hideouthq.core.analytics.AnalyticsChoice
 import gg.hideouthq.core.analytics.LocalUsageAnalytics
 import gg.hideouthq.core.appupdate.AppUpdates
+import gg.hideouthq.core.crash.CrashWatch
 import gg.hideouthq.core.data.CatalogRepository
 import gg.hideouthq.core.data.GameLauncher
 import gg.hideouthq.core.data.Preferences
@@ -88,8 +89,9 @@ fun AppShell(
     onOpenGame: () -> Unit = {},
     onShowInstalled: (String) -> Unit = {},
     firewallAsking: Boolean = false,
+    crashes: CrashWatch? = null,
 ) {
-    val viewModel = viewModel { ShellViewModel(modLibrary, launcher, profileShares, profileImports, catalog::cachedMod) }
+    val viewModel = viewModel { ShellViewModel(modLibrary, launcher, profileShares, profileImports, catalog::cachedMod, crashes) }
     val state by viewModel.uiState.collectAsStateWithLifecycle()
     LaunchedEffect(installLinks, viewModel) {
         installLinks.incoming.collect { link -> viewModel.openInstallLink(link)?.let { navigator.navigate(Route.ModDetail(it)) } }

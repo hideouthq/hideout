@@ -99,8 +99,7 @@ internal suspend fun blame(dump: Dump, world: World, how: Lookups): Blame {
         }
         ending is Ending.Fatal && ending.about is FatalAbout.Layout -> winner(ending.about.resource, world, how)
         ending is Ending.Fatal && ending.about == FatalAbout.ReadFailed -> checked(world, how, listOf(Depth.Tree))
-        ending is Ending.Fault && ending.record?.accessViolation == true && ending.record.module == StartupModule && dump.session.beforeFirstFrame ->
-            checked(world, how, listOf(Depth.Tree, Depth.Payload))
+        dump.startupFault -> checked(world, how, listOf(Depth.Tree, Depth.Payload))
         ending == Ending.Unreadable -> none(Why.UnreadableDump)
         !world.hasMods -> none(Why.NoModsOn)
         else -> none(Why.NothingNamed)
@@ -157,4 +156,9 @@ private fun culprit(mount: Mount, world: World): Culprit? = when (val by = mount
     is Mounted.Foreign -> Culprit.Foreign(mount.number, by.name)
 }
 
-private const val StartupModule = "resourcesystem.dll"
+/** An access violation in the resource system before the first frame: what a set whose bytes fail their CRC-32 does. */
+private val Dump.startupFault: Boolean
+    get() = (ending as? Ending.Fault)?.record?.let { it.accessViolation && it.module == "resourcesystem.dll" } == true && session.beforeFirstFrame
+
+/** Blaming this dump checks the mounted sets, which takes a moment. */
+internal val Dump.needsCheck: Boolean get() = (ending as? Ending.Fatal)?.about == FatalAbout.ReadFailed || startupFault

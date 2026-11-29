@@ -12,6 +12,9 @@ import gg.hideouthq.core.crosshair.Crosshairs
 import gg.hideouthq.core.crosshair.HeroSettings
 import gg.hideouthq.core.crosshair.community.CommunityCrosshairs
 import gg.hideouthq.core.crosshair.community.DmmCrosshairs
+import gg.hideouthq.core.crash.CrashDumps
+import gg.hideouthq.core.crash.CrashWatch
+import gg.hideouthq.core.crash.IntegrityCheck
 import gg.hideouthq.core.customgames.CustomGames
 import gg.hideouthq.core.customgames.CustomGamesFeed
 import gg.hideouthq.core.customgames.CustomGamesFeedSource
@@ -180,6 +183,8 @@ class AppContainer(
     val profileImports: ProfileImports = ProfileImports(),
     val installLinks: InstallLinks = InstallLinks(),
     val analytics: UsageAnalytics? = null,
+    /** Tells the player when Deadlock crashes, and what in their mods it points at; null where nothing watches. */
+    val crashes: CrashWatch? = null,
 ) {
     /**
      * Hands a `hideout:` link from a launch or a second instance to its part of Hideout: profile links to the import,
@@ -245,6 +250,8 @@ class AppContainer(
             socialNetwork: SocialNetwork? = null,
             analyticsOs: String = "unknown",
             postHogProjectKey: String? = null,
+            crashDumps: CrashDumps = CrashDumps.None,
+            integrity: IntegrityCheck = IntegrityCheck.None,
         ): AppContainer {
             val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
             val preferences = Preferences(data)
@@ -268,6 +275,7 @@ class AppContainer(
                 library.state.modsBusy(), scope, ports.log,
             ).apply { start() }
             library.refuseSessionsWhen { appUpdates.restartBegun }
+            val crashes = CrashWatch(library, crashDumps, integrity, indexes, data, scope, log = ports.log).apply { start() }
             val customGames = customGamesPlatform?.let {
                 CustomGames(it, LibrarySessionFiles(library, launcher), customGamesFeed, scope, ports.log, preferences.hostFolders(), analytics, preferences.inGameAnswer(), preferences::answerInGameUi, preferences.emptyStops()).apply { start() }
             }
@@ -304,6 +312,7 @@ class AppContainer(
                 customGamesSite = customGamesSite,
                 inGame = customGames?.let { InGame(it, Social(it, socialNetwork, scope).apply { start() }, customGamesSite, scope) },
                 profileShares = customGamesSite?.let { SiteProfileShares(client, it) } ?: ProfileShares.None,
+                crashes = crashes,
             )
         }
 
@@ -350,6 +359,8 @@ class AppContainer(
             gameBananaBusy: StateFlow<Instant?> = MutableStateFlow(null),
             managerData: ManagerData = FakeManagerData(config.foreign),
             analytics: UsageAnalytics? = null,
+            crashDumps: CrashDumps = CrashDumps.None,
+            crashData: CacheStorage = MemoryStorage(),
         ): AppContainer {
             val store = FakeStore(config)
             val catalog = FakeCatalogRepository(store)
@@ -374,6 +385,7 @@ class AppContainer(
                 library.state.modsBusy(), gameScope,
             ).apply { start() }
             library.refuseSessionsWhen { appUpdates.restartBegun }
+            val crashes = CrashWatch(library, crashDumps, files.integrity, indexes, crashData, gameScope).apply { start() }
             val customGames = CustomGames(customGamesPlatform, LibrarySessionFiles(library, launcher), FakeCustomGamesFeed(answer = CustomGamesFetch.Fresh(customGamesFeed)), gameScope, hostFolders = preferences.hostFolders(), analytics = analytics, inGame = preferences.inGameAnswer(), saveInGame = preferences::answerInGameUi, emptyStop = preferences.emptyStops()).apply { start() }
             return AppContainer(
                 analytics = analytics,
@@ -404,6 +416,7 @@ class AppContainer(
                 customGames = customGames,
                 customGamesSite = customGamesSite,
                 profileShares = profileShares,
+                crashes = crashes,
             )
         }
 

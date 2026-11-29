@@ -1,0 +1,275 @@
+package gg.hideouthq.core.crash
+
+import gg.hideouthq.core.data.CacheStorage
+import gg.hideouthq.core.data.ProcessScan
+import gg.hideouthq.core.data.fake.FakeGameLauncher
+import gg.hideouthq.core.data.fake.MemoryStorage
+import gg.hideouthq.core.library.GameActivity
+import gg.hideouthq.core.library.LibraryStatus
+import gg.hideouthq.core.library.LoadingOwner
+import gg.hideouthq.core.library.ModLibrary
+import gg.hideouthq.core.library.ModLoading
+import gg.hideouthq.core.library.Slot
+import gg.hideouthq.core.library.VpkPart
+import gg.hideouthq.core.library.withoutHideoutBlock
+import gg.hideouthq.feature.shell.ShellViewModel
+import gg.hideouthq.feature.withViewModels
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
+import kotlinx.coroutines.test.runTest
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertIs
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Clock
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.hours
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlin.time.Instant
+
+internal class CountingStorage(private val inner: CacheStorage = MemoryStorage()) : CacheStorage {
+    var reads = 0
+    var writes = 0
+    override suspend fun read(name: String): String? = inner.read(name).also { reads++ }
+    override suspend fun write(name: String, text: String) = inner.write(name, text).also { writes++ }
+}
+
+/** Hideout's real library and the watch over one game, with the game's process and its dump folder driven by the test. */
+@OptIn(ExperimentalCoroutinesApi::class)
+internal class Watched(val test: TestScope, mods: List<TestMod>, val storage: CountingStorage = CountingStorage(), val dumps: FixtureDumps = FixtureDumps()) {
+    val world = CrashLibrary(mods)
+    val clock = object : Clock {
+        override fun now(): Instant = Base + test.testScheduler.currentTime.milliseconds
+    }
+    val library: ModLibrary = world.open(test.backgroundScope)
+    val log = mutableListOf<String>()
+    val watch = CrashWatch(library, dumps, world.files.integrity, world.indexes, storage, test.backgroundScope, clock, log = { log += it })
+
+    fun start() {
+        library.start()
+        watch.start()
+        settle()
+        assertIs<LibraryStatus.Ready>(library.state.value.library)
+    }
+
+    fun settle(time: Duration = 3.seconds) {
+        test.advanceTimeBy(time)
+        test.runCurrent()
+    }
+
+    fun play() {
+        world.processes.scan = ProcessScan.Seen(game = true)
+        settle()
+    }
+
+    /** The game ends; with [dump], its handler wrote that real dump as it went. Returns how long until the dialog had something to show. */
+    fun end(dump: FixtureDump? = null): Duration? {
+        dump?.let { dumps.write(it, clock.now()) }
+        world.processes.scan = ProcessScan.Seen()
+        val gone = test.testScheduler.currentTime
+        repeat(50) {
+            test.advanceTimeBy(100.milliseconds)
+            test.runCurrent()
+            if (watch.dialog.value is CrashDialog.Ready) return (test.testScheduler.currentTime - gone).milliseconds
+        }
+        return null
+    }
+
+    val report: CrashReport get() = (watch.dialog.value as CrashDialog.Ready).report
+
+    companion object {
+        val Base: Instant = Instant.parse("2026-11-29T01:00:00Z")
+    }
+}
+
+@OptIn(ExperimentalCoroutinesApi::class)
+class CrashWatchTest {
+    private val neon = TestMod("neon", "Neon Skins", 11)
+    private val directory = CrashFixtures.gameDump("proton/vpk-directory-corrupt")
+
+    @Test
+    fun aNormalEndCostsOneListingAndNothingElse() = runTest {
+        val quiet = CrashFixtures.scenarios.filter { scenario -> CrashFixtures.dumps(scenario).none { it.name != null } }
+        assertEquals(
+            listOf("proton/model-broken-no-crash", "proton/quit-console", "proton/sigkill", "proton/steam-shutdown", "windows/close-window", "windows/terminate-process", "windows/vpk-directory-corrupt-dialog-killed"),
+            quiet,
+        )
+        val old = CrashFixtures.gameDump("proton/console-crash")
+        val watched = Watched(this, listOf(neon), dumps = FixtureDumps().apply { write(old, Watched.Base - 1.hours) })
+        watched.start()
+        assertEquals(1, watched.dumps.lists, "one listing at start")
+        for (scenario in quiet) {
+            watched.play()
+            val lists = watched.dumps.lists
+            val stored = watched.storage.reads + watched.storage.writes
+            watched.world.processes.scan = ProcessScan.Seen()
+            while (watched.library.state.value.deadlock != GameActivity.Closed) watched.settle(100.milliseconds)
+            assertEquals(lists + 1, watched.dumps.lists, "$scenario: one listing the moment Deadlock is seen closed")
+            watched.settle(30.seconds)
+            assertEquals(lists + 1, watched.dumps.lists, "$scenario: nothing more after it")
+            assertEquals(0, watched.dumps.reads, "$scenario: no dump is read")
+            assertEquals(stored, watched.storage.reads + watched.storage.writes, "$scenario: nothing is read or saved")
+            assertNull(watched.watch.dialog.value, scenario)
+        }
+    }
+
+    @Test
+    fun aCrashShowsOneDialogNamingTheModWithinThePollOfTheGameEnding() = runTest {
+        val watched = Watched(this, listOf(neon, TestMod("other", "Other", 12)))
+        watched.start()
+        watched.play()
+        val took = watched.end(directory)
+        println("game exit to dialog: $took, with Deadlock's process read every 2 s")
+        assertTrue(took != null && took <= 2.seconds, "shown $took after the game ended")
+        assertEquals(Blame.Named(Culprit.Mod("neon", "Neon Skins"), PackedAt.Loading(Slot(11), VpkPart.Directory)), watched.report.blame)
+        assertEquals(listOf<Fix>(Fix.TurnOff("neon")), watched.report.fixes(watched.library.state.value))
+        assertEquals(1, watched.dumps.reads)
+        assertTrue(watched.report.steamChecks)
+        assertFalse("/" in watched.report.details.substringBefore("Hideout:").replace("game\\", ""), watched.report.details)
+        assertTrue(watched.log.single { it.startsWith("Deadlock crashed") }.contains("FrozenAtStart"))
+    }
+
+    @Test
+    fun turningTheModOffSavesTheChoiceAndRemembersTheCrash() = runTest {
+        val storage = CountingStorage()
+        val watched = Watched(this, listOf(neon), storage)
+        watched.start()
+        watched.play()
+        watched.end(directory)
+        watched.watch.act(CrashAction.Fix)
+        watched.settle()
+        assertNull(watched.watch.dialog.value)
+        assertFalse((watched.library.state.value.library as LibraryStatus.Ready).records.single().enabled, "the mod is off once Deadlock is closed")
+        val again = Watched(this, listOf(neon), storage, watched.dumps)
+        again.start()
+        assertNull(again.watch.dialog.value, "a restart does not show an answered crash again")
+        again.play()
+        again.end(CrashFixtures.gameDump("proton/console-crash"))
+        assertIs<Blame.Unattributed>(again.report.blame, "a newer crash is shown")
+    }
+
+    @Test
+    fun notNowRemembersTheCrashAndLeavesTheModOn() = runTest {
+        val watched = Watched(this, listOf(neon))
+        watched.start()
+        watched.play()
+        watched.end(directory)
+        watched.watch.act(CrashAction.Dismiss)
+        watched.settle()
+        assertNull(watched.watch.dialog.value)
+        assertTrue((watched.library.state.value.library as LibraryStatus.Ready).records.single().enabled)
+        watched.play()
+        watched.end()
+        assertNull(watched.watch.dialog.value)
+        assertEquals(1, watched.dumps.reads)
+    }
+
+    @Test
+    fun aCrashWhileHideoutWasClosedIsFoundAtStart() = runTest {
+        val storage = CountingStorage()
+        Watched(this, listOf(neon), storage).start()
+        val later = Watched(this, listOf(neon), storage, FixtureDumps().apply { write(directory, Watched.Base + 10.seconds) })
+        later.settle(20.seconds)
+        later.start()
+        assertEquals(Blame.Named(Culprit.Mod("neon", "Neon Skins"), PackedAt.Loading(Slot(11), VpkPart.Directory)), later.report.blame)
+        assertTrue(later.log.single { it.startsWith("Deadlock crashed") }.contains("ReadNow"))
+    }
+
+    @Test
+    fun dumpsFromBeforeTheFirstRunOrOlderThanThreeDaysStaySilent() = runTest {
+        val old = Watched(this, listOf(neon), dumps = FixtureDumps().apply { write(directory, Watched.Base - 1.seconds) })
+        old.start()
+        assertNull(old.watch.dialog.value, "older than the first run")
+        val storage = CountingStorage(MemoryStorage(mapOf("crash-record.json" to """{"baselineMs":${(Watched.Base - 100.hours).toEpochMilliseconds()}}""")))
+        val stale = Watched(this, listOf(neon), storage, FixtureDumps().apply { write(directory, Watched.Base - 73.hours) })
+        stale.start()
+        assertNull(stale.watch.dialog.value, "three days old")
+        assertEquals(0, old.dumps.reads + stale.dumps.reads)
+    }
+
+    @Test
+    fun ofSeveralUnseenCrashesOnlyTheNewestIsShown() = runTest {
+        val watched = Watched(this, listOf(neon))
+        watched.start()
+        watched.play()
+        watched.dumps.write(CrashFixtures.gameDump("proton/console-crash"), watched.clock.now())
+        watched.settle(1.seconds)
+        watched.end(directory)
+        assertIs<Blame.Named>(watched.report.blame)
+        watched.watch.act(CrashAction.Dismiss)
+        watched.settle()
+        watched.play()
+        watched.end()
+        assertNull(watched.watch.dialog.value, "the older crash was passed over, not queued")
+    }
+
+    @Test
+    fun theLibraryTheGameRanWithIsBlamedEvenWhenItChangesAsTheGameCloses() = runTest {
+        val watched = Watched(this, listOf(neon, TestMod("other", "Other", 12)))
+        watched.start()
+        watched.play()
+        watched.library.reorder(watched.library.state.value.orderView!!, listOf("other", "neon"))
+        watched.settle()
+        watched.end(directory)
+        watched.settle()
+        val records = (watched.library.state.value.library as LibraryStatus.Ready).records
+        val slots = records.associate { record -> record.installId to record.sets.mapNotNull(record::numberOf).single().value }
+        assertTrue(slots.getValue("other") < slots.getValue("neon") && slots.getValue("neon") != 11, "the reorder renumbered the sets once Deadlock closed: $slots")
+        assertEquals(Culprit.Mod("neon", "Neon Skins"), (watched.report.blame as Blame.Named).culprit, "pak11 held Neon Skins while the game ran")
+    }
+
+    @Test
+    fun aCrashThatNamesAModHoldsTheAutomaticPutBackUntilThePlayerAnswers() = withViewModels { viewModels ->
+        val watched = Watched(this, listOf(neon, TestMod("other", "Other", 12)))
+        val shell = viewModels.keep(ShellViewModel(watched.library, FakeGameLauncher(), crashes = watched.watch))
+        backgroundScope.launch { shell.uiState.collect {} }
+        watched.start()
+        watched.play()
+        watched.end(directory)
+        assertEquals(Aftermath.WillCheck, watched.report.aftermath(watched.library.state.value))
+        steamChecksTheFiles(watched)
+        assertEquals(Aftermath.AlreadyOff, watched.report.aftermath(watched.library.state.value), "the dialog now says Steam turned mods off")
+        watched.settle(10.seconds)
+        assertIs<ModLoading.Off>(watched.library.state.value.loading, "nothing put the broken mod back while the player has not answered")
+        watched.watch.act(CrashAction.Fix)
+        watched.settle()
+        assertEquals(ModLoading.Loads(LoadingOwner.Hideout), watched.library.state.value.loading, "put back once it was turned off")
+        val records = (watched.library.state.value.library as LibraryStatus.Ready).records
+        assertEquals(listOf("other"), records.filter { it.enabled }.map { it.installId })
+        assertNull(shell.uiState.value.rewrite, "the crash dialog already said what Steam did: no chip says it again")
+    }
+
+    @Test
+    fun aCrashThatNamesNoModNeverHoldsThePutBack() = withViewModels { viewModels ->
+        val watched = Watched(this, listOf(neon))
+        val shell = viewModels.keep(ShellViewModel(watched.library, FakeGameLauncher(), crashes = watched.watch))
+        backgroundScope.launch { shell.uiState.collect {} }
+        watched.start()
+        watched.play()
+        watched.end(CrashFixtures.gameDump("proton/panorama-layout-broken"))
+        assertEquals(Blame.Unattributed(Why.NoModHoldsIt, canSearch = true), watched.report.blame)
+        steamChecksTheFiles(watched)
+        assertEquals(ModLoading.Loads(LoadingOwner.Hideout), watched.library.state.value.loading)
+    }
+
+    @Test
+    fun aChunkTheGameCouldNotReadLeavesSteamAlone() = runTest {
+        val watched = Watched(this, listOf(neon))
+        watched.start()
+        watched.play()
+        watched.end(CrashFixtures.gameDump("proton/vpk-chunk-missing"))
+        assertNull(watched.report.aftermath(watched.library.state.value), "the game marked nothing corrupt: Steam will not check")
+    }
+
+    private fun steamChecksTheFiles(watched: Watched) {
+        val gameInfo = watched.world.files.gameInfo(watched.world.root)!!
+        watched.world.files.writeGameInfo(watched.world.root, withoutHideoutBlock(gameInfo))
+        watched.settle()
+    }
+}

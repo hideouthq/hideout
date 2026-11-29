@@ -127,6 +127,7 @@ fun AppContent(state: HideoutAppState) {
                             state.navigator.openSection(Section.Library)
                         },
                         firewallAsking = customGames?.firewallAsking?.collectAsState()?.value == true,
+                        crashes = state.container.crashes,
                     )
                     FileImportHost(state.fileImport, state.container.modLibrary)
                     ProfileImportHost(state.container, state.modal)

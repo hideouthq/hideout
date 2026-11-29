@@ -2,6 +2,7 @@ package gg.hideouthq.feature.shell
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import gg.hideouthq.core.crash.CrashWatch
 import gg.hideouthq.core.data.GameLauncher
 import gg.hideouthq.core.data.InstallStatus
 import gg.hideouthq.core.library.ChangeStage
@@ -55,6 +56,8 @@ class ShellViewModel(
     private val imports: ProfileImports = ProfileImports(),
     /** What the catalogue holds for a mod id, which decides whether a shared mod's files are pinned. */
     private val catalogue: (String) -> Mod? = { null },
+    /** Holds the automatic put-back while a crash it would undo waits for the player's answer. */
+    private val crashes: CrashWatch? = null,
 ) : ViewModel(), NoticeActions, ProfileActions {
     private data class Local(
         val failed: ShellNotice? = null,
@@ -106,7 +109,11 @@ class ShellViewModel(
             // A game update or another tool can drop Hideout's lines from gameinfo.gi; while mods are wanted, they go straight back.
             modLibrary.state.map { (it.loading as? ModLoading.Off)?.alerts == true && it.deadlock == GameActivity.Closed }
                 .distinctUntilChanged()
-                .collect { dropped -> if (dropped) putBack(automatic = true) }
+                .collectLatest { dropped ->
+                    if (!dropped) return@collectLatest
+                    crashes?.awaitReapplyAllowed()
+                    putBack(automatic = true)
+                }
         }
         viewModelScope.launch {
             modLibrary.state.map { it.undo }.distinctUntilChanged().filterNotNull().collect { token ->
