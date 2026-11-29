@@ -53,6 +53,8 @@ internal val crashTargets: List<Target> = listOf(
     Target("crash_found", 1440, 900) { SearchApp(Searched.Found) },
     Target("crash_found_together", 1440, 900) { SearchApp(Searched.FoundTogether) },
     Target("crash_not_a_mod", 1440, 900) { SearchApp(Searched.NotAMod) },
+    Target("crash_not_a_mod_foreign", 1440, 900) { SearchApp(Searched.NotAMod, foreign = true) },
+    Target("crash_profile_not_back", 1440, 900) { SearchApp(Searched.Found, saves = false) },
 )
 
 /** Each level, from the real dump of the scenario that shows it, its slot and search path moved onto the sample library's mods. */
@@ -100,8 +102,9 @@ private enum class Searched(val history: String) {
     NotAMod("""[{"on":[],"crashed":true}]"""),
 }
 
+/** With [foreign], a set Hideout did not install sits in `addons`; without [saves], the install list cannot be saved, so the profile cannot go back. */
 @Composable
-private fun SearchApp(searched: Searched) = AppWith({
+private fun SearchApp(searched: Searched, foreign: Boolean = false, saves: Boolean = true) = AppWith({
     val config = FakeConfig(catalogued = SampleCovers.mods)
     val manifest = sampleLibraryManifest(config)
     val main = manifest.profiles.activeProfile
@@ -110,7 +113,10 @@ private fun SearchApp(searched: Searched) = AppWith({
         """"original":"${main.id.value}","scratch":"${scratch.id.value}","repro":{"map":"new_player_basics","secondsIn":40},"playForMs":70000,"history":${searched.history}}"""
     AppContainer.fake(
         config, images = SampleCovers,
-        libraryStore = InMemoryLibraryStore(manifest.copy(profiles = ProfileBook(scratch.id, manifest.profiles.profiles + scratch))),
+        files = sampleGameFiles(config).apply { if (foreign) putBytes(SampleGameRoot, "game/citadel/addons/pak${ForeignPak}_dir.vpk", ByteArray(64)) },
+        libraryStore = InMemoryLibraryStore(manifest.copy(profiles = ProfileBook(scratch.id, manifest.profiles.profiles + scratch))).apply {
+            if (!saves) refuse = { "the disk is full" }
+        },
         crashData = MemoryStorage(mapOf("crash-record.json" to """{"baselineMs":0,"search":$journal}""")),
     )
 }, Route.Library)
