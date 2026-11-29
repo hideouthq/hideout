@@ -78,7 +78,8 @@ export function solo(mode: ModeCard): boolean {
 /** Whether the game the panel's invites and listing are for is solo: the hosted one while it runs, else the one picked to play. */
 function alone(state: GamesState, snapshot: Snapshot): boolean {
   const host = runningHost(snapshot)
-  const mode = host ? snapshot.catalog?.modes.find((m) => m.id === host.mode) : selectedMode(state, snapshot)
+  if (host) return host.solo
+  const mode = selectedMode(state, snapshot)
   return mode ? solo(mode) : false
 }
 

@@ -190,6 +190,7 @@
     const o = obj(v);
     return {
       mode: str(o.mode),
+      solo: bool(o.solo),
       phase: oneOf(["starting", "restart", "restarting", "entering", "ready", "notin", "ending", "failed", "ended"])(o.phase),
       steps: list(o.steps, step),
       words: opt(o.words, words),

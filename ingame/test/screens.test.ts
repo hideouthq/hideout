@@ -487,9 +487,20 @@ test('a solo mode reads as Solo and offers no invites or listing, and Play sends
   assert.deepEqual([back.solo, back.friends.map((f) => f.button)], [false, ['invited', 'invite']], 'a mode for more players offers them again')
 })
 
+test('a solo game hosted from a folder the catalog leaves out offers no invites or listing either', () => {
+  const ready = snapshotOf('game-ready.json').game!
+  const host: HostCard = { ...ready.host!, mode: 'my-drill' as ModeId, solo: true, link: null, players: [1, 1], listing: 'invite-only', invitees: [] }
+  const snapshot = withSolo(withFrame(snapshotOf('hello-on.json'), { ...ready, host }))
+  const { view, effects } = run(snapshot, { kind: 'mode', mode: 'bebop-wars' as ModeId }, { kind: 'friend', id: KESTREL }, { kind: 'listing', listing: 'public' })
+  assert.deepEqual([view.solo, view.friends, effects], [true, [], []])
+  assert.deepEqual(strip(snapshot)?.line, [['Playing', false], ['your game', true]])
+  const left = withFrame(snapshot, { ...ready, host: { ...host, phase: 'notin', actions: ['play', 'stop'] } })
+  assert.equal(strip(left)?.sub, null, 'nobody else is in a solo game to count')
+})
+
 test('a hosted solo game offers no invites while it runs, and the strip says it is played', () => {
   const ready = snapshotOf('game-ready.json').game!
-  const host: HostCard = { ...ready.host!, mode: 'parry-drill' as ModeId, link: null, players: [1, 1], listing: 'invite-only', invitees: [] }
+  const host: HostCard = { ...ready.host!, mode: 'parry-drill' as ModeId, solo: true, link: null, players: [1, 1], listing: 'invite-only', invitees: [] }
   const snapshot = withSolo(withFrame(snapshotOf('hello-on.json'), { ...ready, host }))
   const { view, effects } = run(snapshot, { kind: 'mode', mode: 'bebop-wars' as ModeId }, { kind: 'friend', id: KESTREL }, { kind: 'listing', listing: 'public' })
   assert.deepEqual([view.solo, view.friends, effects], [true, [], []], 'whichever mode the list shows')

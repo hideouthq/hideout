@@ -322,6 +322,7 @@
     const o = obj(v);
     return {
       mode: str(o.mode),
+      solo: bool(o.solo),
       phase: oneOf(["starting", "restart", "restarting", "entering", "ready", "notin", "ending", "failed", "ended"])(o.phase),
       steps: list(o.steps, step),
       words: opt(o.words, words),
@@ -536,26 +537,6 @@
     }
   };
 
-  // src/games.ts
-  function takesInvite(snapshot) {
-    return snapshot.game?.takesInvite !== false;
-  }
-  var LEAVE_FIRST = "Leave your current game first.";
-  function solo(mode2) {
-    return mode2.players[1] === 1;
-  }
-  var REFUSALS = {
-    accepted: "",
-    busy: "Finish the game that\u2019s running first.",
-    gone: "That\u2019s no longer there. Pick another.",
-    invalid: "Hideout couldn\u2019t read that. Try again.",
-    unavailable: "This Hideout can\u2019t do that yet.",
-    outdated: "Restart Deadlock to update Hideout games.",
-    stale: "Hideout reconnected. Press again.",
-    unreachable: "Hideout didn\u2019t answer. Is it still open?"
-  };
-  var OUTDATED = { title: "Restart Deadlock", body: REFUSALS.outdated };
-
   // src/strip.ts
   var HIDDEN = ["failed", "ended"];
   function viewStrip(snapshot, status, pressed, pointer, friends) {
@@ -570,7 +551,7 @@
     const mode2 = snapshot.catalog?.modes.find((m) => m.id === host2.mode);
     const art2 = mode2 ? mode2.art.tile ?? mode2.art.card : null;
     const name = mode2?.name ?? "your game";
-    const alone = mode2 ? solo(mode2) : false;
+    const alone = host2.solo;
     if (host2.phase === "notin") {
       return { art: art2, line: [[mode2?.name ?? "Your game", true], ["is still running", false]], sub: alone ? null : inIt(host2), buttons: outButtons(host2.actions, "Stop", pressed, pointer) };
     }
@@ -603,6 +584,23 @@
     if (rejoin) out.push({ action: "play", label: "Rejoin", primary: true });
     return { kind: "acts", acts: out };
   }
+
+  // src/games.ts
+  function takesInvite(snapshot) {
+    return snapshot.game?.takesInvite !== false;
+  }
+  var LEAVE_FIRST = "Leave your current game first.";
+  var REFUSALS = {
+    accepted: "",
+    busy: "Finish the game that\u2019s running first.",
+    gone: "That\u2019s no longer there. Pick another.",
+    invalid: "Hideout couldn\u2019t read that. Try again.",
+    unavailable: "This Hideout can\u2019t do that yet.",
+    outdated: "Restart Deadlock to update Hideout games.",
+    stale: "Hideout reconnected. Press again.",
+    unreachable: "Hideout didn\u2019t answer. Is it still open?"
+  };
+  var OUTDATED = { title: "Restart Deadlock", body: REFUSALS.outdated };
 
   // src/toasts.ts
   function wantedToasts(snapshot, friends, now, arrived, hidden, screen) {

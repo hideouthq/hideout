@@ -16,6 +16,7 @@ import gg.hideouthq.core.customgames.LiveSession
 import gg.hideouthq.core.customgames.LocalPlayer
 import gg.hideouthq.core.customgames.ModeId
 import gg.hideouthq.core.customgames.ModeList
+import gg.hideouthq.core.customgames.ModeOrigin
 import gg.hideouthq.core.customgames.Outreach
 import gg.hideouthq.core.customgames.OwnGame
 import gg.hideouthq.core.customgames.Player
@@ -51,6 +52,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -123,6 +125,15 @@ class InGameWireTest {
         golden("game-guest-notin.json", frames(LiveSession(Session.Playing(GuestLink(LinkPath.Relay), OwnGame.Out()), guest), invitedBy = InvitedBy(code, tamsin)).getValue(Topic.Game))
         val away = Session.Hosting(code, "street", mapOf(0 to Player("nori", me.steamId), 1 to Player("kestrel", kestrel.value)), OwnGame.Out())
         golden("game-notin.json", frames(LiveSession(away, hostRecord.copy(startedAt = Instant.fromEpochSeconds(1_800_000_000)))).getValue(Topic.Game))
+    }
+
+    @Test
+    fun aHostCardSaysWhetherItsGameIsSoloForAModeTheCatalogLeavesOut() = runTest {
+        val drill = FakeCustomGamesFeed.SoloMode.copy(origin = ModeOrigin.Folder("/built/parry-drill"))
+        suspend fun soloOf(record: GameRecord, session: Session) =
+            Json.parseToJsonElement(frames(LiveSession(session, record)).getValue(Topic.Game)).jsonObject.getValue("host").jsonObject["solo"]?.jsonPrimitive?.boolean
+        assertEquals(true, soloOf(GameRecord(Role.Host(drill, Choices.None, Outreach.Private), me), Session.Hosting(null, "street", mapOf(0 to Player("nori", me.steamId)), OwnGame.In)))
+        assertEquals(false, soloOf(hostRecord, Session.Hosting(code, "street", mapOf(0 to Player("nori", me.steamId)), OwnGame.In)))
     }
 
     @Test

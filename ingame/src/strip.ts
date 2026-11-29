@@ -3,7 +3,6 @@
 // menu, in the room and in a match, has its own entries for that (escmenu.ts).
 
 import type { Friends } from './friends.ts'
-import { solo } from './games.ts'
 import type { LinkStatus } from './link.ts'
 import type { Action, HostCard, SessionCard, Snapshot } from './wire.ts'
 
@@ -44,7 +43,7 @@ function hostStrip(snapshot: Snapshot, host: HostCard, pressed: boolean, pointer
   const mode = snapshot.catalog?.modes.find((m) => m.id === host.mode)
   const art = mode ? (mode.art.tile ?? mode.art.card) : null
   const name = mode?.name ?? 'your game'
-  const alone = mode ? solo(mode) : false
+  const alone = host.solo
   if (host.phase === 'notin') {
     return { art, line: [[mode?.name ?? 'Your game', true], ['is still running', false]], sub: alone ? null : inIt(host), buttons: outButtons(host.actions, 'Stop', pressed, pointer) }
   }

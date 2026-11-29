@@ -127,6 +127,7 @@ enum class ListingWire(val listing: Listing) {
 @Serializable
 data class HostCard(
     val mode: String,
+    val solo: Boolean,
     val phase: HostPhase,
     val steps: List<StepCard>,
     val words: Words?,

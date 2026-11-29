@@ -129,7 +129,8 @@
   }
   function alone(state2, snapshot) {
     const host2 = runningHost(snapshot);
-    const mode2 = host2 ? snapshot.catalog?.modes.find((m) => m.id === host2.mode) : selectedMode(state2, snapshot);
+    if (host2) return host2.solo;
+    const mode2 = selectedMode(state2, snapshot);
     return mode2 ? solo(mode2) : false;
   }
   function pickOf(setting, picks) {
@@ -581,6 +582,7 @@
     const o = obj(v);
     return {
       mode: str(o.mode),
+      solo: bool(o.solo),
       phase: oneOf(["starting", "restart", "restarting", "entering", "ready", "notin", "ending", "failed", "ended"])(o.phase),
       steps: list(o.steps, step),
       words: opt(o.words, words),

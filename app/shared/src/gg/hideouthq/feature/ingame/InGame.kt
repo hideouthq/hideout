@@ -311,6 +311,7 @@ private suspend fun hostCard(view: GameView, role: Role.Host, players: Pair<Int,
     val body = view.body
     return HostCard(
         mode = role.mode.id.value,
+        solo = view.solo,
         phase = hostPhase(body),
         steps = (body as? Body.Starting)?.steps.orEmpty().map { stepCard(it, view.face.namePhrase, hostName = null) },
         words = headlineOf(body, view)?.let { Words(it.title.load(words), it.body.load(words)) },

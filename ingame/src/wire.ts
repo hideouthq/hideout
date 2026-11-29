@@ -81,6 +81,8 @@ export type HostPhase = 'starting' | 'restart' | 'restarting' | 'entering' | 're
 
 export interface HostCard {
   mode: ModeId
+  /** The hosted mode is for one player, which a mode hosted from a folder says only here: the catalog leaves those out. */
+  solo: boolean
   phase: HostPhase
   steps: Step[]
   words: Words | null
@@ -302,6 +304,7 @@ function host(v: Json): HostCard {
   const o = obj(v)
   return {
     mode: str(o.mode) as ModeId,
+    solo: bool(o.solo),
     phase: oneOf<HostPhase>(['starting', 'restart', 'restarting', 'entering', 'ready', 'notin', 'ending', 'failed', 'ended'])(o.phase),
     steps: list(o.steps, step),
     words: opt(o.words, words),
