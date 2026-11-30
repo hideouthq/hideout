@@ -108,4 +108,4 @@ require (
 	honnef.co/go/tools v0.8.1 // indirect
 )
 
-replace github.com/paralin/modlock => github.com/hideouthq/modlock v0.1.74-0.20261129200321-456659dc8012
+replace github.com/paralin/modlock => github.com/hideouthq/modlock v0.1.74-0.20261129200321-78f06673deb9
