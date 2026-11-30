@@ -106,7 +106,8 @@ class Dump internal constructor(
                 uptime = uptime,
                 map = header?.let { CurrentMap.find(it)?.groupValues?.get(1) }?.takeIf { it.isNotBlank() && it != "(unknown)" },
                 beforeFirstFrame = header?.let { TotalFrames.find(it)?.groupValues?.get(1) } == NoFrame,
-                quitting = history.any { QuitRequest.containsMatchIn(it) },
+                quitting = logged.firstOrNull { HostState.containsMatchIn(it.text) }?.takeIf { QuitRequest.containsMatchIn(it.text) }
+                    ?.at?.toDoubleOrNull()?.seconds?.let { asked -> uptime != null && uptime - asked <= QuitWindow } == true,
             )
             return Dump(
                 file, ending, session, history.any { MarkCorrupt in it }, mountedSlots(history), header?.let { Build.find(it)?.groupValues?.get(1)?.trim() },
@@ -116,7 +117,10 @@ class Dump internal constructor(
     }
 }
 
-/** [quitting]: the game had been asked to quit, by its own Exit, `quit` or a window manager's close, so it stopped on its way out. */
+/**
+ * [quitting]: the game stopped on its way out. Its last change of state was a request to quit, by its own Exit, `quit` or a
+ * window manager's close, made just before it stopped.
+ */
 data class Session(val crashedAt: Instant, val uptime: Duration?, val map: String?, val beforeFirstFrame: Boolean, val quitting: Boolean) {
     /** When the game started, by the dump's own clock: the file's time less the uptime the handler wrote. */
     val startedAt: Instant get() = crashedAt - (uptime ?: Duration.ZERO)
@@ -250,7 +254,11 @@ private val FatalPatterns: List<Pair<Regex, (MatchResult) -> FatalAbout>> = list
 private const val HistoryHeading = "Console History (reversed)"
 private const val MarkCorrupt = "MarkContentCorrupt"
 private const val NoFrame = "18446744073709551615"
+private val HostState = Regex("""^(?:CHostStateMgr::QueueNewRequest\(|HostStateRequest::Start\(|Host activate: |SwitchToLoop |Loading map )""")
 private val QuitRequest = Regex("""^CHostStateMgr::QueueNewRequest\( Quitting,|^HostStateRequest::Start\(HSR_QUIT\)|^Host activate: Quitting""")
+
+/** The dumps of games that crashed as they were closed stopped at most 78 ms after the request to quit. */
+private val QuitWindow = 2.seconds
 private val AbortMessage = Regex("""AbortMessage\(\{(?:FATAL ERROR: )?(.*?)\n?\}\)""", RegexOption.DOT_MATCHES_ALL)
 private val Uptime = Regex("""Uptime\(\s*([0-9.]+)\s*\)""")
 private val TotalFrames = Regex("""Total frames\(\s*([0-9]+)\s*\)""")

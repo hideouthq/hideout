@@ -7,6 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.minutes
 
 class DumpParseTest {
     private val hud = ResourcePath("panorama/layout/hud.vxml_c")
@@ -105,6 +106,19 @@ class DumpParseTest {
         assertEquals(listOf("proton/close-crash-on-quit", "proton/close-crash-on-quit-later-lines"), quitting)
         val closed = CrashFixtures.gameDump("proton/close-crash-on-quit")
         assertEquals("After 2522 s on dl_hideout, while quitting", Dump.parse(closed.file(), closed.parts).summary[1])
+    }
+
+    @Test
+    fun aGameIsOnItsWayOutOnlyUntilItDoesAnythingButQuit() {
+        val closed = CrashFixtures.gameDump("proton/close-crash-on-quit")
+        fun quitting(dump: FixtureDump) = Dump.parse(dump.file(), dump.parts).session.quitting
+        assertTrue(quitting(closed.thenLogged("server acknowledged to slot 5 client only predicted into 3 slots, full repredict will occur")), "chatter after the request")
+        assertFalse(
+            quitting(closed.thenLogged("CHostStateMgr::QueueNewRequest( Loading (dl_hideout), 11 )", "HostStateRequest::Start(HSR_GAME):  loop(levelload) id(11) addons() desc(Loading (dl_hideout))", "Loading map \"dl_hideout\"")),
+            "it loaded a map after the request",
+        )
+        assertFalse(quitting(closed.thenLogged("Avg Frame: 15.63ms, Avg Idle: 0.00ms - 3840 frames", after = 10.minutes)), "it ran on long after the request")
+        assertFalse(quitting(CrashFixtures.gameDump("proton/console-crash").thenLogged("CHostStateMgr::QueueNewRequest( Quitting, 9 )", "SwitchToLoop game requested:  id [3] addons []")), "the quit was not its last request")
     }
 
     @Test
