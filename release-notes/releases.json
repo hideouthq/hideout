@@ -2,6 +2,61 @@
   "schema": 1,
   "versions": [
     {
+      "version": "0.4.0",
+      "date": "2026-11-30",
+      "kind": "feature",
+      "highlights": [
+        {
+          "title": "Hideout games while you're in a party",
+          "text": "Hideout games has its own card on Deadlock's Play page, so you can open it even when Custom Match says it's unavailable in a party.",
+          "image": "0.4.0-play@2x.webp"
+        },
+        {
+          "title": "Find the mod behind a crash",
+          "text": "When Deadlock crashes, Hideout tells you which mod did it and fixes it in one click. If it can't tell, it finds the mod for you in a few launches.",
+          "image": "0.4.0-crashes@2x.webp"
+        }
+      ],
+      "new": [
+        {
+          "area": "Game",
+          "text": "Find the mod for me turns some of your mods off for each launch, and after a few launches tells you which one crashes the game. Your profile goes back to how it was."
+        },
+        {
+          "area": "Game",
+          "text": "Modes for one player, like trainers, start right away on your PC, without a code, invites or a public listing."
+        },
+        {
+          "area": "Settings",
+          "text": "A game you host stops by itself after 15 minutes with nobody in it, you included, and your mods go back. Change the time or turn it off with Stop empty games in Settings."
+        },
+        {
+          "area": "Settings",
+          "text": "Bug reports include Deadlock's recent crashes and the last lines from the game's console before each one, with player names and addresses taken out."
+        }
+      ],
+      "improved": [
+        {
+          "area": "Library",
+          "text": "When a mod has the same model in it more than once, a skin repair now fixes every copy."
+        },
+        {
+          "area": "Setup",
+          "text": "You can move the window by dragging the top of the setup screens."
+        }
+      ],
+      "fixed": [
+        {
+          "area": "General",
+          "text": "Hideout no longer opens to a black window on Windows PCs that can't draw with DirectX or OpenGL."
+        },
+        {
+          "area": "Game",
+          "text": "A mod that changes Deadlock's Play page no longer stops Hideout's menus from showing in the game. Only the Hideout games card is left out."
+        }
+      ]
+    },
+    {
       "version": "0.3.0",
       "date": "2026-11-24",
       "kind": "feature",
