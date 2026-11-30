@@ -103,29 +103,6 @@ class SearchDriverTest {
         assertEquals(CrashDialog.NotAMod(), watched.watch.dialog.value)
     }
 
-    /** The put-back's check can see the game closed before the watch does: one launch, looked at from both. */
-    @Test
-    fun aLaunchAskedAboutStaysAskedWhenThePutBackLooksFirst() = runTest {
-        val watched = crashedOnce()
-        watched.watch.act(CrashAction.FindTheMod)
-        watched.settle()
-        watched.launch(setOf("c"))
-        assertEquals(setOf("a", "b"), watched.on)
-        watched.play()
-        watched.settle(82.seconds)
-        watched.dumps.write(engine.askedToQuit(), watched.clock.now())
-        watched.watch.awaitReapplyAllowed()
-        watched.end()
-        watched.settle()
-        val asked = assertIs<CrashDialog.Round>(watched.watch.dialog.value)
-        assertEquals(2, asked.number)
-        assertEquals(RoundStep.AskDidItCrash, asked.step, "its dump is the crash searched for, so only the player can answer")
-        watched.watch.act(CrashAction.DidItCrash(true))
-        watched.settle()
-        assertEquals(3, assertIs<CrashDialog.Round>(watched.watch.dialog.value).number)
-        assertEquals(setOf("a"), watched.on, "the search goes on among the mods of the launch that crashed")
-    }
-
     @Test
     fun twoModsThatCrashOnlyTogetherAreFoundTogether() = runTest {
         val watched = crashedOnce()

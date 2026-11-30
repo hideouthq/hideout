@@ -184,7 +184,11 @@ class CrashWatch(
                             if (trial != null) published.update { if (it is CrashDialog.Round) it.copy(step = RoundStep.GameRunning) else it }
                         }
                     }
-                    GameActivity.Closed -> if (root != null) safely { look(root, clock.now()) }
+                    GameActivity.Closed -> if (root != null) {
+                        val session = seen
+                        seen = null
+                        safely { look(root, session, clock.now()) }
+                    }
                     GameActivity.Unread, GameActivity.Unknown -> Unit
                 }
             }
@@ -202,7 +206,7 @@ class CrashWatch(
      * on, so putting mods back after Steam's check cannot re-enable the mod a crash names before the player chose.
      */
     suspend fun awaitReapplyAllowed() {
-        (library.state.value.game as? GameStatus.Ready)?.root?.let { root -> safely { look(root, clock.now()) } }
+        (library.state.value.game as? GameStatus.Ready)?.root?.let { root -> safely { look(root, seen, clock.now()) } }
         combine(published, library.state, ::holdsReapply).first { !it }
     }
 
@@ -423,14 +427,8 @@ class CrashWatch(
         return true
     }
 
-    /**
-     * The game was seen closed at [closedAt]; a launch of the search lasted until then, however long its dumps take to
-     * read. The session seen running ends at the first look after it, so whichever of the watch and the put-back's check
-     * looks first judges it, and the other finds no session to judge again.
-     */
-    private suspend fun look(root: GameRoot, closedAt: Instant) = mutex.withLock {
-        val session = seen
-        seen = null
+    /** The game was seen closed at [closedAt]; a launch of the search lasted until then, however long its dumps take to read. */
+    private suspend fun look(root: GameRoot, session: Seen?, closedAt: Instant) = mutex.withLock {
         endAftermath(session)
         val listed = when (val listing = dumps.list(root)) {
             is DumpListing.Listed -> listing.files
