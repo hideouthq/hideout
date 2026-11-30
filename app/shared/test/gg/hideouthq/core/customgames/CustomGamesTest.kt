@@ -119,6 +119,10 @@ private class FakeSessionFiles(initial: GameActivity = GameActivity.Closed) : Se
         if (releaseProblem == null) held = false
         return releaseProblem
     }
+
+    val mods = mutableMapOf<MenusBlock, String>()
+
+    override suspend fun modOf(block: MenusBlock): String? = mods[block]
 }
 
 private val Game = GameRoot("/games/Deadlock")
@@ -2447,15 +2451,39 @@ class CustomGamesTest {
 
     @Test
     fun aFolderWhoseMenusLoadFirstRefusesTheJoinBeforeDeadlockStartsOrAnythingIsHeld() = game {
-        platform.aheadOfMenus = "citadel/modlock_dev/31bb65da30bd1ed1"
+        platform.aheadOfMenus = DevBlock
         found()
         games.confirmJoin(null)
         settle()
-        assertEquals(Session.Ended(EndReason.Refused(Refusal.MenusBlocked("citadel/modlock_dev/31bb65da30bd1ed1"))), session)
+        assertEquals(Session.Ended(EndReason.Refused(Refusal.MenusBlocked(MenusBlocker.DevSession(DevBlock)))), session)
         assertEquals(emptyList(), files.calls, "nothing held and nothing started")
         assertEquals(emptyList(), link.enters, "no wait for menus that can't load")
         assertTrue(logs.any { "citadel/modlock_dev/31bb65da30bd1ed1" in it }, "$logs")
     }
+
+    @Test
+    fun menusInTheWayFromALibraryModAreNamedByItsTitleAndAnyOtherByItsFile() = game {
+        val addons = MenusBlock("citadel/addons", "pak03_dir.vpk")
+        platform.aheadOfMenus = addons
+        files.mods[addons] = "Old UI"
+        found()
+        games.confirmJoin(null)
+        settle()
+        assertEquals(Session.Ended(EndReason.Refused(Refusal.MenusBlocked(MenusBlocker.LibraryMod(addons, "Old UI")))), session)
+        assertTrue(logs.any { "pak03_dir.vpk" in it && "Old UI" in it }, "$logs")
+    }
+
+    @Test
+    fun menusInTheWayNoLibraryModHoldsAreAnotherTools() = game {
+        val other = MenusBlock("citadel\\old_ui", "pak01_dir.vpk")
+        platform.aheadOfMenus = other
+        found()
+        games.confirmJoin(null)
+        settle()
+        assertEquals(Session.Ended(EndReason.Refused(Refusal.MenusBlocked(MenusBlocker.Foreign(other)))), session)
+    }
+
+    private val DevBlock = MenusBlock("citadel/modlock_dev/31bb65da30bd1ed1", "pak01_dir.vpk")
 
     private val Listed = FakeCustomGamesFeed.SampleModes.runtime.renderer.sha256
 
@@ -2864,13 +2892,13 @@ class CustomGamesTest {
         games.stop()
         settle()
 
-        platform.aheadOfMenus = "citadel/modlock_dev/31bb65da30bd1ed1"
+        platform.aheadOfMenus = DevBlock
         games.refreshModes()
         settle()
         assertNull(games.restartsDeadlock.value, "a restart would load the same menus")
         games.host(Source, Choices.None, null)
         settle()
-        assertEquals(Session.Ended(EndReason.Refused(Refusal.MenusBlocked("citadel/modlock_dev/31bb65da30bd1ed1"))), session)
+        assertEquals(Session.Ended(EndReason.Refused(Refusal.MenusBlocked(MenusBlocker.DevSession(DevBlock)))), session)
         assertFalse("close" in files.calls)
     }
 

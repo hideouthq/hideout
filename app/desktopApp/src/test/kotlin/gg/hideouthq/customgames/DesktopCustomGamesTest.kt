@@ -32,6 +32,7 @@ import gg.hideouthq.core.customgames.DisplayName
 import gg.hideouthq.core.customgames.PreparedHost
 import gg.hideouthq.core.customgames.GameSetup
 import gg.hideouthq.core.customgames.MenusScreenPort
+import gg.hideouthq.core.customgames.MenusBlock
 import gg.hideouthq.core.customgames.MenusPack
 import gg.hideouthq.core.customgames.MenusStamp
 import gg.hideouthq.core.customgames.PackToken
@@ -819,17 +820,22 @@ class DesktopCustomGamesTest {
         searchPaths(*hideouts, "Game citadel")
         assertNull(blockedBy(), "the menus' own pack")
         searchPaths("// MODLOCK DEV BEGIN", "Game citadel/modlock_dev/31bb65da30bd1ed1", "Mod \"citadel\"", "Write \"citadel\"", "// MODLOCK DEV END", *hideouts, "Game citadel")
-        assertEquals("citadel/modlock_dev/31bb65da30bd1ed1", blockedBy())
+        assertEquals(MenusBlock("citadel/modlock_dev/31bb65da30bd1ed1", "pak01_dir.vpk"), blockedBy())
         searchPaths("Game citadel/tweaks", "Game citadel/gone", "Game citadel/news_only", *hideouts, "Game citadel")
-        assertEquals("citadel/news_only", blockedBy(), "the news layout alone takes the menus' place")
+        assertEquals(MenusBlock("citadel/news_only", "pak01_dir.vpk"), blockedBy(), "the news layout alone takes the menus' place")
         searchPaths("Game \"citadel\\news_only\"", *hideouts, "Game citadel")
-        assertEquals("citadel\\news_only", blockedBy(), "as written, with Windows' separator")
+        assertEquals(MenusBlock("citadel\\news_only", "pak01_dir.vpk"), blockedBy(), "as written, with Windows' separator")
+        packIn("addons", "pak02_dir.vpk", "materials/ui/hud.vtex_c" to "x")
+        packIn("addons", "pak07_dir.vpk", "panorama/layout/latest_news.vxml_c" to "x")
+        packIn("addons", "pak12_dir.vpk", "panorama/layout/latest_news.vxml_c" to "x")
+        searchPaths("Game citadel/addons", *hideouts, "Game citadel")
+        assertEquals(MenusBlock("citadel/addons", "pak07_dir.vpk"), blockedBy(), "another tool's addons line ahead names the first of its packs Deadlock reads")
         searchPaths("Game citadel/hud", *hideouts, "Game citadel")
         assertNull(blockedBy(), "a layout only the in-game UI copies leaves the menus working")
         assertEquals("citadel/hud", runBlocking { games.inGameBlockedBy(game) }, "and turns that UI off")
         pack("popup", "panorama/layout/popups/citadel_popup_custom_match.vxml_c")
         searchPaths("Game citadel/popup", "Game citadel/news_only", *hideouts, "Game citadel")
-        assertEquals("citadel/news_only", blockedBy())
+        assertEquals(MenusBlock("citadel/news_only", "pak01_dir.vpk"), blockedBy())
         assertEquals("citadel/popup", runBlocking { games.inGameBlockedBy(game) }, "the Custom Match popup alone")
         pack("play", "panorama/layout/citadel_db_page_play.vxml_c")
         searchPaths("Game citadel/play", *hideouts, "Game citadel")
@@ -902,6 +908,7 @@ class DesktopCustomGamesTest {
             override suspend fun closeClient() = Unit
             override suspend fun release(): LibraryProblem? = null
             override suspend fun resume(game: GameRoot) = Unit
+            override suspend fun modOf(block: MenusBlock): String? = null
         }
         val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
         try {

@@ -1,5 +1,6 @@
 package gg.hideouthq.customgames
 
+import gg.hideouthq.core.customgames.MenusBlock
 import gg.hideouthq.core.customgames.MenusPack
 import gg.hideouthq.core.customgames.MenusStamp
 import gg.hideouthq.core.customgames.PackToken
@@ -119,10 +120,10 @@ internal class GamesFolder(private val helper: Path, private val workFolder: Pat
     }
 
     /**
-     * The first folder ahead of the menus with a file the renderer needs. What the engine reads of each folder is its loose
-     * files and its `pak*_dir.vpk` packs; only the packs' trees are read here.
+     * The first folder ahead of the menus with a file the renderer needs, and its first pack with one. What the engine
+     * reads of each folder is its loose files and its `pak*_dir.vpk` packs; only the packs' trees are read here.
      */
-    fun menusBlockedBy(game: GameRoot): String? {
+    fun menusBlockedBy(game: GameRoot): MenusBlock? {
         val own = filesIn(rootOf(game).resolve(MenusFolder).resolve(PackFile)).keys.filterNot(::isInGame).toSet()
         if (own.isEmpty()) return null
         return aheadWith(game, own::contains)
@@ -132,10 +133,12 @@ internal class GamesFolder(private val helper: Path, private val workFolder: Pat
      * The first folder ahead of the menus with an in-game UI file, whether or not the pack holds that UI now. The Play
      * page is left out, since a copy ahead only hides Hideout's option on it and the rest still works.
      */
-    fun inGameBlockedBy(game: GameRoot): String? = aheadWith(game) { isInGame(it) && it != "panorama/layout/citadel_db_page_play.vxml_c" }
+    fun inGameBlockedBy(game: GameRoot): String? = aheadWith(game) { isInGame(it) && it != "panorama/layout/citadel_db_page_play.vxml_c" }?.folder
 
-    private fun aheadWith(game: GameRoot, wanted: (String) -> Boolean): String? =
-        searchOrderOf(game)?.aheadOfMenus.orEmpty().firstOrNull { path -> packsIn(game, path).any { pack -> filesIn(pack).keys.any(wanted) } }
+    /** Deadlock reads a folder's packs in their number's order, so the pack named is the one it loads the file from. */
+    private fun aheadWith(game: GameRoot, wanted: (String) -> Boolean): MenusBlock? = searchOrderOf(game)?.aheadOfMenus.orEmpty().firstNotNullOfOrNull { path ->
+        packsIn(game, path).sortedBy { PakNumbers.mounted(it.name)?.value ?: Int.MAX_VALUE }.firstOrNull { pack -> filesIn(pack).keys.any(wanted) }?.let { MenusBlock(path, it.name) }
+    }
 
     private fun searchOrderOf(game: GameRoot): SearchOrderRead.Read? {
         val info = try {

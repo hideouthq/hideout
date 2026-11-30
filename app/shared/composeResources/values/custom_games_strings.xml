@@ -349,8 +349,12 @@
     <string name="cg_ingame_unsaved_body">It holds until Hideout closes. You can change it any time in Settings.</string>
     <string name="cg_ingame_blocked_lead">Hideout games won’t show inside Deadlock.</string>
     <string name="cg_ingame_blocked_body">A mod in %1$s changes Deadlock’s HUD or Custom Match screen, and gameinfo.gi loads it ahead of Hideout. You can still host and join from here. Remove that mod, or load it after Hideout, then restart Deadlock.</string>
-    <string name="cg_problem_menus_blocked_title">Another tool’s menus are in the way</string>
-    <string name="cg_problem_menus_blocked_body">gameinfo.gi loads a folder with its own menus ahead of Hideout’s, so Deadlock can’t play a mode. Stop any Modlock dev session and close Deadlock, then try again.</string>
+    <string name="cg_problem_menus_blocked_title">Another mod’s menus are in the way</string>
+    <string name="cg_problem_menus_blocked_body">%1$s in %2$s replaces Deadlock’s main menu, so Hideout’s menus can’t load. Turn that mod off in the tool that installed it, then try again.</string>
+    <string name="cg_problem_menus_blocked_mod_title">%1$s is in the way</string>
+    <string name="cg_problem_menus_blocked_mod_body">%1$s replaces Deadlock’s main menu, so Hideout’s menus can’t load. Turn it off while you play Hideout games, then try again.</string>
+    <string name="cg_problem_menus_blocked_dev_title">A Modlock dev session is in the way</string>
+    <string name="cg_problem_menus_blocked_dev_body">Its menus load ahead of Hideout’s, so Deadlock can’t play a mode. Stop the Modlock dev session and close Deadlock, then try again.</string>
     <string name="cg_problem_slow_title">That took too long</string>
     <string name="cg_problem_slow_body">The game didn’t get ready in time. Try again.</string>
     <string name="cg_problem_reach_title">Couldn’t reach %1$s’s PC</string>

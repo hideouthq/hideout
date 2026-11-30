@@ -20,6 +20,7 @@ import gg.hideouthq.core.customgames.InviteOffer
 import gg.hideouthq.core.customgames.JournalEntry
 import gg.hideouthq.core.customgames.LinkProcess
 import gg.hideouthq.core.customgames.LocalPlayer
+import gg.hideouthq.core.customgames.MenusBlock
 import gg.hideouthq.core.customgames.MenusPack
 import gg.hideouthq.core.customgames.MenusScreenPort
 import gg.hideouthq.core.customgames.MenusStamp
@@ -382,7 +383,7 @@ class DesktopCustomGames internal constructor(
 
     override suspend fun clearEndedDevSession(game: GameRoot) = withContext(Dispatchers.IO) { gamesFolder.clearEndedDevSession(game) }
 
-    override suspend fun menusBlockedBy(game: GameRoot): String? = withContext(Dispatchers.IO) { gamesFolder.menusBlockedBy(game) }
+    override suspend fun menusBlockedBy(game: GameRoot): MenusBlock? = withContext(Dispatchers.IO) { gamesFolder.menusBlockedBy(game) }
 
     override suspend fun inGameBlockedBy(game: GameRoot): String? = withContext(Dispatchers.IO) { gamesFolder.inGameBlockedBy(game) }
 

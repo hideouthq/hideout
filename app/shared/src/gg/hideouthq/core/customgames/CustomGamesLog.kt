@@ -231,7 +231,11 @@ private val Refusal.said: String
     get() = when (this) {
         Refusal.ContentNotStaged -> "the mode's content couldn't go in the game's folder"
         Refusal.MenusUnavailable -> "no menus pack could be built"
-        is Refusal.MenusBlocked -> "gameinfo.gi loads $by ahead of Hideout's menus, and it has menus files of its own"
+        is Refusal.MenusBlocked -> "gameinfo.gi loads ${by.block.folder} ahead of Hideout's menus, and its ${by.block.pack} has menus files of its own" + when (val by = by) {
+            is MenusBlocker.DevSession -> ", a Modlock dev session's"
+            is MenusBlocker.LibraryMod -> ", the library's ${by.title}"
+            is MenusBlocker.Foreign -> ""
+        }
         is Refusal.Library -> problem.reason()
         is Refusal.Preflight -> when (val problem = problem) {
             PreflightProblem.SteamNotFound -> "Steam isn't where Modlock looks for it"

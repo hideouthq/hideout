@@ -5,6 +5,7 @@ import gg.hideouthq.core.customgames.EndReason
 import gg.hideouthq.core.customgames.FileRelease
 import gg.hideouthq.core.customgames.JournalEntry
 import gg.hideouthq.core.customgames.LibrarySessionFiles
+import gg.hideouthq.core.customgames.MenusBlock
 import gg.hideouthq.core.customgames.Choices
 import gg.hideouthq.core.customgames.SessionEvent
 import gg.hideouthq.core.customgames.ProcessIdentity
@@ -131,6 +132,19 @@ class ModLibrarySessionTest {
             assertContentEquals(mounted(if (modded) HideoutGameInfo else VanillaGameInfo), world.gameInfo(), "modded=$modded")
         }
     }
+
+    @Test
+    fun aPackInTheWayOfTheMenusIsNamedByTheModWhoseSetItIs() = runTest {
+        val (_, library) = opened()
+        runCurrent()
+        val files = LibrarySessionFiles(library, FakeGameLauncher())
+        assertEquals("Bubblegum ivy", files.modOf(MenusBlock("citadel/addons", "pak03_dir.vpk")))
+        assertEquals("Bubblegum ivy", files.modOf(MenusBlock("citadel\\Addons\\", "PAK03_DIR.VPK")), "as Windows writes it")
+        assertNull(files.modOf(MenusBlock("citadel/addons", "pak04_dir.vpk")), "no mod's slot")
+        assertNull(files.modOf(MenusBlock("citadel/hideout_addons2", "pak03_dir.vpk")), "another folder's slot 3")
+        assertNull(files.modOf(MenusBlock("citadel/old_ui", "pak03_dir.vpk")), "a folder Hideout doesn't load")
+    }
+
     private val crashedOwn = JournalEntry(root, ProcessIdentity(77, 5), SessionOwned(appIdFile = true, compileCache = true))
 
     private suspend fun platformAfterCrash(left: JournalEntry) = FakeCustomGamesPlatform(SessionJournal(MemoryStorage())).also { it.journal.write(left) }

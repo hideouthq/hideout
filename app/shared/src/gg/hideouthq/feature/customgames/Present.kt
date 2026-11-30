@@ -14,6 +14,7 @@ import gg.hideouthq.core.customgames.LinkFailure
 import gg.hideouthq.core.customgames.LinkPath
 import gg.hideouthq.core.customgames.LiveSession
 import gg.hideouthq.core.customgames.LocalPlayer
+import gg.hideouthq.core.customgames.MenusBlocker
 import gg.hideouthq.core.customgames.ModeArt
 import gg.hideouthq.core.customgames.ModeId
 import gg.hideouthq.core.customgames.ModeList
@@ -239,32 +240,32 @@ sealed interface Outcome {
  * Why a game never started, for a host on the game screen and a guest in the join dialog alike, so one copy table serves
  * both, the role picking a word where they differ.
  */
-enum class Problem {
-    DeadlockNotInstalled,
-    SteamUnsupported,
-    NoSteamAccount,
-    DeadlockUpdated,
-    NoModeList,
-    ModeListUnreachable,
-    NothingToHostWithHere,
-    FolderMissing,
-    DifferentVersion,
-    DownloadStopped,
-    DiskFull,
-    FilesDamaged,
-    ContentNotStaged,
-    MenusUnavailable,
-    MenusBlocked,
-    TookTooLong,
-    CouldNotReach,
-    GameNotFound,
-    FriendEnded,
-    InviteNotWorking,
-    ListingClosed,
-    ListingFull,
-    ListingUnreachable,
-    ArenaFailed,
-    Unexpected,
+sealed interface Problem {
+    data object DeadlockNotInstalled : Problem
+    data object SteamUnsupported : Problem
+    data object NoSteamAccount : Problem
+    data object DeadlockUpdated : Problem
+    data object NoModeList : Problem
+    data object ModeListUnreachable : Problem
+    data object NothingToHostWithHere : Problem
+    data object FolderMissing : Problem
+    data object DifferentVersion : Problem
+    data object DownloadStopped : Problem
+    data object DiskFull : Problem
+    data object FilesDamaged : Problem
+    data object ContentNotStaged : Problem
+    data object MenusUnavailable : Problem
+    data class MenusBlocked(val by: MenusBlocker) : Problem
+    data object TookTooLong : Problem
+    data object CouldNotReach : Problem
+    data object GameNotFound : Problem
+    data object FriendEnded : Problem
+    data object InviteNotWorking : Problem
+    data object ListingClosed : Problem
+    data object ListingFull : Problem
+    data object ListingUnreachable : Problem
+    data object ArenaFailed : Problem
+    data object Unexpected : Problem
 }
 
 /** The one map from an end before the start to what the player is told. Null closes quietly. */
@@ -286,7 +287,7 @@ fun problemOf(reason: EndReason): Problem? = when (reason) {
 private fun problemOf(refusal: Refusal): Problem = when (refusal) {
     Refusal.ContentNotStaged -> Problem.ContentNotStaged
     Refusal.MenusUnavailable -> Problem.MenusUnavailable
-    is Refusal.MenusBlocked -> Problem.MenusBlocked
+    is Refusal.MenusBlocked -> Problem.MenusBlocked(refusal.by)
     is Refusal.Other -> Problem.Unexpected
     is Refusal.Library -> if (refusal.problem == LibraryProblem.GameNotFound) Problem.DeadlockNotInstalled else Problem.Unexpected
     is Refusal.Preflight -> when (val problem = refusal.problem) {

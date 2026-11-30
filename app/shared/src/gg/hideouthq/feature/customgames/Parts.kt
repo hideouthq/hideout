@@ -81,6 +81,7 @@ import androidx.compose.ui.unit.em
 import androidx.compose.ui.unit.sp
 import gg.hideouthq.core.customgames.DisplayName
 import gg.hideouthq.core.customgames.LinkPath
+import gg.hideouthq.core.customgames.MenusBlocker
 import gg.hideouthq.core.customgames.Transfer
 import gg.hideouthq.core.designsystem.component.ButtonSize
 import gg.hideouthq.core.designsystem.component.ButtonVariant
@@ -585,7 +586,7 @@ fun problemWords(problem: Problem, host: Boolean, hostName: DisplayName?, mode: 
         Problem.FilesDamaged -> Res.string.cg_problem_download_title to Res.string.cg_problem_damaged_body
         Problem.ContentNotStaged -> Res.string.cg_problem_content_title to Res.string.cg_problem_content_body
         Problem.MenusUnavailable -> Res.string.cg_problem_menus_title to Res.string.cg_problem_menus_body
-        Problem.MenusBlocked -> Res.string.cg_problem_menus_blocked_title to Res.string.cg_problem_menus_blocked_body
+        is Problem.MenusBlocked -> return menusBlockedWords(problem.by)
         Problem.TookTooLong -> Res.string.cg_problem_slow_title to Res.string.cg_problem_slow_body
         Problem.CouldNotReach -> when {
             host -> Res.string.cg_problem_reach_host_title to Res.string.cg_problem_reach_host_body
@@ -609,16 +610,22 @@ fun problemWords(problem: Problem, host: Boolean, hostName: DisplayName?, mode: 
     return titled to phrase(body)
 }
 
+private fun menusBlockedWords(by: MenusBlocker): Pair<Phrase, Phrase> = when (by) {
+    is MenusBlocker.DevSession -> phrase(Res.string.cg_problem_menus_blocked_dev_title) to phrase(Res.string.cg_problem_menus_blocked_dev_body)
+    is MenusBlocker.LibraryMod -> phrase(Res.string.cg_problem_menus_blocked_mod_title, by.title) to phrase(Res.string.cg_problem_menus_blocked_mod_body, by.title)
+    is MenusBlocker.Foreign -> phrase(Res.string.cg_problem_menus_blocked_title) to phrase(Res.string.cg_problem_menus_blocked_body, by.block.pack, by.block.folder)
+}
+
 fun tryAgainHelps(problem: Problem): Boolean = when (problem) {
     Problem.NoModeList, Problem.NothingToHostWithHere, Problem.SteamUnsupported, Problem.FolderMissing, Problem.DifferentVersion, Problem.InviteNotWorking, Problem.FriendEnded,
     Problem.ListingClosed -> false
-    Problem.DeadlockNotInstalled, Problem.NoSteamAccount, Problem.DeadlockUpdated, Problem.MenusUnavailable, Problem.MenusBlocked, Problem.ModeListUnreachable, Problem.DownloadStopped, Problem.DiskFull,
+    Problem.DeadlockNotInstalled, Problem.NoSteamAccount, Problem.DeadlockUpdated, Problem.MenusUnavailable, is Problem.MenusBlocked, Problem.ModeListUnreachable, Problem.DownloadStopped, Problem.DiskFull,
     Problem.FilesDamaged, Problem.ContentNotStaged, Problem.TookTooLong, Problem.CouldNotReach, Problem.GameNotFound, Problem.ArenaFailed, Problem.Unexpected,
     Problem.ListingFull, Problem.ListingUnreachable -> true
 }
 
 fun problemIcon(problem: Problem): ImageVector = when (problem) {
-    Problem.DeadlockNotInstalled, Problem.NoSteamAccount, Problem.MenusUnavailable, Problem.MenusBlocked -> HideoutIcons.Monitor
+    Problem.DeadlockNotInstalled, Problem.NoSteamAccount, Problem.MenusUnavailable, is Problem.MenusBlocked -> HideoutIcons.Monitor
     Problem.DeadlockUpdated, Problem.DifferentVersion -> HideoutIcons.SwapVersions
     Problem.DownloadStopped, Problem.DiskFull, Problem.FilesDamaged -> HideoutIcons.Download
     Problem.CouldNotReach, Problem.ModeListUnreachable, Problem.ListingUnreachable -> HideoutIcons.WifiOff

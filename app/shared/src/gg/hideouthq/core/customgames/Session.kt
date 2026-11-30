@@ -223,6 +223,25 @@ sealed interface EndReason {
     data object Interrupted : EndReason
 }
 
+/** A pack `gameinfo.gi` mounts ahead of Hideout's menus with files of the menus' own: [folder] is its search path as written, [pack] its file name there. */
+data class MenusBlock(val folder: String, val pack: String) {
+    /** Modlock mounts each development session's folder under `citadel/modlock_dev`. */
+    val devSession: Boolean get() = folder.replace('\\', '/').trim().startsWith("citadel/modlock_dev/", ignoreCase = true)
+}
+
+/** Whose [MenusBlock] is in the way, which says what the player turns off. */
+sealed interface MenusBlocker {
+    val block: MenusBlock
+
+    data class DevSession(override val block: MenusBlock) : MenusBlocker
+
+    /** A mod Hideout installed, [title] in its library, that another tool's `gameinfo.gi` entry mounts ahead of Hideout's block. */
+    data class LibraryMod(override val block: MenusBlock, val title: String) : MenusBlocker
+
+    /** A pack another tool or the player put there. */
+    data class Foreign(override val block: MenusBlock) : MenusBlocker
+}
+
 /** Why a session or a client launch could not go ahead, in the terms a screen can act on. [Other] is one that only has words. */
 sealed interface Refusal {
     /** A mode's own content, which its map needs, could not go in the game's folder. */
@@ -232,11 +251,11 @@ sealed interface Refusal {
     data object MenusUnavailable : Refusal
 
     /**
-     * `gameinfo.gi` mounts [by], its search path as written, ahead of Hideout's menus, and a pack in it holds the menus'
-     * own files, so Deadlock loads those in their place and never takes a connect. It stays until something takes it out
-     * of `gameinfo.gi`: its own tool, the player, or Hideout for a Modlock dev session that ended, once Deadlock is closed.
+     * `gameinfo.gi` mounts a pack ahead of Hideout's menus that holds the menus' own files, so Deadlock loads those in
+     * their place and never takes a connect. It stays until something takes it out of `gameinfo.gi` or its folder: its
+     * own tool, the player, or Hideout for a Modlock dev session that ended, once Deadlock is closed.
      */
-    data class MenusBlocked(val by: String) : Refusal
+    data class MenusBlocked(val by: MenusBlocker) : Refusal
 
     data class Library(val problem: LibraryProblem) : Refusal
 

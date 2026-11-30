@@ -21,6 +21,8 @@ import gg.hideouthq.core.customgames.LinkPath
 import gg.hideouthq.core.customgames.LinkStop
 import gg.hideouthq.core.customgames.LiveSession
 import gg.hideouthq.core.customgames.LocalPlayer
+import gg.hideouthq.core.customgames.MenusBlock
+import gg.hideouthq.core.customgames.MenusBlocker
 import gg.hideouthq.core.customgames.ModeId
 import gg.hideouthq.core.customgames.ModeList
 import gg.hideouthq.core.customgames.ModeContent
@@ -267,6 +269,13 @@ class PresentTest {
         assertEquals(Status.CouldNotStart, failed.status)
         assertEquals(Outcome.CouldNotStart(Problem.MenusUnavailable, null), assertIs<Body.Ended>(failed.body).outcome, "Hideout's menus aren't the mode's files")
         assertNull(failed.players)
+    }
+
+    @Test
+    fun menusInTheWaySayWhoseTheyAreAndClaimNoFailedDownload() {
+        val by = MenusBlocker.LibraryMod(MenusBlock("citadel/addons", "pak03_dir.vpk"), "Old UI")
+        val failed = game(Session.Ended(EndReason.Refused(Refusal.MenusBlocked(by))), hostRecord())
+        assertEquals(Outcome.CouldNotStart(Problem.MenusBlocked(by), null), assertIs<Body.Ended>(failed.body).outcome)
     }
 
     @Test

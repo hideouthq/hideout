@@ -694,7 +694,11 @@ class CustomGames(
         return SetupRead(setupOf(client, files.gamesLines(), menus, renderer, menusFailedThisRun, menusBlockedBy(game)))
     }
 
-    private suspend fun menusBlockedBy(game: GameRoot): String? = logged("read what loads ahead of the menus") { platform.menusBlockedBy(game) }
+    private suspend fun menusBlockedBy(game: GameRoot): MenusBlocker? = logged("read what loads ahead of the menus") {
+        platform.menusBlockedBy(game)?.let { block ->
+            if (block.devSession) MenusBlocker.DevSession(block) else files.modOf(block)?.let { MenusBlocker.LibraryMod(block, it) } ?: MenusBlocker.Foreign(block)
+        }
+    }
 
     private suspend fun execute(command: SessionCommand) {
         when (command) {

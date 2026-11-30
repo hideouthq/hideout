@@ -5,7 +5,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import gg.hideouthq.App
 import gg.hideouthq.AppContainer
+import gg.hideouthq.core.customgames.CustomGamesPlatform
 import gg.hideouthq.core.customgames.FirewallDecision
+import gg.hideouthq.core.customgames.MenusBlock
 import gg.hideouthq.core.customgames.ModeListing
 import gg.hideouthq.core.customgames.parseListing
 import gg.hideouthq.core.customgames.solo
@@ -16,6 +18,9 @@ import gg.hideouthq.core.data.fake.FakeCustomGamesPlatform
 import gg.hideouthq.core.data.fake.FakeProcesses
 import gg.hideouthq.core.data.fake.MemoryStorage
 import gg.hideouthq.core.designsystem.image.RemoteImages
+import gg.hideouthq.core.library.GameRoot
+import gg.hideouthq.core.library.LibraryStatus
+import gg.hideouthq.core.library.inCitadel
 import gg.hideouthq.core.navigation.Route
 import gg.hideouthq.core.network.hideoutHttpClient
 import gg.hideouthq.core.ui.LocalWindowChrome
@@ -115,6 +120,15 @@ private fun customGamesTargets(images: RemoteImages, folder: File): List<CustomG
         },
         CustomGamesTarget("host", 1440, 1000, { app(Route.CustomGames) }) { hostThrough("host", listing) },
         CustomGamesTarget("host_running", 1440, 1000, { CustomGamesApp(images, folder, Route.CustomGames, running = true) }) { hostThrough("host_running", listing) },
+        CustomGamesTarget("menus_blocked_mod", 1440, 1000, { CustomGamesApp(images, folder, Route.CustomGames, blockedBy = ::firstLibrarySet) }) {
+            blockedThrough("menus_blocked_mod", listing, "replaces Deadlock’s main menu, so Hideout’s menus can’t load. Turn it off while you play Hideout games")
+        },
+        CustomGamesTarget("menus_blocked_other", 1440, 1000, { CustomGamesApp(images, folder, Route.CustomGames, blockedBy = { MenusBlock("citadel/addons", "pak99_dir.vpk") }) }) {
+            blockedThrough("menus_blocked_other", listing, "pak99_dir.vpk in citadel/addons replaces Deadlock’s main menu")
+        },
+        CustomGamesTarget("menus_blocked_dev", 1440, 1000, { CustomGamesApp(images, folder, Route.CustomGames, blockedBy = { MenusBlock("citadel/modlock_dev/31bb65da30bd1ed1", "pak01_dir.vpk") }) }) {
+            blockedThrough("menus_blocked_dev", listing, "Stop the Modlock dev session and close Deadlock")
+        },
         CustomGamesTarget("join", 1440, 1000, { CustomGamesApp(images, folder, Route.CustomGames, link = FakeCustomGamesPlatform.SampleCode.shown) }) { joinThrough("join") },
         CustomGamesTarget("join_running", 1440, 1000, { CustomGamesApp(images, folder, Route.CustomGames, running = true, link = FakeCustomGamesPlatform.SampleCode.shown) }) { joinThrough("join_running") },
     )
@@ -129,6 +143,22 @@ private fun Script.hostThrough(name: String, listing: ModeListing) {
     waitForLocalImages()
     capture("${name}_started")
 }
+
+private fun Script.blockedThrough(name: String, listing: ModeListing, says: String) {
+    openMode(listing)
+    clickLabel(if (listing.solo) "Play" else "Host a game")
+    waitForLocalImages()
+    clickLabel("Start game")
+    waitForLocalImages()
+    check(hasText(says)) { "the page says what is in the way and what to do" }
+    check(!hasText("Its files couldn’t be downloaded or set up")) { "no download failure is claimed" }
+    capture(name)
+}
+
+/** The pack of the first set the sample library has on, as another tool's `addons` line would load it ahead of the menus. */
+private fun firstLibrarySet(app: AppContainer): MenusBlock? =
+    (app.modLibrary.state.value.library as? LibraryStatus.Ready)?.records?.firstNotNullOfOrNull { it.numbers.firstOrNull() }
+        ?.let { MenusBlock("citadel/${it.folder.inCitadel}", "${it.pak.stem}_dir.vpk") }
 
 private fun Script.joinThrough(name: String) {
     waitForLocalImages()
@@ -179,9 +209,18 @@ private fun Script.waitForLocalImages() {
 }
 
 @Composable
-private fun CustomGamesApp(images: RemoteImages, folder: File, start: Route, running: Boolean = false, link: String? = null, inGame: Boolean? = true, platform: FakeCustomGamesPlatform = FakeCustomGamesPlatform()) {
+private fun CustomGamesApp(
+    images: RemoteImages, folder: File, start: Route, running: Boolean = false, link: String? = null, inGame: Boolean? = true,
+    platform: FakeCustomGamesPlatform = FakeCustomGamesPlatform(), blockedBy: ((AppContainer) -> MenusBlock?)? = null,
+) {
     CompositionLocalProvider(LocalWindowChrome provides RenderedWindowChrome) {
         val container = remember {
+            var made: AppContainer? = null
+            val computer = blockedBy?.let { pick ->
+                object : CustomGamesPlatform by platform {
+                    override suspend fun menusBlockedBy(game: GameRoot): MenusBlock? = made?.let(pick)
+                }
+            } ?: platform
             val feed = FakeCustomGamesFeed.Placeholder.copy(modes = listOf(FakeCustomGamesFeed.BebopWars.copy(listing = listingIn(folder))))
             val preferences = Preferences(MemoryStorage()).also {
                 runBlocking {
@@ -190,7 +229,8 @@ private fun CustomGamesApp(images: RemoteImages, folder: File, start: Route, run
                 }
             }
             val processes = FakeProcesses(if (running) ProcessScan.Seen(game = true) else ProcessScan.Seen())
-            AppContainer.fake(images = images, processes = processes, preferences = preferences, customGamesPlatform = platform, customGamesFeed = feed).also { app ->
+            AppContainer.fake(images = images, processes = processes, preferences = preferences, customGamesPlatform = computer, customGamesFeed = feed).also { app ->
+                made = app
                 link?.let { app.customGames?.openLink(it) }
             }
         }

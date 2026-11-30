@@ -6,8 +6,13 @@ import gg.hideouthq.core.library.GameActivity
 import gg.hideouthq.core.library.GameRoot
 import gg.hideouthq.core.library.GamesLines
 import gg.hideouthq.core.library.LibraryProblem
+import gg.hideouthq.core.library.LibraryStatus
 import gg.hideouthq.core.library.ModLibrary
+import gg.hideouthq.core.library.PakNumbers
 import gg.hideouthq.core.library.SessionAdmission
+import gg.hideouthq.core.library.SetFolder
+import gg.hideouthq.core.library.Slot
+import gg.hideouthq.core.library.inCitadel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -88,10 +93,10 @@ interface CustomGamesPlatform {
     suspend fun clearEndedDevSession(game: GameRoot)
 
     /**
-     * The first search path [game]'s `gameinfo.gi` mounts ahead of Hideout's menus with a pack that holds a file of the
-     * menus pack's renderer, or null when none does. Reads only the packs' directory trees.
+     * The first pack, in the first search path [game]'s `gameinfo.gi` mounts ahead of Hideout's menus, that holds a file
+     * of the menus pack's renderer, or null when none does. Reads only the packs' directory trees.
      */
-    suspend fun menusBlockedBy(game: GameRoot): String?
+    suspend fun menusBlockedBy(game: GameRoot): MenusBlock?
 
     /**
      * As [menusBlockedBy], for a file of the in-game UI's. Such a mod turns only that UI off: [menus] then builds the pack
@@ -257,6 +262,9 @@ interface SessionFiles {
     suspend fun resume(game: GameRoot)
 
     suspend fun release(): LibraryProblem?
+
+    /** The title of the mod in the library whose set [block] is, while it is on, or null when no mod's is. */
+    suspend fun modOf(block: MenusBlock): String?
 }
 
 class LibrarySessionFiles(private val library: ModLibrary, private val launcher: GameLauncher) : SessionFiles {
@@ -277,4 +285,13 @@ class LibrarySessionFiles(private val library: ModLibrary, private val launcher:
     override suspend fun resume(game: GameRoot) = library.resumeSession(game)
 
     override suspend fun release(): LibraryProblem? = library.releaseSession()
+
+    override suspend fun modOf(block: MenusBlock): String? {
+        val root = library.customGamesRoot() ?: return null
+        val records = (library.state.value.library as? LibraryStatus.Ready)?.records ?: return null
+        val path = block.folder.replace('\\', '/').trim().trimEnd('/')
+        val folder = SetFolder.Loading.firstOrNull { path.equals("citadel/${it.inCitadel}", ignoreCase = true) } ?: return null
+        val slot = PakNumbers.mounted(block.pack)?.let { Slot.of(folder, it) } ?: return null
+        return records.firstOrNull { it.gameRoot == root && slot in it.numbers }?.title
+    }
 }

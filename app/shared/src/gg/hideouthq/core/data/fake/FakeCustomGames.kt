@@ -27,6 +27,7 @@ import gg.hideouthq.core.customgames.LinkPath
 import gg.hideouthq.core.customgames.LinkProcess
 import gg.hideouthq.core.customgames.LinkStop
 import gg.hideouthq.core.customgames.LocalPlayer
+import gg.hideouthq.core.customgames.MenusBlock
 import gg.hideouthq.core.customgames.MenusScreenPort
 import gg.hideouthq.core.customgames.MenusStamp
 import gg.hideouthq.core.customgames.Mode
@@ -142,6 +143,10 @@ class FakeSessionFiles(activity: GameActivity = GameActivity.Closed, private val
     override suspend fun resume(game: GameRoot) = Unit
 
     override suspend fun release(): LibraryProblem? = null
+
+    val mods = mutableMapOf<MenusBlock, String>()
+
+    override suspend fun modOf(block: MenusBlock): String? = mods[block]
 }
 
 class FakeCustomGamesPlatform(
@@ -311,9 +316,9 @@ class FakeCustomGamesPlatform(
         devSessionsCleared += game
     }
 
-    var aheadOfMenus: String? = null
+    var aheadOfMenus: MenusBlock? = null
 
-    override suspend fun menusBlockedBy(game: GameRoot): String? = aheadOfMenus
+    override suspend fun menusBlockedBy(game: GameRoot): MenusBlock? = aheadOfMenus
 
     var aheadOfInGame: String? = null
 
