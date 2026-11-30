@@ -111,6 +111,23 @@ class SearchDriverTest {
         assertTrue(watched.log.any { it.startsWith("A search launch crashed differently (fault:c0000005:client.dll)") })
     }
 
+    @Test
+    fun aSearchStoppedByLaunchesThatKeepStoppingOnTheirWayOutShowsTheLastOnesDump() = runTest {
+        val watched = crashedOnce()
+        watched.watch.act(CrashAction.FindTheMod)
+        watched.settle()
+        watched.launch(setOf("c"))
+        repeat(3) {
+            watched.play()
+            watched.settle(75.seconds)
+            watched.end(CrashFixtures.gameDump("proton/close-crash-on-quit"))
+            watched.settle()
+        }
+        assertEquals(Blame.Unattributed(Why.NothingNamed, canSearch = true), watched.report.blame, "the search stopped and says why")
+        assertEquals("fault:c0000005:client.dll", watched.report.signature)
+        assertEquals(setOf("a", "b", "c", "d"), watched.on, "the player's mods are back")
+    }
+
     /** The put-back's check can look before the watch sees the game closed; the second launch has a and b on. */
     private fun TestScope.secondLaunchPlayed(): Watched {
         val watched = crashedOnce()

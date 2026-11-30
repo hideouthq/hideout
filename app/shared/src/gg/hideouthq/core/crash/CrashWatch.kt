@@ -443,11 +443,12 @@ class CrashWatch(
         val record = loaded()
         val unseen = listed?.filter { it.stamp.modifiedAt > record.baselineMs && it.name.value !in record.handled && it.name != shown && closedAt - it.writtenAt < MaxAge }
             ?.sortedByDescending { it.stamp.modifiedAt }
+        val searching = record.search?.pending != null
         record.search?.let { journal -> if (roundEnded(journal, session, closedAt, unseen, root)) return@withLock }
         var crash: Dump? = null
         for (file in unseen.orEmpty()) {
             val dump = readSettled(root, file).let { (settled, parts) -> Dump.parse(settled, parts) }
-            if (!dump.closedByPlayer) {
+            if (searching || !dump.closedByPlayer) {
                 crash = dump
                 break
             }
