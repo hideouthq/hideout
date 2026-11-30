@@ -62,6 +62,7 @@ import gg.hideouthq.core.library.GameRoot
 import gg.hideouthq.core.library.GamesLines
 import gg.hideouthq.core.library.LibraryProblem
 import gg.hideouthq.core.library.SessionAdmission
+import gg.hideouthq.core.library.SetFolder
 import gg.hideouthq.data.desktopEngine
 import gg.hideouthq.library.DesktopInstall
 import gg.hideouthq.library.FolderLock
@@ -829,7 +830,13 @@ class DesktopCustomGamesTest {
         packIn("addons", "pak07_dir.vpk", "panorama/layout/latest_news.vxml_c" to "x")
         packIn("addons", "pak12_dir.vpk", "panorama/layout/latest_news.vxml_c" to "x")
         searchPaths("Game citadel/addons", *hideouts, "Game citadel")
-        assertEquals(MenusBlock("citadel/addons", "pak07_dir.vpk"), blockedBy(), "another tool's addons line ahead names the first of its packs Deadlock reads")
+        assertEquals(MenusBlock("citadel/addons", "pak07_dir.vpk", SetFolder.Addons), blockedBy(), "another tool's addons line ahead names the first of its packs Deadlock reads")
+        searchPaths("Game ./citadel/addons", *hideouts, "Game citadel")
+        assertEquals(MenusBlock("./citadel/addons", "pak07_dir.vpk", SetFolder.Addons), blockedBy(), "the same folder, however the line writes it")
+        packIn("Addons", "pak03_dir.vpk", "panorama/layout/latest_news.vxml_c" to "x")
+        searchPaths("Game citadel/Addons", *hideouts, "Game citadel")
+        val caseApart = !Files.isSameFile(citadel.resolve("Addons"), citadel.resolve("addons"))
+        assertEquals(MenusBlock("citadel/Addons", "pak03_dir.vpk", SetFolder.Addons.takeUnless { caseApart }), blockedBy(), "addons itself only where the filesystem ignores case")
         searchPaths("Game citadel/hud", *hideouts, "Game citadel")
         assertNull(blockedBy(), "a layout only the in-game UI copies leaves the menus working")
         assertEquals("citadel/hud", runBlocking { games.inGameBlockedBy(game) }, "and turns that UI off")

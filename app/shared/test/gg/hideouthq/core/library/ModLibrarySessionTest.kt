@@ -138,10 +138,11 @@ class ModLibrarySessionTest {
         val (_, library) = opened()
         runCurrent()
         val files = LibrarySessionFiles(library, FakeGameLauncher())
-        assertEquals("Bubblegum ivy", files.modOf(MenusBlock("citadel/addons", "pak03_dir.vpk")))
-        assertEquals("Bubblegum ivy", files.modOf(MenusBlock("citadel\\Addons\\", "PAK03_DIR.VPK")), "as Windows writes it")
-        assertNull(files.modOf(MenusBlock("citadel/addons", "pak04_dir.vpk")), "no mod's slot")
-        assertNull(files.modOf(MenusBlock("citadel/hideout_addons2", "pak03_dir.vpk")), "another folder's slot 3")
+        assertEquals("Bubblegum ivy", files.modOf(MenusBlock("citadel/addons", "pak03_dir.vpk", SetFolder.Addons)))
+        assertEquals("Bubblegum ivy", files.modOf(MenusBlock("./citadel/addons", "pak03_dir.vpk", SetFolder.Addons)), "however the path is written")
+        assertNull(files.modOf(MenusBlock("citadel/Addons", "pak03_dir.vpk")), "a folder the filesystem tells apart from addons")
+        assertNull(files.modOf(MenusBlock("citadel/addons", "pak04_dir.vpk", SetFolder.Addons)), "no mod's slot")
+        assertNull(files.modOf(MenusBlock("citadel/hideout_addons2", "pak03_dir.vpk", SetFolder.On(2))), "another folder's slot 3")
         assertNull(files.modOf(MenusBlock("citadel/old_ui", "pak03_dir.vpk")), "a folder Hideout doesn't load")
     }
 

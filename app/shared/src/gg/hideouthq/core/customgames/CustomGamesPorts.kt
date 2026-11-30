@@ -10,9 +10,7 @@ import gg.hideouthq.core.library.LibraryStatus
 import gg.hideouthq.core.library.ModLibrary
 import gg.hideouthq.core.library.PakNumbers
 import gg.hideouthq.core.library.SessionAdmission
-import gg.hideouthq.core.library.SetFolder
 import gg.hideouthq.core.library.Slot
-import gg.hideouthq.core.library.inCitadel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -289,8 +287,7 @@ class LibrarySessionFiles(private val library: ModLibrary, private val launcher:
     override suspend fun modOf(block: MenusBlock): String? {
         val root = library.customGamesRoot() ?: return null
         val records = (library.state.value.library as? LibraryStatus.Ready)?.records ?: return null
-        val path = block.folder.replace('\\', '/').trim().trimEnd('/')
-        val folder = SetFolder.Loading.firstOrNull { path.equals("citadel/${it.inCitadel}", ignoreCase = true) } ?: return null
+        val folder = block.loading ?: return null
         val slot = PakNumbers.mounted(block.pack)?.let { Slot.of(folder, it) } ?: return null
         return records.firstOrNull { it.gameRoot == root && slot in it.numbers }?.title
     }

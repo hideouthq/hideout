@@ -12,6 +12,7 @@ import gg.hideouthq.core.library.GameRoot
 import gg.hideouthq.core.library.PakNumbers
 import gg.hideouthq.core.library.ResourceIndex
 import gg.hideouthq.core.library.SearchOrderRead
+import gg.hideouthq.core.library.SetFolder
 import gg.hideouthq.core.library.VpkFormat
 import gg.hideouthq.library.FolderLock
 import gg.hideouthq.library.deleteTree
@@ -137,7 +138,17 @@ internal class GamesFolder(private val helper: Path, private val workFolder: Pat
 
     /** Deadlock reads a folder's packs in their number's order, so the pack named is the one it loads the file from. */
     private fun aheadWith(game: GameRoot, wanted: (String) -> Boolean): MenusBlock? = searchOrderOf(game)?.aheadOfMenus.orEmpty().firstNotNullOfOrNull { path ->
-        packsIn(game, path).sortedBy { PakNumbers.mounted(it.name)?.value ?: Int.MAX_VALUE }.firstOrNull { pack -> filesIn(pack).keys.any(wanted) }?.let { MenusBlock(path, it.name) }
+        packsIn(game, path).sortedBy { PakNumbers.mounted(it.name)?.value ?: Int.MAX_VALUE }.firstOrNull { pack -> filesIn(pack).keys.any(wanted) }
+            ?.let { MenusBlock(path, it.name, loadingFolderOf(game, it.parent)) }
+    }
+
+    /** Asks the filesystem, so a path written another way still matches and case counts only where the filesystem's does. */
+    private fun loadingFolderOf(game: GameRoot, folder: Path): SetFolder.On? = SetFolder.Loading.firstOrNull { loading ->
+        try {
+            Files.isSameFile(loading.segments.fold(Path.of(game.path), Path::resolve), folder)
+        } catch (e: IOException) {
+            false
+        }
     }
 
     private fun searchOrderOf(game: GameRoot): SearchOrderRead.Read? {

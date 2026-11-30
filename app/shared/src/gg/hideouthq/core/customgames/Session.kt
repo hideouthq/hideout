@@ -5,6 +5,7 @@ import gg.hideouthq.core.customgames.SessionEvent.*
 import gg.hideouthq.core.library.GameActivity
 import gg.hideouthq.core.library.GameRoot
 import gg.hideouthq.core.library.LibraryProblem
+import gg.hideouthq.core.library.SetFolder
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
@@ -223,8 +224,12 @@ sealed interface EndReason {
     data object Interrupted : EndReason
 }
 
-/** A pack `gameinfo.gi` mounts ahead of Hideout's menus with files of the menus' own: [folder] is its search path as written, [pack] its file name there. */
-data class MenusBlock(val folder: String, val pack: String) {
+/**
+ * A pack `gameinfo.gi` mounts ahead of Hideout's menus with files of the menus' own: [folder] is its search path as
+ * written, [pack] its file name there, and [loading] the folder Hideout loads sets from that [folder] is on this PC's
+ * filesystem, if any.
+ */
+data class MenusBlock(val folder: String, val pack: String, val loading: SetFolder.On? = null) {
     /** Modlock mounts each development session's folder under `citadel/modlock_dev`. */
     val devSession: Boolean get() = folder.replace('\\', '/').trim().startsWith("citadel/modlock_dev/", ignoreCase = true)
 }
