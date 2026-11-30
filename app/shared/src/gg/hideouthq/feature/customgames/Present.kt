@@ -524,15 +524,15 @@ private fun startTrace(reason: EndReason, record: GameRecord): StartTrace? {
 
 /**
  * Whether [refusal] is the mode's own files or listing failing, which the trace shows as the mode not getting ready. The
- * rest are this PC's setup, which the headline names alone. [Refusal.Other] mostly comes from getting the mode ready.
+ * rest are this PC's setup, which the headline names alone. [Refusal.Other] can come from any step, so it shows no trace.
  */
 private fun aboutTheMode(refusal: Refusal): Boolean = when (refusal) {
-    Refusal.ContentNotStaged, is Refusal.Other -> true
-    Refusal.MenusUnavailable, is Refusal.MenusBlocked, is Refusal.Library -> false
+    Refusal.ContentNotStaged -> true
+    Refusal.MenusUnavailable, is Refusal.MenusBlocked, is Refusal.Library, is Refusal.Other -> false
     is Refusal.Preflight -> when (refusal.problem) {
-        PreflightProblem.FolderMissing, PreflightProblem.NoModeList, PreflightProblem.NothingToHostWithHere, PreflightProblem.ModeNotListed,
-        PreflightProblem.ListUnreachable, is PreflightProblem.Download -> true
-        PreflightProblem.SteamNotFound, PreflightProblem.SteamUnsupported, PreflightProblem.NoSteamAccount -> false
+        PreflightProblem.FolderMissing, PreflightProblem.NoModeList, PreflightProblem.ModeNotListed, PreflightProblem.ListUnreachable,
+        is PreflightProblem.Download -> true
+        PreflightProblem.SteamNotFound, PreflightProblem.SteamUnsupported, PreflightProblem.NoSteamAccount, PreflightProblem.NothingToHostWithHere -> false
     }
 }
 

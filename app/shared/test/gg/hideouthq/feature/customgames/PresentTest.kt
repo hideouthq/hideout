@@ -485,6 +485,9 @@ class PresentTest {
         for (setup in listOf(Refusal.Preflight(PreflightProblem.SteamNotFound), Refusal.Preflight(PreflightProblem.SteamUnsupported), Refusal.MenusUnavailable, Refusal.Library(LibraryProblem.GameRunning))) {
             assertNull(assertIs<Outcome.CouldNotStart>(ended(walk(*refused(setup))).outcome).trace, "$setup is this PC's setup, not the mode's files")
         }
+        for (unsaid in listOf(Refusal.Preflight(PreflightProblem.NothingToHostWithHere), Refusal.Other("unexpected"))) {
+            assertNull(assertIs<Outcome.CouldNotStart>(ended(walk(*refused(unsaid))).outcome).trace, "$unsaid doesn't say the mode's files failed")
+        }
         val released = SessionEvent.FilesReleased
         assertEquals(listOf(HostStep.GetMode) to HostStep.StartServer, trace(*toStarting, LinkEvent.Stopped(LinkStop.ServerStartFailed), released))
         assertEquals(listOf(HostStep.GetMode, HostStep.StartServer) to HostStep.OpenToFriends, trace(*toStarting, arenaUp, LinkEvent.Stopped(LinkStop.RelayUnavailable), released))
