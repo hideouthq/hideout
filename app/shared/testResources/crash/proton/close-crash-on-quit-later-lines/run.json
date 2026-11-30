@@ -1,0 +1,26 @@
+{
+ "scenario": "close-crash-on-quit-later-lines",
+ "note": "a player's own PC under Proton: Deadlock closed from the taskbar stopped on 0xC0000005 in client.dll while quitting",
+ "kind": "quit-crash",
+ "mod": null,
+ "planted": null,
+ "launch": null,
+ "signals": {},
+ "dumps": [
+  {
+   "file": "deadlock_2026_1130_030424_0_accessviolation.mdmp",
+   "bytes": 319738,
+   "exception": {
+    "thread": 312,
+    "code": "0xC0000005",
+    "meaning": "EXCEPTION_ACCESS_VIOLATION",
+    "address": "0x6FFFDC200F50",
+    "params": [
+     "0x0",
+     "0xFFFFFFFFFFFFFFFF"
+    ],
+    "module": "client.dll+0x1E90F50"
+   }
+  }
+ ]
+}

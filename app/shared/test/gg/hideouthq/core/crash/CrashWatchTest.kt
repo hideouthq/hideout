@@ -227,6 +227,23 @@ class CrashWatchTest {
     }
 
     @Test
+    fun aGameThatStopsOnItsWayOutShowsNothingAndARealCrashLaterStillShows() = runTest {
+        val watched = Watched(this, listOf(neon))
+        watched.start()
+        watched.play()
+        assertNull(watched.end(CrashFixtures.gameDump("proton/close-crash-on-quit")), "closing the game shows no dialog")
+        watched.settle(30.seconds)
+        assertNull(watched.watch.dialog.value)
+        assertTrue("fault:c0000005:client.dll" in watched.log.single { it.startsWith("Deadlock stopped while quitting") })
+        val again = Watched(this, listOf(neon), watched.storage, watched.dumps)
+        again.start()
+        assertNull(again.watch.dialog.value, "nor at the next start")
+        again.play()
+        again.end(directory)
+        assertIs<Blame.Named>(again.report.blame, "a real crash after it is shown")
+    }
+
+    @Test
     fun aCrashWhileHideoutWasClosedIsFoundAtStart() = runTest {
         val storage = CountingStorage()
         Watched(this, listOf(neon), storage).start()

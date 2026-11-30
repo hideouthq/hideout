@@ -1,0 +1,179 @@
+Crash
+Uptime( 7944.975329 )
+Total frames( 1150324 )
+Curtime( 2975.265625 )
+Realtime( 2974.120117 )
+Current Map: 'dl_hideout'
+Addons: 
+VPK overrides: 
+SpawnCount: 10
+Command Line: "deadlock.exe" -steam -console -vulkan -novid -nojoy -fullscreen +fps_max 350
+Launch path: S:\common\Deadlock\game\bin\win64\deadlock.exe
+Build: 10973 (revision 11282490)
+OS: Windows 10 Pro (Build: 22000) (UBR: 5796) (Administrator User)
+OS type: Windows 11 (21)
+Windows Game DVR: not enabled
+Windows Game Mode: not active
+App UI Language: english, convar english, localization english_US
+Windows user default LCID: 0x0409
+Misc: rate 1000000 update 20 latency 0 msec
+Net: (address)
+Time: Mon Nov 30 03:04:24 2026
+Engine thread pool: 11 thread(s)
+
+Render system:  Vulkan
+Driver Name:  NVIDIA RTX PRO 6000 Blackwell Workstation Edition
+Driver Version: 620.73.4.0
+VendorId / DeviceId:  0x10de / 0x2bb1
+SubSystem / Rev:  0x0 / 0x0
+DXLevel:  110
+Texture memory:  65,522,958,336
+GPU memory (use / budget): 8,185,774,080 / 98,302,820,352
+Vid:  Exclusive Fullscreen, render at 2304 x 1440, display at 3440 x 1440, refresh rate 144.00Hz (144Hz desktop)
+Version:20, cpu_level:2, gpu_level:3, knowndevice:0, defaultres:2304, defaultresheight:1440, 
+refreshrate_numerator:14400, refreshrate_denominator:100, fullscreen:1, coop_fullscreen:0, 
+nowindowborder:1, mat_vsync:0, fullscreen_min_on_focus_loss:0, high_dpi:0, r_citadel_ssao_quality:0, 
+r_effects_bloom:true, r_post_bloom:true, r_citadel_antialiasing:1, r_citadel_upscaling:4, 
+r_citadel_dlss_settings_mode:0, r_dlss_preset:10, r_depth_of_field:false, r_arealights:false, 
+r_texture_stream_mip_bias:0, r_dashboard_render_quality:0, r_particle_depth_feathering:false, 
+shaderquality:1, recommendedheight:720, r_citadel_fog_quality:0, r_citadel_motion_blur:1, 
+r_citadel_shadow_quality:1, mat_viewportscale:0.670000, useadvanced:1, r_fullscreen_gamma:1.600000, 
+r_low_latency:2, r_light_sensitivity_mode:false, r_citadel_fsr_rcas_sharpness:0.250000, 
+r_citadel_fsr2_sharpness:0.500000, monitor_index:0, aspectratiomode:1, 
+Current commit charge: 7102.45 MiB
+Peak commit charge: 7102.45 MiB
+
+System Memory:
+Memory load: 25%
+Total physical memory: 94183.32 MiB
+Free physical memory: 70267.09 MiB
+Total page file: 188366.32 MiB
+Free page file: 164447.59 MiB
+
+Startup HasInsufficientPagefile() detection: false
+Startup HasLowAvailableVirtualMemory() detection: false
+
+(convars omitted)
+
+Console History (reversed)
+
+16758(7944.971091):  server acknowledged to slot 5 client only predicted into 3 slots, full repredict will occur
+16757(7944.970285):  server acknowledged to slot 5 client only predicted into 3 slots, full repredict will occur
+16756(7944.970282):  server acknowledged to slot 5 client only predicted into 3 slots, full repredict will occur
+16755(7944.970275):  server acknowledged to slot 5 client only predicted into 3 slots, full repredict will occur
+16754(7944.970273):  server acknowledged to slot 5 client only predicted into 3 slots, full repredict will occur
+16753(7944.970272):  server acknowledged to slot 5 client only predicted into 3 slots, full repredict will occur
+16752(7944.970271):  server acknowledged to slot 5 client only predicted into 3 slots, full repredict will occur
+16751(7944.970270):  server acknowledged to slot 5 client only predicted into 3 slots, full repredict will occur
+16750(7944.970269):  server acknowledged to slot 5 client only predicted into 3 slots, full repredict will occur
+16749(7944.970267):  server acknowledged to slot 5 client only predicted into 3 slots, full repredict will occur
+16748(7944.970266):  server acknowledged to slot 5 client only predicted into 3 slots, full repredict will occur
+16747(7944.970263):  server acknowledged to slot 5 client only predicted into 3 slots, full repredict will occur
+16746(7944.970261):  server acknowledged to slot 5 client only predicted into 3 slots, full repredict will occur
+16745(7944.970259):  server acknowledged to slot 5 client only predicted into 3 slots, full repredict will occur
+16744(7944.970257):  server acknowledged to slot 5 client only predicted into 3 slots, full repredict will occur
+16743(7944.970254):  server acknowledged to slot 5 client only predicted into 3 slots, full repredict will occur
+16742(7944.970250):  server acknowledged to slot 5 client only predicted into 3 slots, full repredict will occur
+16741(7944.963322):  HostStateRequest::Start(HSR_QUIT)
+16740(7944.859446):  CHostStateMgr::QueueNewRequest( Quitting, 23 )
+16739(7944.859213):  CHostStateMgr::QueueNewRequest( Quitting, 22 )
+16738(7942.394799):  WARNING: Particle system 'particles/ui/ui_player_weapon_stat_max.vpcf' was not precached correctly. Performing blocking load....
+16737(7942.394546):  WARNING: Particle system 'particles/ui/ui_player_spirit_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+16736(7942.394256):  WARNING: Particle system 'particles/ui/ui_player_vitality_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+16735(7942.393730):  WARNING: Particle system 'particles/ui/ui_player_spirit_stat_max.vpcf' was not precached correctly. Performing blocking load....
+16734(7942.393299):  WARNING: Particle system 'particles/ui/ui_player_weapon_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+16733(7938.424826):  Job CCitadel_Hud_EscapeMenu::EventChangeHero has spent >3.000ms without yielding: 4.007ms
+16732(7936.899188):  CL:  AsyncUnloadSpawnGroup( 0 ) -- no such spawn group
+16731(7911.845372):  WARNING: Particle system 'particles/ui/ui_player_spirit_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+16730(7911.845123):  WARNING: Particle system 'particles/ui/ui_player_weapon_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+16729(7911.844857):  WARNING: Particle system 'particles/ui/ui_player_spirit_stat_max.vpcf' was not precached correctly. Performing blocking load....
+16728(7911.844304):  WARNING: Particle system 'particles/ui/ui_player_weapon_stat_max.vpcf' was not precached correctly. Performing blocking load....
+16727(7911.843889):  WARNING: Particle system 'particles/ui/ui_player_vitality_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+16726(7910.940548):  	Idle Time <3.00ms - 3840 frames (100.0%), Longest Run - 3840, Avg Run: 3840.0
+16725(7910.940545):  	Frame Time >17.50ms - 1176 frames (30.6%), Longest Run - 2, Avg Run: 1.7
+16724(7910.940542):  	Performant - 0 frames (0.0%), Longest Run - 0, Avg Run: 0.0
+16723(7910.940535):  Avg Frame: 15.62ms, Avg Idle: 0.00ms - 3840 frames
+16722(7850.958439):  	Idle Time <3.00ms - 3840 frames (100.0%), Longest Run - 3840, Avg Run: 3840.0
+16721(7850.958436):  	Frame Time >17.50ms - 2012 frames (52.4%), Longest Run - 2, Avg Run: 1.7
+16720(7850.958432):  	Performant - 0 frames (0.0%), Longest Run - 0, Avg Run: 0.0
+16719(7850.958424):  Avg Frame: 15.62ms, Avg Idle: 0.00ms - 3840 frames
+16718(7807.250448):  WARNING: Particle system 'particles/ui/ui_player_weapon_stat_max.vpcf' was not precached correctly. Performing blocking load....
+16717(7807.250158):  WARNING: Particle system 'particles/ui/ui_player_spirit_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+16716(7807.249881):  WARNING: Particle system 'particles/ui/ui_player_weapon_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+16715(7807.249596):  WARNING: Particle system 'particles/ui/ui_player_vitality_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+16714(7807.249241):  WARNING: Particle system 'particles/ui/ui_player_spirit_stat_max.vpcf' was not precached correctly. Performing blocking load....
+16713(7802.946627):  Certificate expires in 45h50m at 1796169121 (current time 1796004121), will renew in 43h50m
+16712(7790.963275):  	Idle Time <3.00ms - 3840 frames (100.0%), Longest Run - 3840, Avg Run: 3840.0
+16711(7790.963272):  	Frame Time >17.50ms - 2406 frames (62.7%), Longest Run - 2, Avg Run: 1.7
+16710(7790.963269):  	Performant - 0 frames (0.0%), Longest Run - 0, Avg Run: 0.0
+16709(7790.963262):  Avg Frame: 15.63ms, Avg Idle: 0.00ms - 3840 frames
+16708(7730.948843):  	Idle Time <3.00ms - 3840 frames (100.0%), Longest Run - 3840, Avg Run: 3840.0
+16707(7730.948840):  	Frame Time >17.50ms - 2111 frames (55.0%), Longest Run - 2, Avg Run: 1.6
+16706(7730.948837):  	Performant - 0 frames (0.0%), Longest Run - 0, Avg Run: 0.0
+16705(7730.948825):  Avg Frame: 15.63ms, Avg Idle: 0.00ms - 3840 frames
+16704(7678.156014):  WARNING: Particle system 'particles/ui/ui_player_spirit_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+16703(7678.155745):  WARNING: Particle system 'particles/ui/ui_player_spirit_stat_max.vpcf' was not precached correctly. Performing blocking load....
+16702(7678.155462):  WARNING: Particle system 'particles/ui/ui_player_vitality_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+16701(7678.154979):  WARNING: Particle system 'particles/ui/ui_player_weapon_stat_max.vpcf' was not precached correctly. Performing blocking load....
+16700(7678.154525):  WARNING: Particle system 'particles/ui/ui_player_weapon_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+16699(7670.939723):  	Idle Time <3.00ms - 3840 frames (100.0%), Longest Run - 3840, Avg Run: 3840.0
+16698(7670.939720):  	Frame Time >17.50ms - 756 frames (19.7%), Longest Run - 2, Avg Run: 1.5
+16697(7670.939718):  	Performant - 0 frames (0.0%), Longest Run - 0, Avg Run: 0.0
+16696(7670.939710):  Avg Frame: 15.62ms, Avg Idle: 0.00ms - 3840 frames
+16695(7632.185493):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.129 - teleporting
+16694(7610.961397):  	Idle Time <3.00ms - 3840 frames (100.0%), Longest Run - 3840, Avg Run: 3840.0
+16693(7610.961394):  	Frame Time >17.50ms - 1942 frames (50.6%), Longest Run - 2, Avg Run: 1.7
+16692(7610.961391):  	Performant - 0 frames (0.0%), Longest Run - 0, Avg Run: 0.0
+16691(7610.961383):  Avg Frame: 15.63ms, Avg Idle: 0.00ms - 3840 frames
+16690(7564.406170):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.000 - teleporting
+16689(7563.279116):  WARNING: Particle system 'particles/ui/ui_player_weapon_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+16688(7563.278853):  WARNING: Particle system 'particles/ui/ui_player_vitality_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+16687(7563.278093):  WARNING: Particle system 'particles/ui/ui_player_spirit_stat_mid.vpcf' was not precached correctly. Performing blocking load....
+16686(7563.277674):  WARNING: Particle system 'particles/ui/ui_player_spirit_stat_max.vpcf' was not precached correctly. Performing blocking load....
+16685(7563.277109):  WARNING: Particle system 'particles/ui/ui_player_weapon_stat_max.vpcf' was not precached correctly. Performing blocking load....
+16684(7550.939802):  	Idle Time <3.00ms - 3840 frames (100.0%), Longest Run - 3840, Avg Run: 3840.0
+16683(7550.939799):  	Frame Time >17.50ms - 194 frames (5.1%), Longest Run - 1, Avg Run: 1.0
+16682(7550.939795):  	Performant - 0 frames (0.0%), Longest Run - 0, Avg Run: 0.0
+16681(7550.939788):  Avg Frame: 15.62ms, Avg Idle: 0.00ms - 3840 frames
+16680(7535.716041):  C_BasePlayerPawn::OnPostPredictionError( ) visual prediction distance 0.129 - teleporting
+16679(7490.940138):  	Idle Time <3.00ms - 3840 frames (100.0%), Longest Run - 3840, Avg Run: 3840.0
+16678(7490.940135):  	Frame Time >17.50ms - 2203 frames (57.4%), Longest Run - 3, Avg Run: 1.8
+16677(7490.940132):  	Performant - 0 frames (0.0%), Longest Run - 0, Avg Run: 0.0
+16676(7490.940124):  Avg Frame: 15.63ms, Avg Idle: 0.00ms - 3840 frames
+16675(7484.183703):  VProfLite started.
+16674(7430.947446):  	Idle Time <3.00ms - 3840 frames (100.0%), Longest Run - 3840, Avg Run: 3840.0
+16673(7430.947443):  	Frame Time >17.50ms - 2487 frames (64.8%), Longest Run - 3, Avg Run: 1.8
+16672(7430.947440):  	Performant - 0 frames (0.0%), Longest Run - 0, Avg Run: 0.0
+16671(7430.947433):  Avg Frame: 15.62ms, Avg Idle: 0.00ms - 3840 frames
+16670(7370.958656):  	Idle Time <3.00ms - 3840 frames (100.0%), Longest Run - 3840, Avg Run: 3840.0
+16669(7370.958653):  	Frame Time >17.50ms - 2482 frames (64.6%), Longest Run - 3, Avg Run: 1.8
+16668(7370.958650):  	Performant - 0 frames (0.0%), Longest Run - 0, Avg Run: 0.0
+16667(7370.958642):  Avg Frame: 15.63ms, Avg Idle: 0.00ms - 3840 frames
+16666(7368.209695):  Certificate expires in 47h20m at 1796174087 (current time 1796003687), will renew in 45h20m
+16665(7345.545606):  **** Panel FriendNameContainer has fill-parent-flow for width, but isn't in a flowing right layout
+16664(7345.545021):  CLocalize::CompileString failed to localize: '#Citadel_InvitePending'
+16663(7345.545010):  CLocalize::CompileString failed to localize: '#Citadel_PartyInfo_Spectator'
+16662(7345.544997):  CLocalize::CompileString failed to localize: '#Citadel_PartyInfo_NotReady'
+16661(7345.544976):  CLocalize::CompileString failed to localize: '#Citadel_PartyInfo_Ready'
+16660(7310.953457):  	Idle Time <3.00ms - 3840 frames (100.0%), Longest Run - 3840, Avg Run: 3840.0
+16659(7310.953454):  	Frame Time >17.50ms - 2481 frames (64.6%), Longest Run - 2, Avg Run: 1.8
+16658(7310.953449):  	Performant - 0 frames (0.0%), Longest Run - 0, Avg Run: 0.0
+16657(7310.953440):  Avg Frame: 15.62ms, Avg Idle: 0.00ms - 3840 frames
+16656(7255.481083):  **** Panel FriendNameContainer has fill-parent-flow for width, but isn't in a flowing right layout
+16655(7255.480505):  CLocalize::CompileString failed to localize: '#Citadel_InvitePending'
+16654(7255.480493):  CLocalize::CompileString failed to localize: '#Citadel_PartyInfo_Spectator'
+16653(7255.480480):  CLocalize::CompileString failed to localize: '#Citadel_PartyInfo_NotReady'
+16652(7255.480459):  CLocalize::CompileString failed to localize: '#Citadel_PartyInfo_Ready'
+16651(7250.952220):  	Idle Time <3.00ms - 3840 frames (100.0%), Longest Run - 3840, Avg Run: 3840.0
+16650(7250.952218):  	Frame Time >17.50ms - 2492 frames (64.9%), Longest Run - 3, Avg Run: 1.8
+16649(7250.952215):  	Performant - 0 frames (0.0%), Longest Run - 0, Avg Run: 0.0
+16648(7250.952207):  Avg Frame: 15.63ms, Avg Idle: 0.00ms - 3840 frames
+16647(7202.945825):  Certificate expires in 46h00m at 1796169121 (current time 1796003521), will renew in 44h00m
+16646(7195.761073):  **** Panel FriendNameContainer has fill-parent-flow for width, but isn't in a flowing right layout
+16645(7195.760515):  CLocalize::CompileString failed to localize: '#Citadel_InvitePending'
+16644(7195.760502):  CLocalize::CompileString failed to localize: '#Citadel_PartyInfo_Spectator'
+16643(7195.760490):  CLocalize::CompileString failed to localize: '#Citadel_PartyInfo_NotReady'
+16642(7195.760468):  CLocalize::CompileString failed to localize: '#Citadel_PartyInfo_Ready'
+16641(7190.951018):  	Idle Time <3.00ms - 3840 frames (100.0%), Longest Run - 3840, Avg Run: 3840.0
+16640(7190.951016):  	Frame Time >17.50ms - 2480 frames (64.6%), Longest Run - 2, Avg Run: 1.8
+16639(7190.951013):  	Performant - 0 frames (0.0%), Longest Run - 0, Avg Run: 0.0

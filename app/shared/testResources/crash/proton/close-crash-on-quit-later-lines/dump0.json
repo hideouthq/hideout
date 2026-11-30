@@ -1,0 +1,154 @@
+{
+ "file": "deadlock_2026_1130_030424_0_accessviolation.mdmp",
+ "bytes": 319738,
+ "streams": [
+  {
+   "type": 7,
+   "name": "SystemInfo",
+   "size": 56
+  },
+  {
+   "type": 3,
+   "name": "ThreadList",
+   "size": 2740
+  },
+  {
+   "type": 24,
+   "name": "ThreadNames",
+   "size": 688
+  },
+  {
+   "type": 4,
+   "name": "ModuleList",
+   "size": 15124
+  },
+  {
+   "type": 65520,
+   "name": "0xfff0",
+   "size": 16312
+  },
+  {
+   "type": 5,
+   "name": "MemoryList",
+   "size": 1828
+  },
+  {
+   "type": 15,
+   "name": "MiscInfo",
+   "size": 24
+  },
+  {
+   "type": 6,
+   "name": "Exception",
+   "size": 168
+  },
+  {
+   "type": 10,
+   "name": "CommentA",
+   "size": 95000
+  },
+  {
+   "type": 0,
+   "name": "0x0",
+   "size": 0
+  },
+  {
+   "type": 0,
+   "name": "0x0",
+   "size": 0
+  },
+  {
+   "type": 0,
+   "name": "0x0",
+   "size": 0
+  }
+ ],
+ "exception": {
+  "thread": 312,
+  "code": "0xC0000005",
+  "meaning": "EXCEPTION_ACCESS_VIOLATION",
+  "address": "0x6FFFDC200F50",
+  "params": [
+   "0x0",
+   "0xFFFFFFFFFFFFFFFF"
+  ],
+  "module": "client.dll+0x1E90F50"
+ },
+ "modules": 140,
+ "thread_names": [
+  "MainThrd",
+  "GlobPool/0",
+  "GlobPool/1",
+  "GlobPool/2",
+  "GlobPool/3",
+  "GlobPool/4",
+  "GlobPool/5",
+  "GlobPool/6",
+  "GlobPool/7",
+  "GlobPool/8",
+  "GlobPool/9",
+  "GlobPool/10",
+  "DeviceHotplugThread",
+  "wine_sechost_device_notify",
+  "AsyncIOService/0",
+  "AsyncIOService/1",
+  "AsyncIOService/2",
+  "Async Pipeline Compile/0",
+  "Async Pipeline Compile/1",
+  "Async Pipeline Compile/2",
+  "Async Pipeline Compile/3",
+  "Async Pipeline Compile/4",
+  "Async Pipeline Compile/5",
+  "Async Pipeline Compile/6",
+  "Async Pipeline Compile/7",
+  "Async Pipeline Compile/8",
+  "Async Pipeline Compile/9",
+  "Async Pipeline Compile/10",
+  "VmaDefragThread",
+  "VKRenderThread",
+  "AsyncTextureHookup/0",
+  "",
+  "wine_rpcrt4_server",
+  "VKRenderThread Worker/0",
+  "VKRenderThread Worker/1",
+  "VKRenderThread Worker/2",
+  "VKRenderThread Worker/3",
+  "VKRenderThread Worker/4",
+  "",
+  "",
+  "",
+  "CSteamAudioReverbSimulator",
+  "CSteamAudioPartitioner",
+  "",
+  "SDLWASAPIMgmt",
+  "wine_mmdevapi_hotplug",
+  "wine_mmdevapi_notification",
+  "SDLAudioP19",
+  "Panorama Image Decode",
+  "SaveJob/0",
+  "AudioMixer",
+  "SDLRawInput",
+  "",
+  "",
+  "",
+  "",
+  "SDLAudioC34"
+ ],
+ "misc": {
+  "size": 24,
+  "flags": "0x1",
+  "process_create_time": 0,
+  "user_time": 0,
+  "kernel_time": 0
+ },
+ "paths_in_memory": [
+  "materials/minimap/dl_hideout.vmat_c",
+  "materials/skybox/tests/src/light_test_sky_sunset.vtex_c",
+  "materials/sprites/blueglow1.vmat_c",
+  "models/heroes_staging/astro/holliday.vnmgraph_c",
+  "models/heroes_wip/haze/haze.vmdl_c",
+  "models/heroes_wip/viscous/viscous_tourist_shape.vmdl_c",
+  "models/npc/t2_bull/t2_bull.vmdl_c",
+  "particles/debug.vpcf_c"
+ ]
+}

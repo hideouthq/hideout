@@ -16,6 +16,8 @@ class DumpParseTest {
 
     /** What the game's own dump in each real scenario says; null where the scenario left no game dump. */
     private val expected: Map<String, Expected?> = mapOf(
+        "proton/close-crash-on-quit" to Expected(fault = FaultRecord(FaultRecord.AccessViolation, "client.dll")),
+        "proton/close-crash-on-quit-later-lines" to Expected(fault = FaultRecord(FaultRecord.AccessViolation, "client.dll")),
         "proton/console-crash" to Expected(fault = FaultRecord(FaultRecord.AccessViolation, "engine2.dll")),
         "proton/console-crash-error" to Expected(FatalAbout.Other),
         "proton/load-order-broken-wins" to Expected(FatalAbout.Layout(hud), corrupt = true, mounted = setOf(10, 20)),

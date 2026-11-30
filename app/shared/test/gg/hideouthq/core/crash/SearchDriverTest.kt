@@ -38,8 +38,8 @@ class SearchDriverTest {
 
     private val Watched.on get() = (library.state.value.library as LibraryStatus.Ready).records.filter { it.enabled }.map { it.installId }.toSet()
 
-    /** One launch of the search: Start, then the game crashes when every one of [culprits] is on, or runs and quits. */
-    private fun Watched.launch(culprits: Set<String>) {
+    /** One launch of the search: Start, then the game crashes when every one of [culprits] is on, or runs and quits, leaving [closing] if it stops on its way out. */
+    private fun Watched.launch(culprits: Set<String>, closing: FixtureDump? = null) {
         val round = assertIs<CrashDialog.Round>(watch.dialog.value)
         assertEquals(RoundStep.ReadyToStart, round.step)
         assertEquals(round.modsOn, on.size, "the files are set up before Start is offered")
@@ -47,7 +47,7 @@ class SearchDriverTest {
         assertEquals(RoundStep.GameRunning, (watch.dialog.value as CrashDialog.Round).step)
         if (on.containsAll(culprits)) end(engine) else {
             settle(75.seconds)
-            end()
+            end(closing)
         }
         settle()
     }
@@ -77,6 +77,15 @@ class SearchDriverTest {
         watched.settle()
         assertNull(watched.watch.dialog.value)
         assertEquals(setOf("a", "b", "d"), watched.on)
+    }
+
+    @Test
+    fun aLaunchThatStopsOnlyOnItsWayOutRanFine() = runTest {
+        val watched = crashedOnce()
+        watched.watch.act(CrashAction.FindTheMod)
+        watched.settle()
+        while (watched.watch.dialog.value is CrashDialog.Round) watched.launch(setOf("c"), CrashFixtures.gameDump("proton/close-crash-on-quit"))
+        assertEquals(CrashDialog.Found(listOf(Culprit.Mod("c", "Skin C"))), watched.watch.dialog.value)
     }
 
     @Test
