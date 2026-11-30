@@ -148,6 +148,24 @@ class SearchDriverTest {
     }
 
     @Test
+    fun aLaunchIsAsLongAsThePlayUntilTheGameClosedNotUntilItsDumpsWereRead() = runTest {
+        val watched = crashedOnce()
+        watched.watch.act(CrashAction.FindTheMod)
+        watched.settle()
+        val closing = CrashFixtures.gameDump("proton/close-crash-on-quit")
+        var reads = 0
+        watched.dumps.reading = { if (++reads <= 14) DumpRead.StillWriting else DumpRead.Present(closing.parts) }
+        watched.play()
+        watched.settle(64.seconds)
+        watched.end(closing)
+        watched.settle(10.seconds)
+        assertTrue(reads > 14, "its dump took 7 s to settle")
+        val asked = assertIs<CrashDialog.Round>(watched.watch.dialog.value)
+        assertEquals(1, asked.number)
+        assertEquals(RoundStep.AskDidItCrash, asked.step, "it closed before the ${asked.playFor} s a launch must last")
+    }
+
+    @Test
     fun aCheckBeforeModsGoBackLeavesAnUnansweredLaunchAlone() = runTest {
         val watched = crashedOnce()
         watched.watch.act(CrashAction.FindTheMod)

@@ -187,7 +187,7 @@ class CrashWatch(
                     GameActivity.Closed -> if (root != null) {
                         val session = seen
                         seen = null
-                        safely { look(root, session) }
+                        safely { look(root, session, clock.now()) }
                     }
                     GameActivity.Unread, GameActivity.Unknown -> Unit
                 }
@@ -206,7 +206,7 @@ class CrashWatch(
      * on, so putting mods back after Steam's check cannot re-enable the mod a crash names before the player chose.
      */
     suspend fun awaitReapplyAllowed() {
-        (library.state.value.game as? GameStatus.Ready)?.root?.let { root -> safely { look(root, seen) } }
+        (library.state.value.game as? GameStatus.Ready)?.root?.let { root -> safely { look(root, seen, clock.now()) } }
         combine(published, library.state, ::holdsReapply).first { !it }
     }
 
@@ -402,7 +402,7 @@ class CrashWatch(
      * when the dumps could not be listed, so the player is asked; [crash] is the newest of them. [closedAlike]: a dump left
      * as the game quit has the searched crash's signature, and only the player knows whether they closed it, so they are asked.
      */
-    private suspend fun roundEnded(journal: SearchJournal, session: Seen?, fresh: List<DumpFile>?, crash: Dump?, closedAlike: Boolean): Boolean {
+    private suspend fun roundEnded(journal: SearchJournal, session: Seen?, closedAt: Instant, fresh: List<DumpFile>?, crash: Dump?, closedAlike: Boolean): Boolean {
         val on = journal.pending ?: return false
         if (session != null && session.trial != journal) {
             if (!fresh.isNullOrEmpty()) save(loaded().copy(handled = loaded().handled + fresh.map { it.name.value }))
@@ -421,13 +421,14 @@ class CrashWatch(
             return true
         }
         if (session == null && !closedAlike) return true
-        val played = session?.let { clock.now() - it.at } ?: Duration.ZERO
+        val played = session?.let { closedAt - it.at } ?: Duration.ZERO
         if (fresh != null && played >= journal.playFor && !closedAlike) advance(journal.answered(on, false))
         else published.value = round(journal, RoundStep.AskDidItCrash, played.inWholeSeconds.toInt())
         return true
     }
 
-    private suspend fun look(root: GameRoot, session: Seen?) = mutex.withLock {
+    /** The game was seen closed at [closedAt]; a launch of the search lasted until then, however long its dumps take to read. */
+    private suspend fun look(root: GameRoot, session: Seen?, closedAt: Instant) = mutex.withLock {
         endAftermath(session)
         val listed = when (val listing = dumps.list(root)) {
             is DumpListing.Listed -> listing.files
@@ -438,8 +439,7 @@ class CrashWatch(
             if (!onDisk.containsAll(handled)) save(loaded().copy(handled = handled.filterTo(HashSet()) { it in onDisk }))
         }
         val record = loaded()
-        val now = clock.now()
-        val unseen = listed?.filter { it.stamp.modifiedAt > record.baselineMs && it.name.value !in record.handled && it.name != shown && now - it.writtenAt < MaxAge }
+        val unseen = listed?.filter { it.stamp.modifiedAt > record.baselineMs && it.name.value !in record.handled && it.name != shown && closedAt - it.writtenAt < MaxAge }
             ?.sortedByDescending { it.stamp.modifiedAt }
         var crash: Dump? = null
         val closed = mutableListOf<Dump>()
@@ -454,7 +454,7 @@ class CrashWatch(
             log("Deadlock stopped while quitting: ${dump.signature}, ${file.name.value}; not shown")
         }
         val fresh = unseen?.filter { it.name.value !in loaded().handled }
-        record.search?.let { journal -> if (roundEnded(journal, session, fresh, crash, closed.any { it.signature == journal.signature })) return@withLock }
+        record.search?.let { journal -> if (roundEnded(journal, session, closedAt, fresh, crash, closed.any { it.signature == journal.signature })) return@withLock }
         val dump = crash ?: return@withLock
         val passedOver = fresh.orEmpty().filter { it.name != dump.file.name }.map { it.name.value }
         if (passedOver.isNotEmpty()) loaded().let { save(it.copy(handled = it.handled + passedOver)) }
@@ -467,7 +467,7 @@ class CrashWatch(
         val modsOn = world.mounts.mapNotNull { (it.by as? Mounted.Managed)?.installId }.distinct()
         val secondsIn = dump.session.uptime?.inWholeSeconds?.toInt() ?: 0
         published.value = CrashDialog.Ready(CrashReport(file.name, blame, dump.contentMarkedCorrupt, secondsIn, details(dump, blame, world), dump.signature, modsOn))
-        if (dump.contentMarkedCorrupt) save(loaded().copy(aftermathSinceMs = now.toEpochMilliseconds()))
+        if (dump.contentMarkedCorrupt) save(loaded().copy(aftermathSinceMs = closedAt.toEpochMilliseconds()))
         log("Deadlock crashed: ${dump.signature}, ${blame.level()}, ${file.name.value}, ${world.provenance}")
     }
 
