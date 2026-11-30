@@ -435,14 +435,18 @@ class CrashWatch(
         }
         val now = clock.now()
         val unseen = listed?.filter { it.stamp.modifiedAt > record.baselineMs && it.name.value !in record.handled && it.name != shown && now - it.writtenAt < MaxAge }
-        val newest = unseen?.maxByOrNull { it.stamp.modifiedAt }?.let { readSettled(root, it) }?.let { (file, parts) -> Dump.parse(file, parts) }
-        val quit = newest?.takeIf { it.session.quitting }
-        if (quit != null) {
-            save(loaded().copy(handled = loaded().handled + unseen.orEmpty().map { it.name.value }))
-            log("Deadlock stopped while quitting: ${quit.signature}, ${quit.file.name.value}; not shown")
+            ?.sortedByDescending { it.stamp.modifiedAt }
+        var crash: Dump? = null
+        for (file in unseen.orEmpty()) {
+            val dump = readSettled(root, file).let { (settled, parts) -> Dump.parse(settled, parts) }
+            if (!dump.session.quitting) {
+                crash = dump
+                break
+            }
+            save(loaded().copy(handled = loaded().handled + file.name.value))
+            log("Deadlock stopped while quitting: ${dump.signature}, ${file.name.value}; not shown")
         }
-        val fresh = if (quit != null) emptyList() else unseen
-        val crash = newest.takeIf { quit == null }
+        val fresh = unseen?.filter { it.name.value !in loaded().handled }
         record.search?.let { journal -> if (roundEnded(journal, session, fresh, crash)) return@withLock }
         val dump = crash ?: return@withLock
         val passedOver = fresh.orEmpty().filter { it.name != dump.file.name }.map { it.name.value }

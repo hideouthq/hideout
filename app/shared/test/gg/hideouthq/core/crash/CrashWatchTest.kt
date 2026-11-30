@@ -255,6 +255,25 @@ class CrashWatchTest {
     }
 
     @Test
+    fun aCrashFoundAtStartIsShownThoughALaterGameStoppedOnItsWayOut() = runTest {
+        val storage = CountingStorage()
+        Watched(this, listOf(neon), storage).start()
+        val dumps = FixtureDumps().apply {
+            write(directory, Watched.Base + 10.seconds)
+            write(CrashFixtures.gameDump("proton/close-crash-on-quit"), Watched.Base + 15.seconds)
+        }
+        val later = Watched(this, listOf(neon), storage, dumps)
+        later.settle(20.seconds)
+        later.start()
+        assertEquals(Blame.Named(Culprit.Mod("neon", "Neon Skins"), PackedAt.Loading(Slot(11), VpkPart.Directory)), later.report.blame)
+        later.watch.act(CrashAction.Dismiss)
+        later.settle()
+        val again = Watched(this, listOf(neon), storage, dumps)
+        again.start()
+        assertNull(again.watch.dialog.value, "both were answered")
+    }
+
+    @Test
     fun dumpsFromBeforeTheFirstRunOrOlderThanThreeDaysStaySilent() = runTest {
         val old = Watched(this, listOf(neon), dumps = FixtureDumps().apply { write(directory, Watched.Base - 1.seconds) })
         old.start()
