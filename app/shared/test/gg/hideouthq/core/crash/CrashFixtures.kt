@@ -13,6 +13,7 @@ import kotlinx.serialization.json.longOrNull
 import java.io.File
 import java.util.Locale
 import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.DurationUnit
 import kotlin.time.Instant
 
@@ -34,12 +35,12 @@ internal class FixtureDump(val fileName: String, val comment: String, val fault:
         return DumpFile(named, FileStamp(sizeBytes, at.toEpochMilliseconds()))
     }
 
-    /** This dump as if the game had logged [lines], oldest first, [after] the uptime its handler wrote, and stopped 10 ms after the last. */
-    fun thenLogged(vararg lines: String, after: Duration = Duration.ZERO): FixtureDump {
+    /** This dump as if the game had logged [lines], oldest first, [after] the uptime its handler wrote, and stopped [then] after the last. */
+    fun thenLogged(vararg lines: String, after: Duration = Duration.ZERO, then: Duration = 10.milliseconds): FixtureDump {
         val uptime = Uptime.find(comment)!!
         val from = uptime.groupValues[1].toDouble() + after.toDouble(DurationUnit.SECONDS)
         val logged = lines.mapIndexed { i, line -> "${99_000 + i}(${"%.6f".format(Locale.ROOT, from + i * 0.001)}):  $line" }.asReversed()
-        val stopped = from + (lines.size - 1) * 0.001 + 0.01
+        val stopped = from + (lines.size - 1) * 0.001 + then.toDouble(DurationUnit.SECONDS)
         val text = comment.replaceRange(uptime.range, "Uptime( ${"%.6f".format(Locale.ROOT, stopped)} )")
             .replace("$History\n\n", "$History\n\n" + logged.joinToString("") { "$it\n" })
         return FixtureDump(fileName, text, fault, sizeBytes, writtenAt)

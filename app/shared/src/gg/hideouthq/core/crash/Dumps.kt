@@ -107,7 +107,7 @@ class Dump internal constructor(
                 map = header?.let { CurrentMap.find(it)?.groupValues?.get(1) }?.takeIf { it.isNotBlank() && it != "(unknown)" },
                 beforeFirstFrame = header?.let { TotalFrames.find(it)?.groupValues?.get(1) } == NoFrame,
                 quitting = logged.firstOrNull { HostState.containsMatchIn(it.text) }?.takeIf { QuitRequest.containsMatchIn(it.text) }
-                    ?.at?.toDoubleOrNull()?.seconds?.let { asked -> uptime != null && uptime - asked <= QuitWindow } == true,
+                    ?.at?.toDoubleOrNull()?.seconds?.let { asked -> uptime != null && uptime - asked in Duration.ZERO..QuitWindow } == true,
             )
             return Dump(
                 file, ending, session, history.any { MarkCorrupt in it }, mountedSlots(history), header?.let { Build.find(it)?.groupValues?.get(1)?.trim() },

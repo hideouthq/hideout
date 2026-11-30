@@ -7,6 +7,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 
 class DumpParseTest {
@@ -119,6 +120,7 @@ class DumpParseTest {
         )
         assertFalse(quitting(closed.thenLogged("Avg Frame: 15.63ms, Avg Idle: 0.00ms - 3840 frames", after = 10.minutes)), "it ran on long after the request")
         assertFalse(quitting(CrashFixtures.gameDump("proton/console-crash").thenLogged("CHostStateMgr::QueueNewRequest( Quitting, 9 )", "SwitchToLoop game requested:  id [3] addons []")), "the quit was not its last request")
+        assertFalse(quitting(CrashFixtures.gameDump("proton/console-crash").thenLogged("HostStateRequest::Start(HSR_QUIT)", after = 1.hours, then = -(1.hours))), "the request is stamped after it stopped")
     }
 
     @Test
