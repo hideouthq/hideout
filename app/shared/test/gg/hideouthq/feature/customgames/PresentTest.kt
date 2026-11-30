@@ -265,7 +265,7 @@ class PresentTest {
     fun aGameThatNeverRanCouldNotStart() {
         val failed = game(Session.Ended(EndReason.Refused(Refusal.MenusUnavailable)), hostRecord())
         assertEquals(Status.CouldNotStart, failed.status)
-        assertEquals(Outcome.CouldNotStart(Problem.MenusUnavailable, StartTrace(emptyList(), HostStep.GetMode, bebop.download)), assertIs<Body.Ended>(failed.body).outcome)
+        assertEquals(Outcome.CouldNotStart(Problem.MenusUnavailable, null), assertIs<Body.Ended>(failed.body).outcome, "Hideout's menus aren't the mode's files")
         assertNull(failed.players)
     }
 
@@ -470,8 +470,12 @@ class PresentTest {
     @Test
     fun aStartThatFailedShowsItsStepsUpToTheFailedOne() {
         fun trace(vararg events: SessionEvent) = assertNotNull(assertIs<Outcome.CouldNotStart>(ended(walk(*events)).outcome).trace).let { it.worked to it.failed }
-        val refused = arrayOf(SessionEvent.HostRequested(bebop, oneVsOne), SessionEvent.RuntimeFailed(Refusal.Preflight(PreflightProblem.SteamNotFound)))
-        assertEquals(emptyList<HostStep>() to HostStep.GetMode, trace(*refused))
+        fun refused(refusal: Refusal) = arrayOf(SessionEvent.HostRequested(bebop, oneVsOne), SessionEvent.RuntimeFailed(refusal))
+        assertEquals(emptyList<HostStep>() to HostStep.GetMode, trace(*refused(Refusal.Preflight(PreflightProblem.Download(FetchProblem.Connection)))))
+        assertEquals(emptyList<HostStep>() to HostStep.GetMode, trace(*refused(Refusal.ContentNotStaged)))
+        for (setup in listOf(Refusal.Preflight(PreflightProblem.SteamNotFound), Refusal.Preflight(PreflightProblem.SteamUnsupported), Refusal.MenusUnavailable, Refusal.Library(LibraryProblem.GameRunning))) {
+            assertNull(assertIs<Outcome.CouldNotStart>(ended(walk(*refused(setup))).outcome).trace, "$setup is this PC's setup, not the mode's files")
+        }
         val released = SessionEvent.FilesReleased
         assertEquals(listOf(HostStep.GetMode) to HostStep.StartServer, trace(*toStarting, LinkEvent.Stopped(LinkStop.ServerStartFailed), released))
         assertEquals(listOf(HostStep.GetMode, HostStep.StartServer) to HostStep.OpenToFriends, trace(*toStarting, arenaUp, LinkEvent.Stopped(LinkStop.RelayUnavailable), released))

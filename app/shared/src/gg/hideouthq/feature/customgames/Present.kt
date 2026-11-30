@@ -507,7 +507,7 @@ private const val OtherModes = 3
 
 private fun startTrace(reason: EndReason, record: GameRecord): StartTrace? {
     val failed = when (reason) {
-        is EndReason.Refused -> HostStep.GetMode
+        is EndReason.Refused -> if (aboutTheMode(reason.problem)) HostStep.GetMode else return null
         is EndReason.HostFailed, EndReason.ServerDied -> HostStep.StartServer
         is EndReason.LinkFailed -> HostStep.OpenToFriends
         is EndReason.TimedOut -> when (reason.waitingFor) {
@@ -519,6 +519,20 @@ private fun startTrace(reason: EndReason, record: GameRecord): StartTrace? {
     }
     val worked = HostStep.entries.takeWhile { it != failed }.filter { it != HostStep.StartServer || record.arenaLoaded }
     return StartTrace(worked, failed, (record.role as? Role.Host)?.mode?.download)
+}
+
+/**
+ * Whether [refusal] is the mode's own files or listing failing, which the trace shows as the mode not getting ready. The
+ * rest are this PC's setup, which the headline names alone. [Refusal.Other] mostly comes from getting the mode ready.
+ */
+private fun aboutTheMode(refusal: Refusal): Boolean = when (refusal) {
+    Refusal.ContentNotStaged, is Refusal.Other -> true
+    Refusal.MenusUnavailable, is Refusal.MenusBlocked, is Refusal.Library -> false
+    is Refusal.Preflight -> when (refusal.problem) {
+        PreflightProblem.FolderMissing, PreflightProblem.NoModeList, PreflightProblem.NothingToHostWithHere, PreflightProblem.ModeNotListed,
+        PreflightProblem.ListUnreachable, is PreflightProblem.Download -> true
+        PreflightProblem.SteamNotFound, PreflightProblem.SteamUnsupported, PreflightProblem.NoSteamAccount -> false
+    }
 }
 
 private fun hostGame(session: Session, record: GameRecord, face: ModeFace, inputs: PresentInputs, solo: Boolean): GameView {
