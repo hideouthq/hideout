@@ -428,15 +428,16 @@ class CrashWatch(
     }
 
     private suspend fun look(root: GameRoot, session: Seen?) = mutex.withLock {
-        val record = loaded()
         endAftermath(session)
         val listed = when (val listing = dumps.list(root)) {
             is DumpListing.Listed -> listing.files
             is DumpListing.Unreadable -> null.also { log("Couldn't list Deadlock's crash dumps: ${listing.reason}") }
         }
         listed?.mapTo(HashSet()) { it.name.value }?.let { onDisk ->
-            if (!onDisk.containsAll(record.handled)) save(record.copy(handled = record.handled.filterTo(HashSet()) { it in onDisk }))
+            val handled = loaded().handled
+            if (!onDisk.containsAll(handled)) save(loaded().copy(handled = handled.filterTo(HashSet()) { it in onDisk }))
         }
+        val record = loaded()
         val now = clock.now()
         val unseen = listed?.filter { it.stamp.modifiedAt > record.baselineMs && it.name.value !in record.handled && it.name != shown && now - it.writtenAt < MaxAge }
             ?.sortedByDescending { it.stamp.modifiedAt }

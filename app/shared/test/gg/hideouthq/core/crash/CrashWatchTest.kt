@@ -32,6 +32,7 @@ import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
@@ -423,6 +424,26 @@ class CrashWatchTest {
         val records = (watched.library.state.value.library as LibraryStatus.Ready).records
         assertEquals(listOf("other"), records.filter { it.enabled }.map { it.installId })
         assertNull(shell.uiState.value.rewrite, "the crash dialog already said what Steam did: no chip says it again")
+    }
+
+    @Test
+    fun aGamePlayedSinceTheCheckLetsAnotherProgramsRewriteShowThoughADumpWasDeleted() = withViewModels { viewModels ->
+        val watched = Watched(this, listOf(neon))
+        val shell = viewModels.keep(ShellViewModel(watched.library, FakeGameLauncher(), crashes = watched.watch))
+        backgroundScope.launch { shell.uiState.collect {} }
+        watched.start()
+        watched.play()
+        watched.end(directory)
+        assertEquals(Aftermath.WillCheck, watched.report.aftermath(watched.library.state.value))
+        val shown = watched.report.dump
+        watched.watch.act(CrashAction.Dismiss)
+        watched.settle()
+        watched.dumps.delete(shown)
+        watched.play()
+        watched.end()
+        steamChecksTheFiles(watched)
+        assertEquals(ModLoading.Loads(LoadingOwner.Hideout), watched.library.state.value.loading)
+        assertNotNull(shell.uiState.value.rewrite, "no crash dialog spoke for this rewrite, so its chip says it")
     }
 
     @Test

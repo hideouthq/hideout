@@ -9,8 +9,10 @@ import gg.hideouthq.core.data.fake.InMemoryGameFiles
 import gg.hideouthq.core.data.fake.InMemoryLibraryStore
 import gg.hideouthq.core.data.fake.MemoryStorage
 import gg.hideouthq.core.data.fake.ports
+import gg.hideouthq.core.library.GameConfigReceipt
 import gg.hideouthq.core.library.GameRoot
 import gg.hideouthq.core.library.HideoutGameInfo
+import gg.hideouthq.core.library.HideoutLines
 import gg.hideouthq.core.library.InstalledSet
 import gg.hideouthq.core.library.InstalledSource
 import gg.hideouthq.core.library.LibraryManifest
@@ -51,7 +53,10 @@ internal class TestMod(
     }
 }
 
-/** A found game with [mods] installed through Hideout's real library, over in-memory files, and [foreign] files in `addons`. */
+/**
+ * A found game with [mods] installed through Hideout's real library, over in-memory files, and [foreign] files in `addons`.
+ * Hideout wrote its `gameinfo.gi`, so a rewrite by another program is told apart.
+ */
 internal class CrashLibrary(val mods: List<TestMod>, foreign: Map<String, ByteArray> = emptyMap(), scan: ProcessScan = ProcessScan.Seen()) {
     val root = GameRoot("/games/Deadlock")
     val records = mods.mapIndexed { index, mod -> mod.record(root, index + 1L) }
@@ -61,7 +66,7 @@ internal class CrashLibrary(val mods: List<TestMod>, foreign: Map<String, ByteAr
         records.zip(mods).forEach { (record, mod) -> record.files.forEach { putBytes(root, it.relativePath(record), mod.onDisk) } }
         foreign.forEach { (name, bytes) -> putBytes(root, "game/citadel/addons/$name", bytes) }
     }
-    val store = InMemoryLibraryStore(LibraryManifest(records = records))
+    val store = InMemoryLibraryStore(LibraryManifest(records = records, gameConfigs = listOf(GameConfigReceipt(root, Sha256.image(HideoutGameInfo), HideoutLines(mods = true, customGames = false)))))
     val indexes = ResourceIndexCache(MemoryStorage(), files.resourceIndexes)
 
     fun open(scope: CoroutineScope): ModLibrary = ModLibrary(
