@@ -25,6 +25,7 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
 import java.io.IOException
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -241,6 +242,26 @@ class CrashWatchTest {
         again.play()
         again.end(directory)
         assertIs<Blame.Named>(again.report.blame, "a real crash after it is shown")
+    }
+
+    @Test
+    fun aGameThatStopsOnEveryCloseKeepsNoNamesOfDumpsSinceDeleted() = runTest {
+        val watched = Watched(this, listOf(neon))
+        watched.start()
+        repeat(3) {
+            watched.play()
+            watched.end(CrashFixtures.gameDump("proton/close-crash-on-quit"))
+            watched.settle(10.seconds)
+        }
+        val listed = watched.dumps.list(watched.world.root) as DumpListing.Listed
+        listed.files.dropLast(1).forEach { watched.dumps.delete(it.name) }
+        watched.play()
+        watched.end(CrashFixtures.gameDump("proton/close-crash-on-quit"))
+        val record = Json.decodeFromString<CrashRecord>(watched.storage.read("crash-record.json")!!)
+        val onDisk = (watched.dumps.list(watched.world.root) as DumpListing.Listed).files.map { it.name.value }.toSet()
+        assertEquals(2, onDisk.size)
+        assertEquals(onDisk, record.handled)
+        assertNull(watched.watch.dialog.value)
     }
 
     @Test

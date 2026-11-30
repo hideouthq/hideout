@@ -135,7 +135,7 @@ sealed interface CrashAction {
 internal data class CrashRecord(
     /** When the watch first ran: no dump written before it is ever shown. */
     val baselineMs: Long,
-    /** Every dump answered or passed over, by name; only names still on disk are kept. */
+    /** Every dump answered or passed over, by name; names no longer on disk are dropped at the next look. */
     val handled: Set<String> = emptySet(),
     /** A dialog told the player Steam would check the files; until a session ends after it, its rewrite needs no chip. */
     val aftermathSinceMs: Long? = null,
@@ -434,6 +434,9 @@ class CrashWatch(
             is DumpListing.Listed -> listing.files
             is DumpListing.Unreadable -> null.also { log("Couldn't list Deadlock's crash dumps: ${listing.reason}") }
         }
+        listed?.mapTo(HashSet()) { it.name.value }?.let { onDisk ->
+            if (!onDisk.containsAll(record.handled)) save(record.copy(handled = record.handled.filterTo(HashSet()) { it in onDisk }))
+        }
         val now = clock.now()
         val unseen = listed?.filter { it.stamp.modifiedAt > record.baselineMs && it.name.value !in record.handled && it.name != shown && now - it.writtenAt < MaxAge }
             ?.sortedByDescending { it.stamp.modifiedAt }
@@ -527,9 +530,7 @@ class CrashWatch(
     }
 
     private suspend fun remember(name: DumpName) {
-        val onDisk = (library.state.value.game as? GameStatus.Ready)?.root?.let { (dumps.list(it) as? DumpListing.Listed)?.files?.mapTo(HashSet()) { it.name.value } }
-        val handled = loaded().handled + name.value
-        save(loaded().copy(handled = onDisk?.let { names -> handled.filterTo(HashSet()) { it in names } } ?: handled))
+        save(loaded().copy(handled = loaded().handled + name.value))
     }
 
     private suspend fun loaded(): CrashRecord = record ?: (
