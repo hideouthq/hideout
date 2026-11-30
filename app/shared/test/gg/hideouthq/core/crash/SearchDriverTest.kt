@@ -38,8 +38,8 @@ class SearchDriverTest {
 
     private val Watched.on get() = (library.state.value.library as LibraryStatus.Ready).records.filter { it.enabled }.map { it.installId }.toSet()
 
-    /** One launch of the search: Start, then the game crashes when every one of [culprits] is on, or runs and quits, leaving [closing] if it stops on its way out. */
-    private fun Watched.launch(culprits: Set<String>, closing: FixtureDump? = null) {
+    /** One launch of the search: Start, then the game crashes when every one of [culprits] is on, or runs and quits. */
+    private fun Watched.launch(culprits: Set<String>) {
         val round = assertIs<CrashDialog.Round>(watch.dialog.value)
         assertEquals(RoundStep.ReadyToStart, round.step)
         assertEquals(round.modsOn, on.size, "the files are set up before Start is offered")
@@ -47,7 +47,7 @@ class SearchDriverTest {
         assertEquals(RoundStep.GameRunning, (watch.dialog.value as CrashDialog.Round).step)
         if (on.containsAll(culprits)) end(engine) else {
             settle(75.seconds)
-            end(closing)
+            end()
         }
         settle()
     }
@@ -79,13 +79,91 @@ class SearchDriverTest {
         assertEquals(setOf("a", "b", "d"), watched.on)
     }
 
+    /** The crash dialog passes over a dump the game left as it quit; a launch of the search counts it like any other. */
     @Test
-    fun aLaunchThatStopsOnlyOnItsWayOutRanFine() = runTest {
+    fun aLaunchThatStopsOnItsWayOutJustAsTheSearchedCrashDidCrashed() = runTest {
         val watched = crashedOnce()
         watched.watch.act(CrashAction.FindTheMod)
         watched.settle()
-        while (watched.watch.dialog.value is CrashDialog.Round) watched.launch(setOf("c"), CrashFixtures.gameDump("proton/close-crash-on-quit"))
-        assertEquals(CrashDialog.Found(listOf(Culprit.Mod("c", "Skin C"))), watched.watch.dialog.value)
+        val quitting = engine.askedToQuit()
+        assertTrue(Dump.parse(quitting.file(), quitting.parts).closedByPlayer)
+        watched.play()
+        watched.settle(75.seconds)
+        watched.end(quitting)
+        watched.settle()
+        assertEquals(CrashDialog.NotAMod(), watched.watch.dialog.value, "it crashed with every mod off")
+    }
+
+    @Test
+    fun aLaunchThatStopsOnItsWayOutWithAnotherSignatureIsTriedAgain() = runTest {
+        val watched = crashedOnce()
+        watched.watch.act(CrashAction.FindTheMod)
+        watched.settle()
+        val closing = CrashFixtures.gameDump("proton/close-crash-on-quit")
+        assertTrue(Dump.parse(closing.file(), closing.parts).closedByPlayer)
+        watched.play()
+        watched.settle(75.seconds)
+        watched.end(closing)
+        watched.settle()
+        val again = assertIs<CrashDialog.Round>(watched.watch.dialog.value)
+        assertEquals(1, again.number)
+        assertEquals(RoundStep.ReadyToStart, again.step)
+        assertTrue(watched.log.any { it.startsWith("A search launch crashed differently (fault:c0000005:client.dll)") })
+    }
+
+    /** The put-back's check can look before the watch sees the game closed; the second launch has a and b on. */
+    private fun TestScope.secondLaunchPlayed(): Watched {
+        val watched = crashedOnce()
+        watched.watch.act(CrashAction.FindTheMod)
+        watched.settle()
+        watched.launch(setOf("c"))
+        assertEquals(setOf("a", "b"), watched.on)
+        watched.play()
+        watched.settle(82.seconds)
+        return watched
+    }
+
+    @Test
+    fun aLaunchLookedAtByThePutBackAndThenTheWatchIsAnsweredOnce() = runTest {
+        val watched = secondLaunchPlayed()
+        watched.dumps.write(engine.askedToQuit(), watched.clock.now())
+        watched.watch.awaitReapplyAllowed()
+        watched.end()
+        watched.settle()
+        val next = assertIs<CrashDialog.Round>(watched.watch.dialog.value)
+        assertEquals(3, next.number, "its dump is the crash searched for, and it answered one launch")
+        assertEquals(RoundStep.ReadyToStart, next.step)
+        assertEquals(setOf("a"), watched.on, "the search goes on among the mods of the launch that crashed")
+    }
+
+    @Test
+    fun aDumpWrittenBetweenThePutBacksLookAndTheWatchsAnswersNothingMore() = runTest {
+        val watched = secondLaunchPlayed()
+        watched.watch.awaitReapplyAllowed()
+        assertEquals(3, assertIs<CrashDialog.Round>(watched.watch.dialog.value).number, "it played long enough without a dump")
+        watched.end(engine.askedToQuit())
+        watched.settle()
+        val next = assertIs<CrashDialog.Round>(watched.watch.dialog.value)
+        assertEquals(3, next.number, "the launch was answered already, and the next one never ran")
+        assertEquals(RoundStep.ReadyToStart, next.step)
+        assertEquals(setOf("c", "d"), watched.on, "a and b ran fine, so the search goes on among the others")
+    }
+
+    @Test
+    fun aLaunchThePutBackCouldNotListIsAnsweredByTheWatchsListing() = runTest {
+        val watched = secondLaunchPlayed()
+        watched.dumps.write(engine.askedToQuit(), watched.clock.now())
+        watched.dumps.listing = DumpListing.Unreadable("Permission denied")
+        watched.watch.awaitReapplyAllowed()
+        val asked = assertIs<CrashDialog.Round>(watched.watch.dialog.value)
+        assertEquals(2, asked.number)
+        assertEquals(RoundStep.AskDidItCrash, asked.step, "with no listing to say it did not crash, the player is asked")
+        watched.dumps.listing = null
+        watched.end()
+        watched.settle()
+        val next = assertIs<CrashDialog.Round>(watched.watch.dialog.value)
+        assertEquals(3, next.number, "its dump answered the question once")
+        assertEquals(setOf("a"), watched.on)
     }
 
     @Test
@@ -130,24 +208,6 @@ class SearchDriverTest {
         watched.watch.act(CrashAction.DidItCrash(false))
         watched.settle()
         assertEquals(2, (watched.watch.dialog.value as CrashDialog.Round).number, "answered, it moves on")
-    }
-
-    @Test
-    fun aLaunchIsAsLongAsThePlayUntilTheGameClosedNotUntilItsDumpsWereRead() = runTest {
-        val watched = crashedOnce()
-        watched.watch.act(CrashAction.FindTheMod)
-        watched.settle()
-        val closing = CrashFixtures.gameDump("proton/close-crash-on-quit")
-        var reads = 0
-        watched.dumps.reading = { if (++reads <= 14) DumpRead.StillWriting else DumpRead.Present(closing.parts) }
-        watched.play()
-        watched.settle(64.seconds)
-        watched.end(closing)
-        watched.settle(10.seconds)
-        assertTrue(reads > 14, "its dump took 7 s to settle")
-        val asked = assertIs<CrashDialog.Round>(watched.watch.dialog.value)
-        assertEquals(1, asked.number)
-        assertEquals(RoundStep.AskDidItCrash, asked.step, "it closed before the ${asked.playFor} s a launch must last")
     }
 
     @Test

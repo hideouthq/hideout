@@ -399,23 +399,26 @@ class CrashWatch(
      * A launch of the search ended: its own dump, or none after long enough, answers it; anything else asks or tries
      * again. Without a game seen running, as at start or when the put-back check looks, only a new dump says anything;
      * a game that started with other mods than the launch's says nothing, and its dumps are passed over. [fresh] is null
-     * when the dumps could not be listed, so the player is asked; [crash] is the newest of them.
+     * when the dumps could not be listed, so the player is asked. A dump left as the game quit counts like any other here;
+     * only the crash dialog passes such dumps over.
      */
-    private suspend fun roundEnded(journal: SearchJournal, session: Seen?, closedAt: Instant, fresh: List<DumpFile>?, crash: Dump?): Boolean {
+    private suspend fun roundEnded(journal: SearchJournal, session: Seen?, closedAt: Instant, fresh: List<DumpFile>?, root: GameRoot): Boolean {
         val on = journal.pending ?: return false
         if (session != null && session.trial != journal) {
             if (!fresh.isNullOrEmpty()) save(loaded().copy(handled = loaded().handled + fresh.map { it.name.value }))
             if (session.trial == null) log("Deadlock ran with other mods than search launch ${journal.history.size + 1} wants, so it answers nothing")
             return true
         }
-        if (crash != null) {
-            if (crash.signature != journal.signature && journal.strays >= MaxStrays) return !finish(journal.copy(pending = null, stopped = true))
-            save(loaded().copy(handled = loaded().handled + fresh.orEmpty().map { it.name.value }))
-            if (crash.signature == journal.signature) advance(journal.answered(on, true))
+        val newest = fresh?.maxByOrNull { it.stamp.modifiedAt }
+        if (newest != null) {
+            val dump = Dump.parse(newest, readSettled(root, newest).second)
+            if (dump.signature != journal.signature && journal.strays >= MaxStrays) return !finish(journal.copy(pending = null, stopped = true))
+            save(loaded().copy(handled = loaded().handled + fresh.map { it.name.value }))
+            if (dump.signature == journal.signature) advance(journal.answered(on, true))
             else {
                 save(loaded().copy(search = journal.copy(strays = journal.strays + 1)))
                 published.value = round(journal, RoundStep.ReadyToStart)
-                log("A search launch crashed differently (${crash.signature}); trying it again")
+                log("A search launch crashed differently (${dump.signature}); trying it again")
             }
             return true
         }
@@ -440,6 +443,7 @@ class CrashWatch(
         val record = loaded()
         val unseen = listed?.filter { it.stamp.modifiedAt > record.baselineMs && it.name.value !in record.handled && it.name != shown && closedAt - it.writtenAt < MaxAge }
             ?.sortedByDescending { it.stamp.modifiedAt }
+        record.search?.let { journal -> if (roundEnded(journal, session, closedAt, unseen, root)) return@withLock }
         var crash: Dump? = null
         for (file in unseen.orEmpty()) {
             val dump = readSettled(root, file).let { (settled, parts) -> Dump.parse(settled, parts) }
@@ -450,10 +454,8 @@ class CrashWatch(
             save(loaded().copy(handled = loaded().handled + file.name.value))
             log("Deadlock stopped while quitting: ${dump.signature}, ${file.name.value}; not shown")
         }
-        val fresh = unseen?.filter { it.name.value !in loaded().handled }
-        record.search?.let { journal -> if (roundEnded(journal, session, closedAt, fresh, crash)) return@withLock }
         val dump = crash ?: return@withLock
-        val passedOver = fresh.orEmpty().filter { it.name != dump.file.name }.map { it.name.value }
+        val passedOver = unseen.orEmpty().filter { it.name != dump.file.name }.map { it.name.value }
         if (passedOver.isNotEmpty()) loaded().let { save(it.copy(handled = it.handled + passedOver)) }
         val file = dump.file
         val world = session?.takeIf { it.at in dump.session.startedAt - StartSlack..dump.session.crashedAt }
