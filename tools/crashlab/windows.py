@@ -158,6 +158,7 @@ def hang(ctx):
 SCENARIOS = {
     "quit-console": dict(act=quit_console, kind="clean", note="`quit` typed in the console at the menu"),
     "close-window": dict(act=vm_action("close", "CloseMainWindow (WM_CLOSE), as the window's close button or Alt+F4"), kind="clean", note="WM_CLOSE to the game window"),
+    "close-taskbar": dict(act=vm_action("sc-close", "WM_SYSCOMMAND SC_CLOSE, as the taskbar's Close window"), kind="clean", note="the taskbar's Close window"),
     "steam-shutdown": dict(act=lambda c: (c.mark("trigger", "steam.exe -shutdown"), hw.vm("gui", r"C:\Program Files (x86)\Steam\steam.exe", "-shutdown")), kind="clean", note="Steam shut down while the game runs"),
     "kill": dict(act=vm_action("kill", "Process.Kill (TerminateProcess), as Task Manager's End task"), kind="terminated", note="TerminateProcess"),
     "hang": dict(act=hang, kind="hang", note="NtSuspendProcess for 45 s, then TerminateProcess"),

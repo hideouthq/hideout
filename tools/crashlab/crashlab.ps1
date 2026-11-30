@@ -182,5 +182,19 @@ switch ($Command) {
     Start-ScheduledTask -TaskName $name; Start-Sleep 3; Unregister-ScheduledTask -TaskName $name -Confirm:$false
     "closed"
   }
+  "sc-close" {
+    # As the taskbar's Close window: WM_SYSCOMMAND SC_CLOSE to the game's main window, from the desktop session.
+    New-Item -ItemType Directory $keep -Force | Out-Null
+    @(
+      'Add-Type -Namespace CL -Name U -MemberDefinition ''[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);''',
+      '[void][CL.U]::PostMessage((Get-Process deadlock).MainWindowHandle, 0x0112, [IntPtr]0xF060, [IntPtr]::Zero)'
+    ) | Set-Content "$keep\sc-close.ps1" -Encoding UTF8
+    $name = "crashlab-" + [guid]::NewGuid().ToString("N").Substring(0, 8)
+    $action = New-ScheduledTaskAction -Execute "powershell.exe" -Argument "-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File $keep\sc-close.ps1"
+    $principal = New-ScheduledTaskPrincipal -UserId $env:USERNAME -LogonType Interactive -RunLevel Limited
+    Register-ScheduledTask -TaskName $name -Action $action -Principal $principal -Force | Out-Null
+    Start-ScheduledTask -TaskName $name; Start-Sleep 3; Unregister-ScheduledTask -TaskName $name -Confirm:$false
+    "sent SC_CLOSE"
+  }
   default { throw "unknown command $Command" }
 }
