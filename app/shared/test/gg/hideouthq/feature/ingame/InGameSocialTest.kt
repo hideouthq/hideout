@@ -165,8 +165,7 @@ class InGameSocialTest {
     fun eachInviteeGetsOneInviteOnceTheGameHostsAndTheCardSaysWhatCameOfIt() {
         mailbox.answer = { Delivery.NotReached }
         hostAndReachHosting(Outreach(Listing.InviteOnly, setOf(Kestrel)))
-        val card = topic(Topic.Game, "the delivery on the card") { it["host"]?.jsonObject?.get("deliveries")?.jsonObject?.isNotEmpty() == true && it["host"]!!.jsonObject["deliveries"]!!.jsonObject[Kestrel.value]?.jsonPrimitive?.content != "sending" }
-        assertEquals("not-reached", card["host"]!!.jsonObject["deliveries"]!!.jsonObject[Kestrel.value]!!.jsonPrimitive.content, "the card offers Copy link")
+        assertEquals("not-reached", deliveryTo(Kestrel), "the card offers Copy link")
         assertEquals(listOf(Kestrel to JoinTicket(Code, checkNotNull(games.live.value.game?.role?.let { (it as Role.Host).offer }))), mailbox.delivered.toList())
 
         platform.links.last().say(LinkEvent.Server(ServerEvent.Joined(1, Player("Kit", "76561198000000003"))))
