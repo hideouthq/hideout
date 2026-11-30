@@ -183,12 +183,12 @@ class GameBananaCatalogSourceTest {
     fun anIncrementalCheckAsksForTheCategoryTreeOnlyWhenAChangedSubmissionIsFiledSomewhereItDoesNotKnow() = runTest {
         for (category in listOf(33315L, 99999L)) {
             val watermark = 9_000_000L
-            var treeRequests = 0
+            val treeRequests = MutableStateFlow(emptyList<String>())
             val client = jsonClient { request ->
                 val path = request.url.encodedPath
                 when {
                     path.endsWith("/Mod/Categories") || path.endsWith("/Sound/Categories") -> {
-                        treeRequests++
+                        treeRequests.update { it + path.substringAfter("/apiv11/") }
                         if (path.contains("/Mod/")) """[{"_idRow":33295,"_sName":"Skins","_nCategoryCount":0},{"_idRow":99999,"_sName":"New","_nCategoryCount":0}]""" else "[]"
                     }
                     path.endsWith("/Mod/Index") -> listing(total = 1, listOf(11 to watermark + 1), category = category)
@@ -201,10 +201,10 @@ class GameBananaCatalogSourceTest {
             val previous = incrementalBase(watermark).let { base -> base.copy(submissions = base.submissions.filter { it.facts != null }) }
             val updated = source(client).fetch(previous) {}.last()
             if (category == 33315L) {
-                assertEquals(0, treeRequests)
+                assertEquals(emptyList(), treeRequests.value)
                 assertEquals(previous.categories, updated.categories)
             } else {
-                assertEquals(2, treeRequests)
+                assertEquals(listOf("Mod/Categories", "Sound/Categories"), treeRequests.value.sorted())
                 assertTrue(updated.categories.any { it.id == 99999L })
             }
         }
