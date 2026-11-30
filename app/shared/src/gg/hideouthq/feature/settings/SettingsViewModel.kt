@@ -93,6 +93,7 @@ internal class SettingsViewModel(
     internal val uiState: StateFlow<SettingsUiState> = combine(
         combine(library.state, preferences.defaults, preferences.stats, local, downloadSpace, ::uiState), steamTracking, preferences.autoRepair, preferences.downloadAppUpdates, appUpdates ?: flowOf(null),
     ) { state, steam, autoRepair, downloadAppUpdates, appUpdate -> state.copy(steamTracking = steam, autoRepair = autoRepair, downloadAppUpdates = downloadAppUpdates, appUpdate = appUpdate) }
+        .combine(preferences.whatsNewAfterUpdates) { state, on -> state.copy(whatsNewAfterUpdates = on) }
         .combine(preferences.load3dPreviews) { state, load3dPreviews -> state.copy(load3dPreviews = load3dPreviews) }
         .combine(preferences.hideMature) { state, on -> state.copy(hideMature = on) }
         .combine(preferences.customGames) { state, customGames -> state.copy(customGames = customGames) }
@@ -107,6 +108,7 @@ internal class SettingsViewModel(
         viewModelScope.launch { preferences.installDefaults() }
         viewModelScope.launch { preferences.readAutoRepair() }
         viewModelScope.launch { preferences.readDownloadAppUpdates() }
+        viewModelScope.launch { preferences.readWhatsNewAfterUpdates() }
         viewModelScope.launch { preferences.readLoad3dPreviews() }
         viewModelScope.launch { preferences.readHideMature() }
         viewModelScope.launch { preferences.readCustomGames() }
@@ -146,6 +148,7 @@ internal class SettingsViewModel(
             SettingId.KeepDownloads -> preferences.setKeepDownloads(on)
             SettingId.AutoRepair -> preferences.setAutoRepair(on)
             SettingId.DownloadAppUpdates -> preferences.setDownloadAppUpdates(on)
+            SettingId.WhatsNewAfterUpdates -> preferences.setWhatsNewAfterUpdates(on)
             SettingId.Load3dPreviews -> preferences.setLoad3dPreviews(on)
             SettingId.HideMature -> preferences.setHideMature(on)
             SettingId.CustomGames -> preferences.setCustomGames(on)

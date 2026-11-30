@@ -1,5 +1,6 @@
 package gg.hideouthq.core.data.fake
 
+import gg.hideouthq.core.appupdate.ReleaseFeed
 import gg.hideouthq.core.data.CacheStorage
 import gg.hideouthq.core.model.Mod
 import gg.hideouthq.preview.IndexEntry
@@ -14,6 +15,8 @@ data class FakeConfig(
     val foreign: ForeignSeed = ForeignSeed.None,
     val autoexec: String? = null,
     val appUpdate: FakeAppUpdate = FakeAppUpdate.None,
+    /** The release notes the fake update serves in place of the sample's. */
+    val releaseFeed: ReleaseFeed? = null,
     val mature: Set<String> = emptySet(),
     /** Mods the catalogue lists beside the sample's, such as another manager's mods a render shows with covers. */
     val catalogued: List<Mod> = emptyList(),

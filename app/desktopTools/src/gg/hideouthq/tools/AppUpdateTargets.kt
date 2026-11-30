@@ -56,7 +56,17 @@ import androidx.compose.ui.Alignment
 import gg.hideouthq.feature.appupdate.AppUpdateToast
 import gg.hideouthq.rememberHideoutAppState
 import kotlinx.coroutines.CompletableDeferred
+import gg.hideouthq.core.appupdate.ReleaseFeed
+import gg.hideouthq.core.appupdate.parseReleaseFeed
+import gg.hideouthq.core.data.Preferences
+import gg.hideouthq.core.data.fake.MemoryStorage
+import kotlinx.coroutines.runBlocking
+import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonObject
 import org.jetbrains.skia.Image
+import java.io.File
 
 internal const val AppUpdateStepMillis = 900L
 internal val UpdatedVersion = AppAbout("1.4.0")
@@ -77,8 +87,14 @@ internal val appUpdateTargets: List<Target> = listOf(
     Target("update_28h_whats_new_ready", 1440, 900, interact = { openWhatsNew(Ready) }) { UpdateApp(FakeAppUpdate.Ready) },
     Target("update_28i_whats_new_available", 1440, 900, interact = { openWhatsNew(Available) }) { UpdateApp(FakeAppUpdate.Available) },
     Target("update_28j_whats_new_fix_release", 1440, 900, interact = { openWhatsNew(Ready); clickVersion("1.3.2") }) { UpdateApp(FakeAppUpdate.Ready) },
-    Target("update_28k_toast", 1440, 900) { UpdateApp(FakeAppUpdate.JustUpdated, UpdatedVersion) },
-    Target("update_28l_whats_new_after", 1440, 900, interact = { openWhatsNew() }) { UpdateApp(FakeAppUpdate.JustUpdated, UpdatedVersion) },
+    Target("update_28k_toast", 1440, 900) { UpdateApp(FakeAppUpdate.JustUpdated, UpdatedVersion, whatsNewAfterUpdates = false) },
+    Target("update_28l_whats_new_after", 1440, 900) { UpdateApp(FakeAppUpdate.JustUpdated, UpdatedVersion) },
+    Target("update_after_0_4_1", 1440, 900) { UpdateApp(FakeAppUpdate.JustUpdated, AppAbout("0.4.1"), repositoryNotes("0.4.1")) },
+    Target("update_after_0_4_1_narrow", 840, 700) { UpdateApp(FakeAppUpdate.JustUpdated, AppAbout("0.4.1"), repositoryNotes("0.4.1")) },
+    Target("update_after_0_4_1_off", 1440, 900) { UpdateApp(FakeAppUpdate.JustUpdated, AppAbout("0.4.1"), repositoryNotes("0.4.1"), whatsNewAfterUpdates = false) },
+    Target("update_after_0_4_1_unticked", 1440, 900, interact = { clickLabel("Show after updates"); advance(AppUpdateStepMillis) }) {
+        UpdateApp(FakeAppUpdate.JustUpdated, AppAbout("0.4.1"), repositoryNotes("0.4.1"))
+    },
     Target("update_github_only", 1440, 900, interact = { openChip(Available) }) { UpdateApp(FakeAppUpdate.GitHubOnly) },
     Target("update_github_only_dialog", 1440, 900, interact = { openWhatsNew(Available) }) { UpdateApp(FakeAppUpdate.GitHubOnly) },
     Target("update_waiting_for_mods", 1440, 900, interact = { openChip(Ready); clickLabel("Restart"); advance(AppUpdateStepMillis) }) {
@@ -99,11 +115,13 @@ internal val appUpdateTargets: List<Target> = listOf(
 )
 
 @Composable
-private fun UpdateApp(script: FakeAppUpdate, about: AppAbout? = null) {
+private fun UpdateApp(script: FakeAppUpdate, about: AppAbout? = null, notes: ReleaseFeed? = null, whatsNewAfterUpdates: Boolean = true) {
     CompositionLocalProvider(LocalWindowChrome provides RenderedWindowChrome) {
         val container = remember {
-            val config = FakeConfig(appUpdate = script)
-            if (about != null) AppContainer.fake(config, about = about, images = ReleaseArt) else AppContainer.fake(config, images = ReleaseArt)
+            val config = FakeConfig(appUpdate = script, releaseFeed = notes)
+            val preferences = Preferences(MemoryStorage()).apply { runBlocking { setWhatsNewAfterUpdates(whatsNewAfterUpdates) } }
+            if (about != null) AppContainer.fake(config, about = about, images = ReleaseArt, preferences = preferences)
+            else AppContainer.fake(config, images = ReleaseArt, preferences = preferences)
         }
         App(rememberHideoutAppState(container, Route.Discover))
     }
@@ -125,16 +143,24 @@ internal fun Script.clickVersion(version: String) {
     advance(AppUpdateStepMillis)
 }
 
+/** The sample art, or else the repository's own from release-notes/art. */
 internal object ReleaseArt : RemoteImages {
     private val loaded = mutableStateOf(true)
 
     @Composable
     override fun rememberImage(url: String, contentScale: ContentScale): RemoteImage? = remember(url) {
         val name = url.substringAfterLast('/')
-        ReleaseArt::class.java.getResourceAsStream("/release-art/$name")?.use { stream ->
-            RemoteImage(BitmapPainter(Image.makeFromEncoded(stream.readBytes()).toComposeImageBitmap()), loaded)
-        }
+        val bytes = ReleaseArt::class.java.getResourceAsStream("/release-art/$name")?.use { it.readBytes() }
+            ?: File("release-notes/art/$name").takeIf { it.isFile }?.readBytes()
+        bytes?.let { RemoteImage(BitmapPainter(Image.makeFromEncoded(it).toComposeImageBitmap()), loaded) }
     }
+}
+
+/** The repository's own release notes, as the feed that offered [version]. */
+internal fun repositoryNotes(version: String): ReleaseFeed {
+    val notes = Json.parseToJsonElement(File("release-notes/releases.json").readText()).jsonObject
+    val feed = JsonObject(notes + mapOf("latest" to JsonPrimitive(version), "notesUrl" to JsonPrimitive("https://github.com/hideouthq/hideout/releases")))
+    return checkNotNull(parseReleaseFeed(feed.toString(), "https://github.com/hideouthq/hideout/releases/latest/download/releases.json"))
 }
 
 private val SamplePackage = ReleasePackage(AppVersion(1, 4, 0), PackageFormat.AppImage, "", 19_293_798, "")

@@ -7,6 +7,7 @@ import kotlin.time.Instant
  * Where updating Hideout itself stands. "Update" alone means a mod update everywhere else in the app.
  *
  * [openedFor] is the last version whose panel the user opened, kept across starts, so its chip stops asking for attention.
+ * [justUpdated] is how this start says Hideout has just updated, until that has been shown.
  */
 data class AppUpdateState(
     val running: AppVersion,
@@ -16,8 +17,18 @@ data class AppUpdateState(
     val checking: Boolean = false,
     val lastCheckFailed: Boolean = false,
     val openedFor: AppVersion? = null,
-    val justUpdatedTo: AppVersion? = null,
+    val justUpdated: JustUpdated? = null,
 )
+
+/** The first start after an update says so once: by opening What's new on the new version's notes, or with a toast. */
+sealed interface JustUpdated {
+    val version: AppVersion
+
+    data class WhatsNew(override val version: AppVersion) : JustUpdated
+
+    /** What's new after updates is off, or no notes for [version] are known yet. */
+    data class Toast(override val version: AppVersion) : JustUpdated
+}
 
 sealed interface AppUpdatePhase {
     val version: AppVersion?

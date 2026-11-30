@@ -379,7 +379,7 @@ class AppContainer(
             val crosshairs = Crosshairs(library, crosshairsData, gameScope).apply { start() }
             val migration = Migration(library, files, managerData, migrationRecords, crosshairs, gameScope, analytics = analytics).apply { start() }
             val running = AppVersion.parse(about.version) ?: SampleVersion
-            val updatePorts = FakeAppUpdatePorts(config.appUpdate, running)
+            val updatePorts = FakeAppUpdatePorts(config.appUpdate, running, config.releaseFeed)
             if (!updatePorts.downloadsAutomatically) gameScope.launch { preferences.setDownloadAppUpdates(false) }
             val appUpdates = AppUpdates(
                 updatePorts.method, running, updatePorts.feed, updatePorts.packages, updatePorts.records, preferences,

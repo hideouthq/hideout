@@ -39,7 +39,8 @@ enum class FakeAppUpdate {
     Password,
 }
 
-class FakeAppUpdatePorts(private val script: FakeAppUpdate, private val running: AppVersion) {
+/** [feed] serves [releaseFeed] in place of the sample notes, such as the real release notes a render shows. */
+class FakeAppUpdatePorts(private val script: FakeAppUpdate, private val running: AppVersion, private val releaseFeed: ReleaseFeed? = null) {
     private val offered = AppVersion(running.major, running.minor + 1, 0)
     private val latest = if (script == FakeAppUpdate.UpToDate || script == FakeAppUpdate.JustUpdated) running else offered
 
@@ -59,7 +60,7 @@ class FakeAppUpdatePorts(private val script: FakeAppUpdate, private val running:
     }
 
     val feed: ReleaseFeedSource? = if (script == FakeAppUpdate.None) null else object : ReleaseFeedSource {
-        override suspend fun lastGood(): KnownFeed? = null
+        override suspend fun lastGood(): KnownFeed? = if (script == FakeAppUpdate.JustUpdated) KnownFeed(sampleFeed(), Clock.System.now()) else null
 
         override suspend fun fetch(): FeedFetch = FeedFetch.Fresh(KnownFeed(sampleFeed(), Clock.System.now()))
     }
@@ -99,7 +100,7 @@ class FakeAppUpdatePorts(private val script: FakeAppUpdate, private val running:
         },
     )
 
-    private fun sampleFeed() = ReleaseFeed(
+    private fun sampleFeed() = releaseFeed ?: ReleaseFeed(
         latest = latest,
         notesUrl = "https://github.com/hideouthq/hideout/releases",
         versions = listOf(featureNotes(latest)) + olderVersions().zip(olderNotes) { version, notes -> notes(version) },

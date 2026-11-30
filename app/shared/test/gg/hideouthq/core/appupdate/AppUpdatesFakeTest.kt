@@ -64,10 +64,10 @@ class AppUpdatesFakeTest {
     }
 
     @Test
-    fun theToastScriptHasTheRunningVersionInstalled() = runBlocking {
+    fun theJustUpdatedScriptOpensWhatsNewOnTheRunningVersion() = runBlocking {
         val updates = updates(FakeAppUpdate.JustUpdated)
-        val state = withTimeout(10.seconds) { updates.state.first { it.justUpdatedTo != null && it.feed != null } }
-        assertEquals(Running, state.justUpdatedTo)
+        val state = withTimeout(10.seconds) { updates.state.first { it.justUpdated != null && it.feed != null } }
+        assertEquals(JustUpdated.WhatsNew(Running), state.justUpdated)
         assertEquals(AppUpdatePhase.Idle, state.phase)
     }
 

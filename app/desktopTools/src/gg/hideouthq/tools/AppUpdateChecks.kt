@@ -14,6 +14,8 @@ import gg.hideouthq.core.appupdate.AppUpdatePhase
 import gg.hideouthq.core.appupdate.RestartStage
 import gg.hideouthq.core.data.fake.FakeAppUpdate
 import gg.hideouthq.core.data.fake.FakeConfig
+import gg.hideouthq.core.data.fake.MemoryStorage
+import gg.hideouthq.core.data.Preferences
 import gg.hideouthq.core.designsystem.image.RemoteImage
 import gg.hideouthq.core.designsystem.image.RemoteImages
 import gg.hideouthq.core.model.AppAbout
@@ -46,6 +48,7 @@ fun main(args: Array<String>) {
     checkFailuresSayWhy(out)
     checkUndrawnStates(out)
     checkWhileHosting(out)
+    checkWhatsNewAfterUpdate(out)
     checkToast(out)
     checkDialog(out)
     checkFailedImageLeavesACard(out)
@@ -53,9 +56,10 @@ fun main(args: Array<String>) {
     println("All Hideout update checks passed")
 }
 
-private fun app(script: FakeAppUpdate, about: AppAbout? = null, images: RemoteImages = ReleaseArt, start: Route = Route.Discover): HideoutAppState {
+private fun app(script: FakeAppUpdate, about: AppAbout? = null, images: RemoteImages = ReleaseArt, start: Route = Route.Discover, whatsNewAfterUpdates: Boolean = true): HideoutAppState {
     val config = FakeConfig(appUpdate = script)
-    val container = if (about != null) AppContainer.fake(config, about = about, images = images) else AppContainer.fake(config, images = images)
+    val preferences = Preferences(MemoryStorage()).apply { runBlocking { setWhatsNewAfterUpdates(whatsNewAfterUpdates) } }
+    val container = if (about != null) AppContainer.fake(config, about = about, images = images, preferences = preferences) else AppContainer.fake(config, images = images, preferences = preferences)
     return HideoutAppState(container, start)
 }
 
@@ -301,17 +305,69 @@ private fun checkWhileHosting(out: File) {
     }
 }
 
+private fun Script.afterUpdatesBox() = nodes().single { it.hasLabel("Show after updates") && it.config.contains(SemanticsProperties.ToggleableState) }
+
+private fun checkWhatsNewAfterUpdate(out: File) {
+    val updated = app(FakeAppUpdate.JustUpdated, AppAbout("1.4.0"))
+    runCheck(out, "appupdate_after_update", updated) {
+        settle()
+        check(dialogShowing()) { "What’s new opens by itself on the first start after updating" }
+        check(hasText("You’re on 1.4.0, released 2 November 2026") && hasText("Hideout 1.4.0") && hasText("Hand-picked sets on Discover, like Halloween and Winter.")) { "on the new version’s notes" }
+        check(!hasText("Hideout updated to 1.4.0")) { "in place of the toast" }
+        check(afterUpdatesBox().config[SemanticsProperties.ToggleableState] == ToggleableState.On) { "Show after updates is ticked by default" }
+        capture("opened")
+        clickLabel("Done")
+        settle()
+        check(!dialogShowing() && updated.container.appUpdates.state.value.justUpdated == null) { "Done closes it" }
+        settle(ToastLifeMillis)
+        check(!dialogShowing() && !hasText("Hideout updated to 1.4.0")) { "and nothing comes back" }
+        updated.settingsTab = SettingsTab.About
+        clickLabel("Settings")
+        settle()
+        clickLabel("See what’s new")
+        settle()
+        check(dialogShowing()) { "it still opens from Settings" }
+        clickNode(afterUpdatesBox())
+        settle()
+        check(updated.container.preferences.whatsNewAfterUpdates.value == false) { "Unticking Show after updates saves" }
+        check(afterUpdatesBox().config[SemanticsProperties.ToggleableState] == ToggleableState.Off)
+        capture("unticked")
+        clickClose()
+        settle()
+    }
+    val settings = app(FakeAppUpdate.UpToDate, start = Route.Settings).apply { settingsTab = SettingsTab.About }
+    runCheck(out, "appupdate_after_update_setting", settings) {
+        settle()
+        val switch = nodes().single { it.hasLabel("Show What’s new after updates") && it.config.contains(SemanticsProperties.ToggleableState) }
+        check(switch.config[SemanticsProperties.ToggleableState] == ToggleableState.On) { "Settings has the same choice, on by default" }
+        clickNode(switch)
+        settle()
+        check(settings.container.preferences.whatsNewAfterUpdates.value == false) { "and saves it" }
+        clickLabel("See what’s new")
+        settle()
+        check(afterUpdatesBox().config[SemanticsProperties.ToggleableState] == ToggleableState.Off) { "which the dialog shows" }
+        clickClose()
+        settle()
+    }
+    val fresh = app(FakeAppUpdate.UpToDate, AppAbout("1.4.0"))
+    runCheck(out, "appupdate_fresh_install", fresh) {
+        settle()
+        check(!dialogShowing() && !hasText("Hideout updated to 1.4.0")) { "A start with no update behind it says nothing" }
+    }
+}
+
 private fun checkToast(out: File) {
-    val timed = app(FakeAppUpdate.JustUpdated, AppAbout("1.4.0"))
+    val timed = app(FakeAppUpdate.JustUpdated, AppAbout("1.4.0"), whatsNewAfterUpdates = false)
     runCheck(out, "appupdate_toast_times_out", timed) {
         settle()
         check(hasText("Hideout updated to 1.4.0")) { "The toast shows on the first start after updating" }
         capture("toast")
-        await("the toast leave", limitMillis = ToastLifeMillis + 3_000) { timed.container.appUpdates.state.value.justUpdatedTo == null }
+        check(!dialogShowing()) { "With Show after updates off, the toast shows instead" }
+        await("the toast leave", limitMillis = ToastLifeMillis + 3_000) { timed.container.appUpdates.state.value.justUpdated == null }
         settle()
         check(!hasText("Hideout updated to 1.4.0")) { "and goes by itself" }
     }
-    val opened = app(FakeAppUpdate.JustUpdated, AppAbout("1.4.0"))
+    val opened = app(FakeAppUpdate.JustUpdated, AppAbout("1.4.0"), whatsNewAfterUpdates = false)
     runCheck(out, "appupdate_toast_whats_new", opened) {
         settle()
         clickLabel(WhatsNew)
@@ -320,14 +376,14 @@ private fun checkToast(out: File) {
         check(hasText("You’re on 1.4.0, released 2 November 2026") && hasText("You’re up to date"))
         clickLabel("Done")
         settle()
-        check(!dialogShowing() && opened.container.appUpdates.state.value.justUpdatedTo == null) { "and it doesn't come back" }
+        check(!dialogShowing() && opened.container.appUpdates.state.value.justUpdated == null) { "and it doesn't come back" }
     }
-    val closed = app(FakeAppUpdate.JustUpdated, AppAbout("1.4.0"))
+    val closed = app(FakeAppUpdate.JustUpdated, AppAbout("1.4.0"), whatsNewAfterUpdates = false)
     runCheck(out, "appupdate_toast_close", closed) {
         settle()
         clickClose()
         settle()
-        check(!hasText("Hideout updated to 1.4.0") && closed.container.appUpdates.state.value.justUpdatedTo == null) { "x hides the toast" }
+        check(!hasText("Hideout updated to 1.4.0") && closed.container.appUpdates.state.value.justUpdated == null) { "x hides the toast" }
     }
 }
 

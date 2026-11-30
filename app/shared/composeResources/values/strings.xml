@@ -715,6 +715,7 @@
     <string name="app_update_group_improved">Improved</string>
     <string name="app_update_group_fixed">Fixed</string>
     <string name="app_update_full_notes">Full release notes on GitHub</string>
+    <string name="app_update_show_after_updates">Show after updates</string>
     <string name="app_update_download_size">%1$s download</string>
     <string name="app_update_restart_soon">Hideout restarts in a few seconds. Deadlock keeps running.</string>
     <string name="app_update_up_to_date">You’re up to date</string>
@@ -743,6 +744,9 @@
     <string name="setting_whats_new_description">What changed in each version of Hideout.</string>
     <string name="setting_whats_new_keywords">whats new, changelog, release notes, changes, version, app update</string>
     <string name="setting_whats_new_open">See what’s new</string>
+    <string name="setting_whats_new_after_updates_title">Show What’s new after updates</string>
+    <string name="setting_whats_new_after_updates_description">The first start after an update opens the notes for the new version.</string>
+    <string name="setting_whats_new_after_updates_keywords">whats new, changelog, release notes, after update, popup, open automatically</string>
     <string-array name="months_long">
         <item>January</item>
         <item>February</item>

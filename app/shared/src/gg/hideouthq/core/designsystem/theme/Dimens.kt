@@ -77,6 +77,8 @@ object HideoutDimens {
         val WaveStopDot = 1.9.dp
         val ToastMargin = 20.dp
         val FooterTextButtonPadding = 20.dp
+        val ToggleBox = 16.dp
+        val ToggleHeight = 36.dp
         val DialogWidth = 800.dp
         val DialogHeight = 640.dp
         val NarrowWindow = 860.dp

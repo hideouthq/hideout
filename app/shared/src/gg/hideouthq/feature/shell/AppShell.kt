@@ -24,6 +24,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import gg.hideouthq.core.analytics.AnalyticsChoice
 import gg.hideouthq.core.analytics.LocalUsageAnalytics
 import gg.hideouthq.core.appupdate.AppUpdates
+import gg.hideouthq.core.appupdate.JustUpdated
 import gg.hideouthq.core.crash.CrashWatch
 import gg.hideouthq.core.data.CatalogRepository
 import gg.hideouthq.core.data.GameLauncher
@@ -123,6 +124,14 @@ fun AppShell(
         ChipPanel.Analytics.takeIf { showAnalytics },
     )
     LaunchedEffect(chipsShown) { if (panel !in chipsShown) panel = null }
+    val noOtherNote = state.snackbar == null && !firewallAsking
+    val justUpdated = appUpdate.justUpdated
+    LaunchedEffect(justUpdated, noOtherNote, modal.isOpen) {
+        if (justUpdated is JustUpdated.WhatsNew && (whatsNewOpen || noOtherNote && !modal.isOpen)) {
+            appUpdates.acknowledgeUpdated()
+            onWhatsNewOpen(true)
+        }
+    }
     LaunchedEffect(analyticsChoice) { if (showAnalytics && panel == null) panel = ChipPanel.Analytics }
     AppWindow(modifier) {
         Row(Modifier.fillMaxSize(), horizontalArrangement = Arrangement.spacedBy(HideoutDimens.Window.PaneGap)) {
@@ -160,7 +169,7 @@ fun AppShell(
                         ShellSnackbarHost(state.snackbar.takeUnless { firewallAsking }, state.canEditChoices, viewModel::undo, viewModel::dismissSnackbar, Modifier.align(Alignment.BottomCenter).padding(HideoutDimens.Snackbar.Margin))
                         FirewallAskNote(firewallAsking, Modifier.align(Alignment.BottomCenter).padding(HideoutDimens.Snackbar.Margin))
                         AppUpdateToast(
-                            appUpdate.justUpdatedTo.takeIf { state.snackbar == null && !firewallAsking },
+                            (justUpdated as? JustUpdated.Toast)?.version.takeIf { noOtherNote },
                             onWhatsNew = {
                                 appUpdates.acknowledgeUpdated()
                                 onWhatsNewOpen(true)
@@ -174,7 +183,7 @@ fun AppShell(
         }
         InstallChoiceHost(modLibrary, catalog, navigator, modal)
         ProfileDialogs(state, viewModel, modal, collapsed)
-        WhatsNewDialog(whatsNewOpen, appUpdate, game, appUpdates, modal, onClose = { onWhatsNewOpen(false) })
+        WhatsNewDialog(whatsNewOpen, appUpdate, game, appUpdates, preferences, modal, onClose = { onWhatsNewOpen(false) })
         CrashDialog(crashes, modLibrary, catalog, modal, onStart = { viewModel.play(modded = true) })
     }
 }

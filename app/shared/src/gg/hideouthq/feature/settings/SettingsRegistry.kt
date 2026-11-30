@@ -89,6 +89,9 @@ import gg.hideouthq.resources.setting_stats_title
 import gg.hideouthq.resources.setting_version_description
 import gg.hideouthq.resources.setting_version_keywords
 import gg.hideouthq.resources.setting_version_title
+import gg.hideouthq.resources.setting_whats_new_after_updates_description
+import gg.hideouthq.resources.setting_whats_new_after_updates_keywords
+import gg.hideouthq.resources.setting_whats_new_after_updates_title
 import gg.hideouthq.resources.setting_whats_new_description
 import gg.hideouthq.resources.setting_whats_new_keywords
 import gg.hideouthq.resources.setting_whats_new_title
@@ -101,7 +104,7 @@ import gg.hideouthq.resources.settings_group_installing
 import gg.hideouthq.resources.settings_group_theme
 import org.jetbrains.compose.resources.StringResource
 
-internal enum class SettingId { UsageAnalytics, Deadlock, ModsFolder, ModLoading, Stats, StatsAccount, ShareMatchIds, StatsSource, StatsCache, AskWhichVersion, DownloadFolder, KeepDownloads, SpaceUsed, Load3dPreviews, Previews, HideMature, AccentColour, ModCards, AutoRepair, CustomGames, InGameUi, EmptyStop, HostModeFolders, BackUp, Backups, Version, CheckAppUpdates, DownloadAppUpdates, WhatsNew, ModSource, BugReport, Licences }
+internal enum class SettingId { UsageAnalytics, Deadlock, ModsFolder, ModLoading, Stats, StatsAccount, ShareMatchIds, StatsSource, StatsCache, AskWhichVersion, DownloadFolder, KeepDownloads, SpaceUsed, Load3dPreviews, Previews, HideMature, AccentColour, ModCards, AutoRepair, CustomGames, InGameUi, EmptyStop, HostModeFolders, BackUp, Backups, Version, CheckAppUpdates, DownloadAppUpdates, WhatsNew, WhatsNewAfterUpdates, ModSource, BugReport, Licences }
 
 internal enum class SettingGroup(val tab: SettingsTab, val heading: StringResource?) {
     Deadlock(SettingsTab.Game, null),
@@ -209,6 +212,10 @@ internal val SettingsRegistry: List<Setting> = listOf(
     Setting(
         SettingId.WhatsNew, SettingGroup.Hideout, Res.string.setting_whats_new_title, Res.string.setting_whats_new_description,
         Res.string.setting_whats_new_keywords, HideoutIcons.FileText, SettingControl.Button(SettingAction.OpenWhatsNew, ButtonVariant.Tonal),
+    ),
+    Setting(
+        SettingId.WhatsNewAfterUpdates, SettingGroup.Hideout, Res.string.setting_whats_new_after_updates_title, Res.string.setting_whats_new_after_updates_description,
+        Res.string.setting_whats_new_after_updates_keywords, HideoutIcons.Announcement, SettingControl.Switch,
     ),
     Setting(
         SettingId.AskWhichVersion, SettingGroup.Installing, Res.string.setting_ask_version_title, Res.string.setting_ask_version_description,

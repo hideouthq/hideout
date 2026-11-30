@@ -36,7 +36,7 @@ internal const val RecordFile = "app-update-record.json"
  * offer on disk, and installs it through [method] on Restart or on the way out. Every move of the phase happens under
  * one lock and starts from the state it finds, so each verb is safe to call at any time and a second call does nothing.
  * The next start judges whether an install worked, from a record written before it began, so a crash at any point
- * ends in the toast, the Failed chip, or nothing.
+ * ends in What's new or the toast, the Failed chip, or nothing.
  *
  * With no [feed] this run never checks, and [state] stays [AppUpdatePhase.Idle].
  */
@@ -76,13 +76,19 @@ class AppUpdates(
 
     private val opening = scope.launch(start = CoroutineStart.LAZY) {
         preferences.readDownloadAppUpdates()
+        preferences.readWhatsNewAfterUpdates()
         val opened = preferences.appUpdateOpened()?.let(AppVersion::parse)
         val record = takeRecord()
         val known = feed?.lastGood()
         mutex.withLock {
             failedInstall = record.takeIf { it != running }
             record?.let { log(if (it == running) "Updated to Hideout $running" else "Hideout opened on $running after installing $it") }
-            shown.update { it.copy(justUpdatedTo = record.takeIf { to -> to == running }, feed = known?.feed, lastChecked = known?.fetchedAt, openedFor = it.openedFor ?: opened) }
+            val justUpdated = when {
+                record != running -> null
+                preferences.whatsNewAfterUpdates.value != false && known?.feed?.versions.orEmpty().any { it.version == running } -> JustUpdated.WhatsNew(running)
+                else -> JustUpdated.Toast(running)
+            }
+            shown.update { it.copy(justUpdated = justUpdated, feed = known?.feed, lastChecked = known?.fetchedAt, openedFor = it.openedFor ?: opened) }
             known?.let { offer(it.feed, fresh = false) }
         }
     }
@@ -191,8 +197,8 @@ class AppUpdates(
         install(phase.pkg)
     }
 
-    /** The toast after an update has been seen, or its time ran out. */
-    fun acknowledgeUpdated() = shown.update { it.copy(justUpdatedTo = null) }
+    /** What's new has opened after an update, or the toast was seen or its time ran out. */
+    fun acknowledgeUpdated() = shown.update { it.copy(justUpdated = null) }
 
     /**
      * What the app does on its way out, whichever way it is leaving. False means stay open, because the install a Restart asked

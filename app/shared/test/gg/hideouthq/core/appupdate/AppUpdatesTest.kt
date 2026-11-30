@@ -76,12 +76,45 @@ class AppUpdatesTest {
     }
 
     @Test
-    fun acknowledgingTheToastClearsIt() = runTest {
+    fun aFreshInstallSaysNothingAboutUpdating() = runTest {
+        val rig = rig()
+        rig.feed.lastGood = KnownFeed(feedOf(Running), Instant.fromEpochSeconds(0))
+        assertNull(started(rig).state.value.justUpdated)
+    }
+
+    @Test
+    fun theFirstStartAfterAnUpdateOpensWhatsNewOnceThenNeverAgain() = runTest {
         val rig = rig()
         rig.records.write(RecordFile, recordTo(Running))
+        rig.feed.lastGood = KnownFeed(feedOf(Running), Instant.fromEpochSeconds(0))
         val updates = started(rig)
+        assertEquals(JustUpdated.WhatsNew(Running), updates.state.value.justUpdated)
         updates.acknowledgeUpdated()
-        assertNull(updates.state.value.justUpdatedTo)
+        assertNull(updates.state.value.justUpdated)
+        assertNull(started(rig).state.value.justUpdated, "the next start")
+    }
+
+    @Test
+    fun withWhatsNewAfterUpdatesOffTheUpdateGetsTheToast() = runTest {
+        val rig = rig()
+        rig.preferences.setWhatsNewAfterUpdates(false)
+        rig.records.write(RecordFile, recordTo(Running))
+        rig.feed.lastGood = KnownFeed(feedOf(Running), Instant.fromEpochSeconds(0))
+        val updates = started(rig)
+        assertEquals(JustUpdated.Toast(Running), updates.state.value.justUpdated)
+        updates.acknowledgeUpdated()
+        assertNull(updates.state.value.justUpdated)
+        assertNull(started(rig).state.value.justUpdated, "the next start")
+    }
+
+    @Test
+    fun withNoNotesKeptForTheNewVersionTheUpdateGetsTheToast() = runTest {
+        for (kept in listOf(null, KnownFeed(feedOf(Offered), Instant.fromEpochSeconds(0)))) {
+            val rig = rig()
+            rig.records.write(RecordFile, recordTo(Running))
+            rig.feed.lastGood = kept
+            assertEquals(JustUpdated.Toast(Running), started(rig).state.value.justUpdated, "kept $kept")
+        }
     }
 
     @Test
@@ -104,7 +137,7 @@ class AppUpdatesTest {
             rig.feed.offers(Running)
             val updates = started(rig)
             assertEquals(Idle, updates.state.value.phase, text)
-            assertNull(updates.state.value.justUpdatedTo, text)
+            assertNull(updates.state.value.justUpdated, text)
             assertEquals("", rig.records.read(RecordFile), text)
         }
     }
@@ -1093,7 +1126,7 @@ class AppUpdatesTest {
 
         val updated = rig.updates(running = Offered).apply { start() }
         runCurrent()
-        assertEquals(Offered, updated.state.value.justUpdatedTo)
+        assertEquals(JustUpdated.Toast(Offered), updated.state.value.justUpdated)
         assertEquals(Idle, updated.state.value.phase)
         assertEquals("", rig.records.read(RecordFile))
     }

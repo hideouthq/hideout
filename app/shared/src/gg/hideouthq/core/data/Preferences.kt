@@ -34,6 +34,7 @@ class Preferences(private val storage: CacheStorage, private val clock: Clock = 
     private val publishedHeroes = MutableStateFlow<List<String>>(emptyList())
     private val publishedAutoRepair = MutableStateFlow<Boolean?>(null)
     private val publishedDownloadAppUpdates = MutableStateFlow<Boolean?>(null)
+    private val publishedWhatsNewAfterUpdates = MutableStateFlow<Boolean?>(null)
     private val publishedLoad3dPreviews = MutableStateFlow<Boolean?>(null)
     private val publishedHideMature = MutableStateFlow<Boolean?>(null)
     private val publishedCustomGames = MutableStateFlow<Boolean?>(null)
@@ -167,6 +168,13 @@ class Preferences(private val storage: CacheStorage, private val clock: Clock = 
 
     suspend fun setDownloadAppUpdates(on: Boolean) = change { it.copy(downloadAppUpdates = on) }
 
+    /** Settings › About › "Show What’s new after updates", as last read or saved; null before [readWhatsNewAfterUpdates]. */
+    val whatsNewAfterUpdates: StateFlow<Boolean?> = publishedWhatsNewAfterUpdates.asStateFlow()
+
+    suspend fun readWhatsNewAfterUpdates() = mutex.withLock { publishedWhatsNewAfterUpdates.value = load().whatsNewAfterUpdates }
+
+    suspend fun setWhatsNewAfterUpdates(on: Boolean) = change { it.copy(whatsNewAfterUpdates = on) }
+
     /** Settings › Mods › "Load 3D previews by default", as last read or saved; null before [readLoad3dPreviews]. */
     val load3dPreviews: StateFlow<Boolean?> = publishedLoad3dPreviews.asStateFlow()
 
@@ -262,6 +270,7 @@ class Preferences(private val storage: CacheStorage, private val clock: Clock = 
         publishedHeroes.value = next.preferredHeroes
         publishedAutoRepair.value = next.autoRepair
         publishedDownloadAppUpdates.value = next.downloadAppUpdates
+        publishedWhatsNewAfterUpdates.value = next.whatsNewAfterUpdates
         publishedLoad3dPreviews.value = next.load3dPreviews
         publishedHideMature.value = next.hideMature
         publishedCustomGames.value = next.customGames
@@ -323,6 +332,7 @@ private data class StoredPreferences(
     val preferredHeroes: List<String> = emptyList(),
     val autoRepair: Boolean = true,
     val downloadAppUpdates: Boolean = true,
+    val whatsNewAfterUpdates: Boolean = true,
     val load3dPreviews: Boolean = true,
     val hideMature: Boolean = false,
     val customGames: Boolean = true,

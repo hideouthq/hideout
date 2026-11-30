@@ -247,6 +247,7 @@ private fun live(setting: Setting, state: SettingsUiState, fixed: String?): Live
         )
         SettingId.UsageAnalytics -> Live(fixed, RowControl.Switch(state.analyticsEnabled == true, enabled = state.analyticsEnabled != null), note = unsaved)
         SettingId.DownloadAppUpdates -> Live(fixed, RowControl.Switch(state.downloadAppUpdates ?: true, enabled = state.downloadAppUpdates != null), note = unsaved)
+        SettingId.WhatsNewAfterUpdates -> Live(fixed, RowControl.Switch(state.whatsNewAfterUpdates ?: true, enabled = state.whatsNewAfterUpdates != null), note = unsaved)
         SettingId.Load3dPreviews -> Live(fixed, RowControl.Switch(state.load3dPreviews ?: true, enabled = state.load3dPreviews != null), note = unsaved)
         SettingId.HideMature -> Live(fixed, RowControl.Switch(state.hideMature ?: false, enabled = state.hideMature != null), note = unsaved)
         SettingId.CustomGames -> Live(fixed, RowControl.Switch(state.customGames ?: false, enabled = state.customGames != null), note = unsaved)

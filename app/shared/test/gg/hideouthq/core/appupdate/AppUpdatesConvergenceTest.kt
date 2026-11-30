@@ -94,14 +94,19 @@ class AppUpdatesConvergenceTest {
 
             val first = startIn(rig, world).state.value
             assertEquals(expectedPhase(world), first.phase, "first start of $world")
-            assertEquals(if (world.leftover == Leftover.UpdatedToRunning) Running else null, first.justUpdatedTo, "toast of $world")
+            val welcome = when {
+                world.leftover != Leftover.UpdatedToRunning -> null
+                world.kept == Running -> JustUpdated.WhatsNew(Running)
+                else -> JustUpdated.Toast(Running)
+            }
+            assertEquals(welcome, first.justUpdated, "welcome of $world")
             assertEquals(world.fresh?.let { feed(it) } ?: world.kept?.let { feed(it) }, first.feed, "feed of $world")
             assertEquals("", rig.records.read(RecordFile).orEmpty(), "record of $world")
 
             val onDiskNow = world.method.format?.let { packageOf(Offered, it) in rig.packages.onDisk } == true
             val second = startIn(rig, world).state.value
             assertEquals(expectedPhase(world.copy(leftover = Leftover.None, packageOnDisk = onDiskNow)), second.phase, "second start of $world")
-            assertEquals(null, second.justUpdatedTo, "second toast of $world")
+            assertEquals(null, second.justUpdated, "second welcome of $world")
         }
     }
 }

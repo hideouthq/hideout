@@ -24,10 +24,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -39,6 +41,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import gg.hideouthq.core.appupdate.AppUpdates
@@ -53,10 +56,12 @@ import gg.hideouthq.core.appupdate.WhatsNewFooter
 import gg.hideouthq.core.appupdate.WhatsNewTag
 import gg.hideouthq.core.appupdate.WhatsNewVersion
 import gg.hideouthq.core.appupdate.whatsNew
+import gg.hideouthq.core.data.Preferences
 import gg.hideouthq.core.designsystem.component.ButtonSize
 import gg.hideouthq.core.designsystem.component.ButtonVariant
 import gg.hideouthq.core.designsystem.component.CookieTile
 import gg.hideouthq.core.designsystem.component.HideoutButton
+import gg.hideouthq.core.designsystem.component.HideoutCheckbox
 import gg.hideouthq.core.designsystem.component.HideoutDivider
 import gg.hideouthq.core.designsystem.component.HideoutIcon
 import gg.hideouthq.core.designsystem.component.HideoutIconButton
@@ -69,6 +74,7 @@ import gg.hideouthq.core.designsystem.interaction.collectInteractionStates
 import gg.hideouthq.core.designsystem.interaction.focusRing
 import gg.hideouthq.core.designsystem.interaction.hideoutClickable
 import gg.hideouthq.core.designsystem.interaction.hideoutSelectable
+import gg.hideouthq.core.designsystem.interaction.hideoutToggleable
 import gg.hideouthq.core.designsystem.theme.HideoutDimens
 import gg.hideouthq.core.designsystem.theme.HideoutShapes
 import gg.hideouthq.core.designsystem.theme.HideoutTheme
@@ -95,6 +101,7 @@ import gg.hideouthq.resources.app_update_restart_after_game
 import gg.hideouthq.resources.app_update_notes_heading
 import gg.hideouthq.resources.app_update_restart_to_update
 import gg.hideouthq.resources.app_update_restarting
+import gg.hideouthq.resources.app_update_show_after_updates
 import gg.hideouthq.resources.app_update_tag_installed
 import gg.hideouthq.resources.app_update_tag_new
 import gg.hideouthq.resources.app_update_up_to_date
@@ -103,19 +110,20 @@ import gg.hideouthq.resources.app_update_versions
 import gg.hideouthq.resources.app_update_waiting_mods
 import gg.hideouthq.resources.app_update_whats_new_title
 import gg.hideouthq.resources.hideout_logo
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun WhatsNewDialog(open: Boolean, state: AppUpdateState, game: GameInProgress?, updates: AppUpdates, modal: WindowModal, onClose: () -> Unit) {
+internal fun WhatsNewDialog(open: Boolean, state: AppUpdateState, game: GameInProgress?, updates: AppUpdates, preferences: Preferences, modal: WindowModal, onClose: () -> Unit) {
     val close = remember { FocusRequester() }
     val dimens = HideoutDimens.AppUpdate
     val title = stringResource(Res.string.app_update_whats_new_title)
     AlertModal(open, modal, title, onClose, close, width = dimens.DialogWidth, padding = 0.dp) {
         val view = whatsNew(state)
         var selected by remember { mutableStateOf<AppVersion?>(null) }
-        LaunchedEffect(open) { if (open) selected = null }
+        LaunchedEffect(open) { if (open) selected = state.phase.version ?: state.running }
         val shown = view.versions.firstOrNull { it.notes.version == selected } ?: view.versions.firstOrNull()
         val helper = helperPeek(dimens.DialogHeight).takeIf { firstRelease(state, shown?.notes) }
         Column(Modifier.fillMaxWidth().height(dimens.DialogHeight).helperOnTopEdge(helper)) {
@@ -140,7 +148,7 @@ internal fun WhatsNewDialog(open: Boolean, state: AppUpdateState, game: GameInPr
                     Notes(shown?.notes, view.notesUrl, Modifier.weight(1f))
                 }
             }
-            Footer(view.footer, view.notesUrl, state.phase.version, game, updates, onClose)
+            Footer(view.footer, view.notesUrl, state.phase.version, game, updates, preferences, onClose)
         }
     }
 }
@@ -322,7 +330,7 @@ private fun NoteGroup(name: StringResource, icon: ImageVector, container: Color,
 }
 
 @Composable
-private fun Footer(footer: WhatsNewFooter, notesUrl: String?, offered: AppVersion?, game: GameInProgress?, updates: AppUpdates, onClose: () -> Unit) {
+private fun Footer(footer: WhatsNewFooter, notesUrl: String?, offered: AppVersion?, game: GameInProgress?, updates: AppUpdates, preferences: Preferences, onClose: () -> Unit) {
     val uris = LocalUriHandler.current
     val restartLabel = if (game != null) Res.string.app_update_restart_after_game else Res.string.app_update_restart_to_update
     val done: @Composable () -> Unit = { HideoutButton(stringResource(Res.string.app_update_done), onClose) }
@@ -356,12 +364,39 @@ private fun Footer(footer: WhatsNewFooter, notesUrl: String?, offered: AppVersio
         WhatsNewFooter.UpToDate -> stringResource(Res.string.app_update_up_to_date) to done
     }
     Row(
-        Modifier.fillMaxWidth().padding(start = 24.dp, end = 18.dp, top = 14.dp, bottom = 16.dp),
+        Modifier.fillMaxWidth().padding(start = 16.dp, end = 18.dp, top = 14.dp, bottom = 16.dp),
         horizontalArrangement = Arrangement.spacedBy(6.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text(info, Modifier.weight(1f), style = HideoutTheme.typography.subtitle, color = MaterialTheme.colorScheme.outline)
+        AfterUpdatesToggle(preferences)
+        Text(info, Modifier.weight(1f).padding(start = 12.dp), style = HideoutTheme.typography.subtitle, color = MaterialTheme.colorScheme.outline, textAlign = TextAlign.End)
         buttons()
+    }
+}
+
+@Composable
+private fun AfterUpdatesToggle(preferences: Preferences) {
+    val on = preferences.whatsNewAfterUpdates.collectAsState().value
+    LaunchedEffect(preferences) { preferences.readWhatsNewAfterUpdates() }
+    val scope = rememberCoroutineScope()
+    val source = remember { MutableInteractionSource() }
+    val states = source.collectInteractionStates()
+    val scheme = MaterialTheme.colorScheme
+    val shape = RoundedCornerShape(HideoutDimens.AppUpdate.VersionRadius)
+    Row(
+        Modifier.heightIn(min = HideoutDimens.AppUpdate.ToggleHeight).focusRing(states.focusVisible, shape)
+            .hideoutToggleable(on ?: true, source, enabled = on != null, role = Role.Checkbox) { scope.launch { preferences.setWhatsNewAfterUpdates(it) } }
+            .padding(horizontal = 8.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        HideoutCheckbox(on ?: true, size = HideoutDimens.AppUpdate.ToggleBox, ringColor = scheme.outlineVariant)
+        Text(
+            stringResource(Res.string.app_update_show_after_updates),
+            style = HideoutTheme.typography.subtitle,
+            color = if (states.hovered) scheme.onSurfaceVariant else scheme.outline,
+            maxLines = 1,
+        )
     }
 }
 

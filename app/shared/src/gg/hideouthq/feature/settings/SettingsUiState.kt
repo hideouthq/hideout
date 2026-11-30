@@ -60,6 +60,8 @@ internal data class SettingsUiState(
     val autoRepair: Boolean? = null,
     /** Whether Hideout's own updates download by themselves; null until read, and on by default. */
     val downloadAppUpdates: Boolean? = null,
+    /** Whether the first start after an update opens What's new; null until read, and on by default. */
+    val whatsNewAfterUpdates: Boolean? = null,
     val load3dPreviews: Boolean? = null,
     /** Whether mature mods are left out of Browse; null until read, and off by default. */
     val hideMature: Boolean? = null,
