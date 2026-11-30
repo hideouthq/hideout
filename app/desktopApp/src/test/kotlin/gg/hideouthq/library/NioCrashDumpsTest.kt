@@ -57,6 +57,15 @@ class NioCrashDumpsTest {
     }
 
     @Test
+    fun aDumpDeletedWhileTheFolderIsReadIsLeftOutAndTheRestStillList() {
+        val (_, win64) = game()
+        val gone = win64.resolve("deadlock_2026_1129_020019_0_accessviolation.mdmp").apply { writeBytes(container) }
+        val kept = win64.resolve("deadlock_2026_1129_020020_0_accessviolation.mdmp").apply { writeBytes(container) }
+        val walk = sequenceOf(gone, kept).onEach { if (it == gone) Files.delete(it) }.asIterable()
+        assertEquals(listOf(kept.fileName.toString()), NioCrashDumps.dumpsAmong(walk).map { it.name.value })
+    }
+
+    @Test
     fun aDumpTheHandlerIsStillWritingSaysSo() = runBlocking {
         val (root, win64) = game()
         win64.resolve("deadlock_2026_1129_020019_0_accessviolation.mdmp").writeBytes(container.copyOf(container.size / 2))

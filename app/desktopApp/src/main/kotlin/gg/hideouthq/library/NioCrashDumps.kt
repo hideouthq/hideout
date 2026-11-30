@@ -17,7 +17,6 @@ import java.nio.file.LinkOption
 import java.nio.file.NoSuchFileException
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption
-import java.nio.file.attribute.BasicFileAttributes
 
 /** The game's own dumps in `game/bin/win64`. Links are never followed, and a dump is only ever read by ranges. */
 object NioCrashDumps : CrashDumps {
@@ -25,21 +24,19 @@ object NioCrashDumps : CrashDumps {
 
     override suspend fun list(root: GameRoot): DumpListing = withContext(Dispatchers.IO) {
         try {
-            val folder = gameFolder(root, Segments)
-            val files = Files.newDirectoryStream(folder).use { entries ->
-                entries.mapNotNull { path ->
-                    val name = DumpName.parse(path.fileName.toString()) ?: return@mapNotNull null
-                    val attributes = Files.readAttributes(path, BasicFileAttributes::class.java, LinkOption.NOFOLLOW_LINKS)
-                    if (!attributes.isRegularFile) return@mapNotNull null
-                    DumpFile(name, FileStamp(attributes.size(), attributes.lastModifiedTime().toMillis()))
-                }
-            }
-            DumpListing.Listed(files)
+            DumpListing.Listed(Files.newDirectoryStream(gameFolder(root, Segments)).use(::dumpsAmong))
         } catch (_: NoSuchFileException) {
             DumpListing.Listed(emptyList())
         } catch (e: IOException) {
             DumpListing.Unreadable(e.message ?: e::class.simpleName.orEmpty())
         }
+    }
+
+    /** The folder's [entries] that are dumps; one deleted after the folder named it is no longer there, so it is left out. */
+    internal fun dumpsAmong(entries: Iterable<Path>): List<DumpFile> = entries.mapNotNull { path ->
+        val name = DumpName.parse(path.fileName.toString()) ?: return@mapNotNull null
+        val attributes = attributesOrNull(path)?.takeIf { it.isRegularFile } ?: return@mapNotNull null
+        DumpFile(name, FileStamp(attributes.size(), attributes.lastModifiedTime().toMillis()))
     }
 
     override suspend fun read(root: GameRoot, name: DumpName): DumpRead = withContext(Dispatchers.IO) {
