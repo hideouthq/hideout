@@ -54,6 +54,7 @@ fun HideoutSnackbar(
             modifier = Modifier.padding(start = 8.dp),
             contentPadding = PaddingValues(horizontal = HideoutDimens.Button.TextHorizontalPadding),
             contentColor = Color(0xFF4E4351),
+            hoverColor = Color.Black.copy(alpha = 0.06f),
             onClick = onAction,
         ) { content -> Text(actionLabel, style = HideoutTheme.typography.labelButton, color = content, maxLines = 1) }
         if (closeLabel != null && onClose != null) HideoutIconButton(HideoutIcons.Close, closeLabel, onClose, iconSize = 16.dp, tint = Color(0xFF4A474A), hoverColor = Color.Black.copy(alpha = 0.06f))

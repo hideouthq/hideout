@@ -163,11 +163,12 @@ internal fun ButtonFrame(
     onClick: (() -> Unit)? = null,
     progress: (() -> Float)? = null,
     disabledAlpha: Float = HideoutMotion.DisabledAlpha,
+    hoverColor: Color? = null,
     content: @Composable (contentColor: Color) -> Unit,
 ) {
     val source = remember { MutableInteractionSource() }
     val states = source.collectInteractionStates()
-    val colors = buttonColors(variant, contentColor)
+    val colors = buttonColors(variant, contentColor).let { if (hoverColor != null) it.copy(hoverContainer = hoverColor) else it }
     val motion = HideoutTheme.motion
     val hovered = states.hovered && enabled
     val container by animateColorAsState(
