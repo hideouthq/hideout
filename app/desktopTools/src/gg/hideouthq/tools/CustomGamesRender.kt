@@ -158,7 +158,7 @@ private fun Script.blockedThrough(name: String, listing: ModeListing, says: Stri
 /** The pack of the first set the sample library has on, as another tool's `addons` line would load it ahead of the menus. */
 private fun firstLibrarySet(app: AppContainer): MenusBlock? =
     (app.modLibrary.state.value.library as? LibraryStatus.Ready)?.records?.firstNotNullOfOrNull { it.numbers.firstOrNull() }
-        ?.let { MenusBlock("citadel/${it.folder.inCitadel}", "${it.pak.stem}_dir.vpk") }
+        ?.let { MenusBlock("citadel/${it.folder.inCitadel}", "${it.pak.stem}_dir.vpk", it.folder) }
 
 private fun Script.joinThrough(name: String) {
     waitForLocalImages()
