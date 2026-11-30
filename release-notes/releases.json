@@ -2,6 +2,38 @@
   "schema": 1,
   "versions": [
     {
+      "version": "0.4.1",
+      "date": "2026-11-30",
+      "kind": "feature",
+      "highlights": [
+        {
+          "title": "A few fixes",
+          "text": "Closing Deadlock no longer looks like a crash, and when a mod gets in the way of Hideout games, Hideout tells you which one.",
+          "image": "0.4.1-hotfix@2x.webp"
+        }
+      ],
+      "improved": [
+        {
+          "area": "General",
+          "text": "What's new now opens by itself after Hideout updates. You can turn this off at the bottom of What's new or in Settings."
+        }
+      ],
+      "fixed": [
+        {
+          "area": "Game",
+          "text": "Closing Deadlock no longer shows a “Deadlock crashed” message when the game stumbles on its way out."
+        },
+        {
+          "area": "Game",
+          "text": "When a main menu mod stops Hideout games from starting, Hideout now names the mod and says what to turn off."
+        },
+        {
+          "area": "General",
+          "text": "Buttons in pop-up messages no longer turn dark when you point at them."
+        }
+      ]
+    },
+    {
       "version": "0.4.0",
       "date": "2026-11-30",
       "kind": "feature",
