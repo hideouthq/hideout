@@ -268,6 +268,40 @@ def quit_console(ctx):
     type_console(ctx.state, "quit")
 
 
+def net_close_window(display, wid):
+    """_NET_CLOSE_WINDOW to the root window: the request a taskbar's Close sends, which KWin turns into WM_DELETE_WINDOW."""
+    import ctypes
+    x = ctypes.CDLL("libX11.so.6")
+    x.XOpenDisplay.restype = ctypes.c_void_p
+    x.XOpenDisplay.argtypes = [ctypes.c_char_p]
+    x.XInternAtom.restype = ctypes.c_ulong
+    x.XInternAtom.argtypes = [ctypes.c_void_p, ctypes.c_char_p, ctypes.c_int]
+    x.XDefaultRootWindow.restype = ctypes.c_ulong
+    x.XDefaultRootWindow.argtypes = [ctypes.c_void_p]
+    x.XSendEvent.argtypes = [ctypes.c_void_p, ctypes.c_ulong, ctypes.c_int, ctypes.c_long, ctypes.c_void_p]
+    x.XFlush.argtypes = x.XCloseDisplay.argtypes = [ctypes.c_void_p]
+
+    class ClientMessage(ctypes.Structure):
+        _fields_ = [("type", ctypes.c_int), ("serial", ctypes.c_ulong), ("send_event", ctypes.c_int), ("display", ctypes.c_void_p),
+                    ("window", ctypes.c_ulong), ("message_type", ctypes.c_ulong), ("format", ctypes.c_int), ("data", ctypes.c_long * 5),
+                    ("pad", ctypes.c_long * 12)]
+
+    d = x.XOpenDisplay(display.encode())
+    if not d:
+        raise RuntimeError(f"could not open display {display}")
+    ev = ClientMessage(type=33, send_event=1, display=d, window=int(wid, 16), message_type=x.XInternAtom(d, b"_NET_CLOSE_WINDOW", 0), format=32)
+    ev.data[0], ev.data[1] = 0, 2
+    x.XSendEvent(d, x.XDefaultRootWindow(d), 0, (1 << 19) | (1 << 20), ctypes.byref(ev))
+    x.XFlush(d)
+    x.XCloseDisplay(d)
+
+
+def close_wm(ctx):
+    wid = hv.game_window(ctx.state)
+    ctx.mark("trigger", detail=f"_NET_CLOSE_WINDOW {wid}, as a taskbar's Close")
+    net_close_window(ctx.state["display"], wid)
+
+
 def steam_shutdown(ctx):
     ctx.mark("trigger", detail="steam -shutdown")
     subprocess.run([hv.STEAM_BIN, "-shutdown"], env=ctx.steam_env(), capture_output=True, timeout=60)
@@ -287,6 +321,8 @@ SCENARIOS = {
     "quit-console": dict(act=quit_console, kind="clean", note="`quit` typed in the console at the menu"),
     "quit-console-map": dict(act=lambda c: (enter_map(c), quit_console(c)), kind="clean", note="`quit` from inside new_player_basics"),
     "steam-shutdown": dict(act=steam_shutdown, kind="clean", note="Steam told to shut down while the game runs"),
+    "close-wm": dict(act=close_wm, kind="clean", note="the window manager closes the game's window, as a taskbar's Close does"),
+    "close-wm-map": dict(act=lambda c: (enter_map(c), close_wm(c)), kind="clean", note="a taskbar's Close from inside new_player_basics"),
     "sigterm": dict(act=signal_game(signal.SIGTERM), kind="terminated", note="SIGTERM to MainThrd, as a session logout does"),
     "sigkill": dict(act=signal_game(signal.SIGKILL), kind="terminated", note="SIGKILL to MainThrd, as the OOM killer does"),
     "sigsegv": dict(act=signal_game(signal.SIGSEGV), kind="crash", note="SIGSEGV to MainThrd"),
@@ -305,9 +341,9 @@ SCENARIOS = {
 
 
 class Run:
-    def __init__(self, state, scenario, launch, slot, dialog_answer, menu_wait=None):
+    def __init__(self, state, scenario, launch, slot, dialog_answer, menu_wait=None, hold=0):
         self.state, self.scenario, self.spec, self.launch, self.slot = state, scenario, SCENARIOS[scenario], launch, slot
-        self.dialog_answer, self.menu_wait = dialog_answer, menu_wait
+        self.dialog_answer, self.menu_wait, self.hold = dialog_answer, menu_wait, hold
         self.id = f"linux-{scenario}-{datetime.datetime.now():%m%d-%H%M%S}"
         self.dir = OUT / self.id
         self.dir.mkdir(parents=True)
@@ -421,6 +457,9 @@ class Run:
                 hv.front_game(self.state)
                 hv.xdo(self.state, "key", "space")
                 time.sleep(4)
+                if self.hold:
+                    self.mark("hold", detail=f"{self.hold} s in the hideout first")
+                    time.sleep(self.hold)
                 self.spec["act"](self)
             except Exception as e:  # noqa: BLE001 - the game may die under the step; what it left is the point
                 self.mark("act-error", detail=str(e)[:200])
@@ -515,7 +554,7 @@ def cmd_run(args):
     state = hv.real_state(args.hv_run)
     for i in range(args.repeat):
         print(f"== {args.scenario} ({i + 1}/{args.repeat})")
-        Run(state, args.scenario, args.launch, args.slot, args.dialog, args.menu_wait).execute()
+        Run(state, args.scenario, args.launch, args.slot, args.dialog, args.menu_wait, args.hold).execute()
 
 
 def cmd_folder_state(args):
@@ -550,6 +589,7 @@ def main():
     r.add_argument("--slot", type=int, default=11, help="the mod goes in addons/pak<slot>_dir.vpk")
     r.add_argument("--dialog", choices=("ok", "kill"), default="ok", help="how to answer the game's Error message box")
     r.add_argument("--menu-wait", type=int, help="wait this many seconds for the menu instead of reading console.log (runs without -condebug)")
+    r.add_argument("--hold", type=int, default=0, help="seconds to stay at the menu, in the hideout, before the scenario's step")
     r.add_argument("--launch", default="steam://rungameid/1422450", help="the steam:// URL the run's Steam is handed")
     r.set_defaults(func=cmd_run)
     o = sub.add_parser("launch-options", help="with Steam closed, print or set Deadlock's launch options in this machine's Steam")
