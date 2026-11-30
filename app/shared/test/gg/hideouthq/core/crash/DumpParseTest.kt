@@ -97,6 +97,17 @@ class DumpParseTest {
     }
 
     @Test
+    fun onlyTheDumpsOfAGameAskedToQuitAreOnItsWayOut() {
+        val quitting = expected.filterValues { it != null }.keys.filter { scenario ->
+            val dump = CrashFixtures.gameDump(scenario)
+            Dump.parse(dump.file(), dump.parts).session.quitting
+        }
+        assertEquals(listOf("proton/close-crash-on-quit", "proton/close-crash-on-quit-later-lines"), quitting)
+        val closed = CrashFixtures.gameDump("proton/close-crash-on-quit")
+        assertEquals("After 2522 s on dl_hideout, while quitting", Dump.parse(closed.file(), closed.parts).summary[1])
+    }
+
+    @Test
     fun aPathIsMappedByItsTailAloneOnEitherSystem() {
         val windows = Dump.parse(CrashFixtures.gameDump("windows/vpk-directory-corrupt").file(), CrashFixtures.gameDump("windows/vpk-directory-corrupt").parts)
         val proton = Dump.parse(CrashFixtures.gameDump("proton/vpk-directory-corrupt").file(), CrashFixtures.gameDump("proton/vpk-directory-corrupt").parts)

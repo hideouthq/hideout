@@ -76,7 +76,8 @@ class Dump internal constructor(
                 is Ending.Fault -> "Deadlock stopped on ${e.record?.let { "0x${it.code.toString(16).uppercase()} in ${it.module ?: "an unknown module"}" } ?: "an exception"}"
                 Ending.Unreadable -> "Deadlock's crash report could not be read"
             },
-            "After ${session.uptime?.inWholeSeconds ?: "?"} s" + (session.map?.let { " on $it" } ?: if (session.beforeFirstFrame) ", while starting" else ""),
+            "After ${session.uptime?.inWholeSeconds ?: "?"} s" + (session.map?.let { " on $it" } ?: if (session.beforeFirstFrame) ", while starting" else "") +
+                if (session.quitting) ", while quitting" else "",
             build?.let { "Build $it" },
             "It marked its files damaged, so Steam checks them before the next start".takeIf { contentMarkedCorrupt },
         )
@@ -99,6 +100,7 @@ class Dump internal constructor(
                 uptime = uptime,
                 map = header?.let { CurrentMap.find(it)?.groupValues?.get(1) }?.takeIf { it.isNotBlank() && it != "(unknown)" },
                 beforeFirstFrame = header?.let { TotalFrames.find(it)?.groupValues?.get(1) } == NoFrame,
+                quitting = history.any { QuitRequest.containsMatchIn(it) },
             )
             return Dump(
                 file, ending, session, history.any { MarkCorrupt in it }, mountedSlots(history), header?.let { Build.find(it)?.groupValues?.get(1)?.trim() },
@@ -108,7 +110,11 @@ class Dump internal constructor(
     }
 }
 
-data class Session(val crashedAt: Instant, val uptime: Duration?, val map: String?, val beforeFirstFrame: Boolean) {
+/**
+ * [quitting]: the game had been asked to quit, by its own Exit, `quit` or a window manager's close, so it stopped on its
+ * way out. The player meant to close it, so it is no crash to tell them about.
+ */
+data class Session(val crashedAt: Instant, val uptime: Duration?, val map: String?, val beforeFirstFrame: Boolean, val quitting: Boolean) {
     /** When the game started, by the dump's own clock: the file's time less the uptime the handler wrote. */
     val startedAt: Instant get() = crashedAt - (uptime ?: Duration.ZERO)
 }
@@ -241,6 +247,7 @@ private val FatalPatterns: List<Pair<Regex, (MatchResult) -> FatalAbout>> = list
 private const val HistoryHeading = "Console History (reversed)"
 private const val MarkCorrupt = "MarkContentCorrupt"
 private const val NoFrame = "18446744073709551615"
+private val QuitRequest = Regex("""^CHostStateMgr::QueueNewRequest\( Quitting,|^HostStateRequest::Start\(HSR_QUIT\)|^Host activate: Quitting""")
 private val AbortMessage = Regex("""AbortMessage\(\{(?:FATAL ERROR: )?(.*?)\n?\}\)""", RegexOption.DOT_MATCHES_ALL)
 private val Uptime = Regex("""Uptime\(\s*([0-9.]+)\s*\)""")
 private val TotalFrames = Regex("""Total frames\(\s*([0-9]+)\s*\)""")

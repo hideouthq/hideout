@@ -399,25 +399,23 @@ class CrashWatch(
      * A launch of the search ended: its own dump, or none after long enough, answers it; anything else asks or tries
      * again. Without a game seen running, as at start or when the put-back check looks, only a new dump says anything;
      * a game that started with other mods than the launch's says nothing, and its dumps are passed over. [fresh] is null
-     * when the dumps could not be listed, so the player is asked.
+     * when the dumps could not be listed, so the player is asked; [crash] is the newest of them.
      */
-    private suspend fun roundEnded(journal: SearchJournal, session: Seen?, fresh: List<DumpFile>?, root: GameRoot): Boolean {
+    private suspend fun roundEnded(journal: SearchJournal, session: Seen?, fresh: List<DumpFile>?, crash: Dump?): Boolean {
         val on = journal.pending ?: return false
         if (session != null && session.trial != journal) {
             if (!fresh.isNullOrEmpty()) save(loaded().copy(handled = loaded().handled + fresh.map { it.name.value }))
             if (session.trial == null) log("Deadlock ran with other mods than search launch ${journal.history.size + 1} wants, so it answers nothing")
             return true
         }
-        val newest = fresh?.maxByOrNull { it.stamp.modifiedAt }
-        if (newest != null) {
-            val dump = Dump.parse(newest, readSettled(root, newest).second)
-            if (dump.signature != journal.signature && journal.strays >= MaxStrays) return !finish(journal.copy(pending = null, stopped = true))
-            save(loaded().copy(handled = loaded().handled + fresh.map { it.name.value }))
-            if (dump.signature == journal.signature) advance(journal.answered(on, true))
+        if (crash != null) {
+            if (crash.signature != journal.signature && journal.strays >= MaxStrays) return !finish(journal.copy(pending = null, stopped = true))
+            save(loaded().copy(handled = loaded().handled + fresh.orEmpty().map { it.name.value }))
+            if (crash.signature == journal.signature) advance(journal.answered(on, true))
             else {
                 save(loaded().copy(search = journal.copy(strays = journal.strays + 1)))
                 published.value = round(journal, RoundStep.ReadyToStart)
-                log("A search launch crashed differently (${dump.signature}); trying it again")
+                log("A search launch crashed differently (${crash.signature}); trying it again")
             }
             return true
         }
@@ -436,13 +434,20 @@ class CrashWatch(
             is DumpListing.Unreadable -> null.also { log("Couldn't list Deadlock's crash dumps: ${listing.reason}") }
         }
         val now = clock.now()
-        val fresh = listed?.filter { it.stamp.modifiedAt > record.baselineMs && it.name.value !in record.handled && it.name != shown && now - it.writtenAt < MaxAge }
-        record.search?.let { journal -> if (roundEnded(journal, session, fresh, root)) return@withLock }
-        val newest = fresh?.maxByOrNull { it.stamp.modifiedAt } ?: return@withLock
-        val passedOver = fresh.filter { it != newest }.map { it.name.value }
+        val unseen = listed?.filter { it.stamp.modifiedAt > record.baselineMs && it.name.value !in record.handled && it.name != shown && now - it.writtenAt < MaxAge }
+        val newest = unseen?.maxByOrNull { it.stamp.modifiedAt }?.let { readSettled(root, it) }?.let { (file, parts) -> Dump.parse(file, parts) }
+        val quit = newest?.takeIf { it.session.quitting }
+        if (quit != null) {
+            save(loaded().copy(handled = loaded().handled + unseen.orEmpty().map { it.name.value }))
+            log("Deadlock stopped while quitting: ${quit.signature}, ${quit.file.name.value}; not shown")
+        }
+        val fresh = if (quit != null) emptyList() else unseen
+        val crash = newest.takeIf { quit == null }
+        record.search?.let { journal -> if (roundEnded(journal, session, fresh, crash)) return@withLock }
+        val dump = crash ?: return@withLock
+        val passedOver = fresh.orEmpty().filter { it.name != dump.file.name }.map { it.name.value }
         if (passedOver.isNotEmpty()) loaded().let { save(it.copy(handled = it.handled + passedOver)) }
-        val (file, parts) = readSettled(root, newest)
-        val dump = Dump.parse(file, parts)
+        val file = dump.file
         val world = session?.takeIf { it.at in dump.session.startedAt - StartSlack..dump.session.crashedAt }
             ?.let { World(it.state, World.Provenance.FrozenAtStart) } ?: World(library.state.value, World.Provenance.ReadNow)
         if (dump.needsCheck) published.value = CrashDialog.Looking
