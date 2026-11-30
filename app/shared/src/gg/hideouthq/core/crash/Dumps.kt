@@ -68,6 +68,12 @@ class Dump internal constructor(
             Ending.Unreadable -> "unreadable:${file.name.reason}"
         }
 
+    /**
+     * The game faulted on its way out and said nothing else was wrong: the player closed it, so it is no crash to tell
+     * them about. A dump that says what broke, or that marked the files damaged, is a crash however it ended.
+     */
+    val closedByPlayer: Boolean get() = session.quitting && ending is Ending.Fault && !contentMarkedCorrupt
+
     /** What the game said, where and when, for a bug report: no path above the game folder, no account. */
     val summary: List<String>
         get() = listOfNotNull(
@@ -110,10 +116,7 @@ class Dump internal constructor(
     }
 }
 
-/**
- * [quitting]: the game had been asked to quit, by its own Exit, `quit` or a window manager's close, so it stopped on its
- * way out. The player meant to close it, so it is no crash to tell them about.
- */
+/** [quitting]: the game had been asked to quit, by its own Exit, `quit` or a window manager's close, so it stopped on its way out. */
 data class Session(val crashedAt: Instant, val uptime: Duration?, val map: String?, val beforeFirstFrame: Boolean, val quitting: Boolean) {
     /** When the game started, by the dump's own clock: the file's time less the uptime the handler wrote. */
     val startedAt: Instant get() = crashedAt - (uptime ?: Duration.ZERO)

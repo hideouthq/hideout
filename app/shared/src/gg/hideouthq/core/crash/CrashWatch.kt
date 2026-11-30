@@ -439,7 +439,7 @@ class CrashWatch(
         var crash: Dump? = null
         for (file in unseen.orEmpty()) {
             val dump = readSettled(root, file).let { (settled, parts) -> Dump.parse(settled, parts) }
-            if (!dump.session.quitting) {
+            if (!dump.closedByPlayer) {
                 crash = dump
                 break
             }

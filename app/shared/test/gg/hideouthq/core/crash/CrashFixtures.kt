@@ -11,6 +11,9 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import java.io.File
+import java.util.Locale
+import kotlin.time.Duration
+import kotlin.time.DurationUnit
 import kotlin.time.Instant
 
 /**
@@ -29,6 +32,25 @@ internal class FixtureDump(val fileName: String, val comment: String, val fault:
             DumpName.parse("deadlock_${iso.substring(0, 4)}_${iso.substring(5, 7)}${iso.substring(8, 10)}_${iso.substring(11, 13)}${iso.substring(14, 16)}${iso.substring(17, 19)}_0_${name!!.value.substringAfterLast('_')}")!!
         }
         return DumpFile(named, FileStamp(sizeBytes, at.toEpochMilliseconds()))
+    }
+
+    /** This dump as if the game had logged [lines], oldest first, [after] the uptime its handler wrote, and stopped 10 ms after the last. */
+    fun thenLogged(vararg lines: String, after: Duration = Duration.ZERO): FixtureDump {
+        val uptime = Uptime.find(comment)!!
+        val from = uptime.groupValues[1].toDouble() + after.toDouble(DurationUnit.SECONDS)
+        val logged = lines.mapIndexed { i, line -> "${99_000 + i}(${"%.6f".format(Locale.ROOT, from + i * 0.001)}):  $line" }.asReversed()
+        val stopped = from + (lines.size - 1) * 0.001 + 0.01
+        val text = comment.replaceRange(uptime.range, "Uptime( ${"%.6f".format(Locale.ROOT, stopped)} )")
+            .replace("$History\n\n", "$History\n\n" + logged.joinToString("") { "$it\n" })
+        return FixtureDump(fileName, text, fault, sizeBytes, writtenAt)
+    }
+
+    /** The lines the game logs when its Exit, `quit` or a window manager's close asks it to quit. */
+    fun askedToQuit(): FixtureDump = thenLogged("CHostStateMgr::QueueNewRequest( Quitting, 9 )", "CHostStateMgr::QueueNewRequest( Quitting, 10 )", "HostStateRequest::Start(HSR_QUIT)")
+
+    private companion object {
+        val Uptime = Regex("""Uptime\(\s*([0-9.]+)\s*\)""")
+        const val History = "Console History (reversed)"
     }
 }
 

@@ -244,6 +244,19 @@ class CrashWatchTest {
     }
 
     @Test
+    fun aGameThatSaysWhatBrokeAsItQuitsIsACrash() = runTest {
+        val watched = Watched(this, listOf(neon))
+        watched.start()
+        watched.play()
+        val quitting = directory.askedToQuit()
+        assertTrue(Dump.parse(quitting.file(), quitting.parts).session.quitting)
+        watched.end(quitting)
+        assertEquals(Blame.Named(Culprit.Mod("neon", "Neon Skins"), PackedAt.Loading(Slot(11), VpkPart.Directory)), watched.report.blame)
+        assertEquals(listOf<Fix>(Fix.TurnOff("neon")), watched.report.fixes(watched.library.state.value))
+        assertEquals(Aftermath.WillCheck, watched.report.aftermath(watched.library.state.value))
+    }
+
+    @Test
     fun aCrashWhileHideoutWasClosedIsFoundAtStart() = runTest {
         val storage = CountingStorage()
         Watched(this, listOf(neon), storage).start()
