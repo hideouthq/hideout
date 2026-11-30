@@ -399,10 +399,9 @@ class CrashWatch(
      * A launch of the search ended: its own dump, or none after long enough, answers it; anything else asks or tries
      * again. Without a game seen running, as at start or when the put-back check looks, only a new dump says anything;
      * a game that started with other mods than the launch's says nothing, and its dumps are passed over. [fresh] is null
-     * when the dumps could not be listed, so the player is asked; [crash] is the newest of them. [closedAlike]: a dump left
-     * as the game quit has the searched crash's signature, and only the player knows whether they closed it, so they are asked.
+     * when the dumps could not be listed, so the player is asked; [crash] is the newest of them.
      */
-    private suspend fun roundEnded(journal: SearchJournal, session: Seen?, closedAt: Instant, fresh: List<DumpFile>?, crash: Dump?, closedAlike: Boolean): Boolean {
+    private suspend fun roundEnded(journal: SearchJournal, session: Seen?, closedAt: Instant, fresh: List<DumpFile>?, crash: Dump?): Boolean {
         val on = journal.pending ?: return false
         if (session != null && session.trial != journal) {
             if (!fresh.isNullOrEmpty()) save(loaded().copy(handled = loaded().handled + fresh.map { it.name.value }))
@@ -420,9 +419,9 @@ class CrashWatch(
             }
             return true
         }
-        if (session == null && !closedAlike) return true
-        val played = session?.let { closedAt - it.at } ?: Duration.ZERO
-        if (fresh != null && played >= journal.playFor && !closedAlike) advance(journal.answered(on, false))
+        if (session == null) return true
+        val played = closedAt - session.at
+        if (fresh != null && played >= journal.playFor) advance(journal.answered(on, false))
         else published.value = round(journal, RoundStep.AskDidItCrash, played.inWholeSeconds.toInt())
         return true
     }
@@ -442,19 +441,17 @@ class CrashWatch(
         val unseen = listed?.filter { it.stamp.modifiedAt > record.baselineMs && it.name.value !in record.handled && it.name != shown && closedAt - it.writtenAt < MaxAge }
             ?.sortedByDescending { it.stamp.modifiedAt }
         var crash: Dump? = null
-        val closed = mutableListOf<Dump>()
         for (file in unseen.orEmpty()) {
             val dump = readSettled(root, file).let { (settled, parts) -> Dump.parse(settled, parts) }
             if (!dump.closedByPlayer) {
                 crash = dump
                 break
             }
-            closed += dump
             save(loaded().copy(handled = loaded().handled + file.name.value))
             log("Deadlock stopped while quitting: ${dump.signature}, ${file.name.value}; not shown")
         }
         val fresh = unseen?.filter { it.name.value !in loaded().handled }
-        record.search?.let { journal -> if (roundEnded(journal, session, closedAt, fresh, crash, closed.any { it.signature == journal.signature })) return@withLock }
+        record.search?.let { journal -> if (roundEnded(journal, session, closedAt, fresh, crash)) return@withLock }
         val dump = crash ?: return@withLock
         val passedOver = fresh.orEmpty().filter { it.name != dump.file.name }.map { it.name.value }
         if (passedOver.isNotEmpty()) loaded().let { save(it.copy(handled = it.handled + passedOver)) }

@@ -89,21 +89,6 @@ class SearchDriverTest {
     }
 
     @Test
-    fun aLaunchThatStopsOnItsWayOutJustAsTheSearchedCrashDidIsAsked() = runTest {
-        val watched = crashedOnce()
-        watched.watch.act(CrashAction.FindTheMod)
-        watched.settle()
-        watched.play()
-        watched.settle(75.seconds)
-        watched.end(engine.askedToQuit())
-        watched.settle()
-        assertEquals(RoundStep.AskDidItCrash, assertIs<CrashDialog.Round>(watched.watch.dialog.value).step, "it played long enough, but its dump is the crash searched for")
-        watched.watch.act(CrashAction.DidItCrash(true))
-        watched.settle()
-        assertEquals(CrashDialog.NotAMod(), watched.watch.dialog.value)
-    }
-
-    @Test
     fun twoModsThatCrashOnlyTogetherAreFoundTogether() = runTest {
         val watched = crashedOnce()
         watched.watch.act(CrashAction.FindTheMod)
