@@ -911,8 +911,6 @@ object HideoutDimens {
 
     object Variants {
         val Inset = 16.dp
-        /** The closed strip's cap: a long file name gives way here, never the purpose label beside it. */
-        val TriggerMaxWidth = 288.dp
         val LabelStart = 12.dp
         val LabelGap = 9.dp
         val RowMinHeight = 38.dp

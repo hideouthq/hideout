@@ -60,6 +60,7 @@ import gg.hideouthq.feature.moddetail.viewer.ModelViewport
 import gg.hideouthq.feature.moddetail.viewer.PreviewModel
 import gg.hideouthq.feature.moddetail.viewer.StageActions
 import gg.hideouthq.feature.moddetail.viewer.StageContent
+import gg.hideouthq.feature.moddetail.viewer.StageVariant
 import gg.hideouthq.feature.moddetail.viewer.StageLabels
 import gg.hideouthq.feature.moddetail.viewer.ToolbarLabels
 import gg.hideouthq.feature.moddetail.viewer.ViewerCatalogue
@@ -352,6 +353,34 @@ class ViewerStageTest {
         assertTrue(nodes().any { it.named("Loading Silver · Default") }, "the load went unshown with no picture to wait for")
     }
 
+    @Test
+    fun aSingleSceneNamesTheSelectedFileAboveItsOtherFilesAndClearsTheHint() {
+        val audio = FileSelection(1)
+        val quiet = FileSelection(2)
+        val name = "Model + FX (No Bear5 Audio, OG voice)"
+        val group = StageVariant(audio, "Model + FX + Bear5 audio (screams + ult explosion)", mapOf(quiet to name))
+        scene.close()
+        scene = sceneOf(stage, variants = listOf(group), selected = quiet, width = 560)
+        settle()
+        val selected = node("Selected file: $name").boundsInRoot
+        val note = clickable("1 other file has the same 3D model").boundsInRoot
+        assertTrue(selected.bottom <= note.top)
+        val hint = node("Drag to rotate · Scroll to zoom").boundsInRoot
+        assertTrue(selected.right < hint.left && note.right < hint.left)
+    }
+
+    @Test
+    fun theScenePickerNamesTheSelectedFileWhenItIsAnAlternate() {
+        val red = FileSelection(1)
+        val pastel = FileSelection(2)
+        val group = StageVariant(red, "Red", mapOf(pastel to "Pastel"))
+        scene.close()
+        scene = sceneOf(stage, variants = listOf(group, StageVariant(FileSelection(3), "Hair")), selected = pastel)
+        settle()
+        assertTrue(nodes().any { it.named("Pastel") })
+        assertFalse(nodes().any { it.named("Red") })
+    }
+
     private fun sceneOf(
         stage: Stage,
         reduced: Boolean = false,
@@ -359,11 +388,14 @@ class ViewerStageTest {
         shown: PreviewModel = model,
         pictures: RemoteImages = NoRemoteImages,
         picture: String? = null,
-    ) = ImageComposeScene(1000, 640, Density(1f), Dispatchers.Unconfined) {
+        variants: List<StageVariant> = emptyList(),
+        selected: FileSelection? = null,
+        width: Int = 1000,
+    ) = ImageComposeScene(width, 640, Density(1f), Dispatchers.Unconfined) {
         CompositionLocalProvider(LocalModelViewport provides viewport, LocalPlaybackShortcut provides space, LocalRemoteImages provides pictures) {
             HideoutTheme(reducedMotion = reduced) {
                 Box {
-                    if (onScreen) ModelStage(StageContent("Silver", "Default", shown, pictureBundleId = picture), stage.viewer, stage, Labels, height = 560.dp)
+                    if (onScreen) ModelStage(StageContent("Silver", "Default", shown, pictureBundleId = picture, variants = variants, selectedVariant = selected), stage.viewer, stage, Labels, height = 560.dp)
                 }
             }
         }
@@ -498,7 +530,7 @@ class ViewerStageTest {
         }
 
         val Labels = StageLabels(
-            hint = "hint",
+            hint = "Drag to rotate · Scroll to zoom",
             stillHint = "still",
             viewport = ViewportLabels("Hero model", "3D preview"),
             toolbar = ToolbarLabels("Play animation", "Pause animation", "Playback speed", "Loop"),

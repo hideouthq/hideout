@@ -79,7 +79,9 @@ data class StageContent(
 
 /** One model choice, with the other exact files that share its verified model. */
 @Immutable
-data class StageVariant(val file: FileSelection, val label: String, val aliases: Map<FileSelection, String> = emptyMap())
+data class StageVariant(val file: FileSelection, val label: String, val aliases: Map<FileSelection, String> = emptyMap()) {
+    fun labelFor(selected: FileSelection?): String? = if (selected == file) label else aliases[selected]
+}
 
 /** A bundle whose manifest was verified against its index [entry]: the scene, its real clips and its stills. */
 @Immutable

@@ -272,30 +272,6 @@ fun ModelStage(
                 }
             }
             Box(Modifier.matchParentSize().drawBehind { drawVignette() })
-            val hint = when (val current = status) {
-                is ViewportStatus.Unavailable -> if (current.still) labels.stillHint to HideoutIcons.Image else null
-                else -> if (held) labels.stillHint to HideoutIcons.Image else labels.hint to HideoutIcons.Reset
-            }
-            val hintAlpha by animateFloatAsState(
-                when {
-                    dragged -> 0f
-                    loading -> HideoutDimens.Stage.LoadingAlpha
-                    else -> 1f
-                },
-                motion.effectsDefault(),
-                label = "hint",
-            )
-            if (hint != null && !failed) {
-                Hint(
-                    hint.first,
-                    hint.second,
-                    Modifier
-                        .align(Alignment.TopEnd)
-                        .padding(end = HideoutDimens.Stage.HintEnd, top = HideoutDimens.Stage.HintTop)
-                        .graphicsLayer { alpha = hintAlpha }
-                        .then(choreography.resolve),
-                )
-            }
             val timed = (clip?.durationMillis ?: 0) > 0
             val timeline by animateFloatAsState(if (timed && menu == null && !held && !loading && !failed) 1f else 0f, motion.effectsFast(), label = "timeline")
             WavyScrubber(
@@ -311,14 +287,37 @@ fun ModelStage(
                     .graphicsLayer { alpha = timeline },
             )
         }
-        val current = content.variants.firstOrNull { it.file == content.selectedVariant || content.selectedVariant in it.aliases }
-        Column(Modifier.align(Alignment.TopStart).padding(HideoutDimens.Variants.Inset).then(choreography.toolbar).blockStagePointerHit()) {
-            if (content.variants.size > 1) {
-                VariantsMenu(content.variants, current?.file, labels.variants, onPick = { file ->
-                    if (file != current?.file) actions.pickVariant(file)
-                })
+        val hint = when (val current = status) {
+            is ViewportStatus.Unavailable -> if (current.still) labels.stillHint to HideoutIcons.Image else null
+            else -> if (held) labels.stillHint to HideoutIcons.Image else labels.hint to HideoutIcons.Reset
+        }
+        val hintAlpha by animateFloatAsState(
+            when {
+                dragged -> 0f
+                loading -> HideoutDimens.Stage.LoadingAlpha
+                else -> 1f
+            },
+            motion.effectsDefault(),
+            label = "hint",
+        )
+        val current = content.variants.firstOrNull { it.labelFor(content.selectedVariant) != null }
+        Row(
+            Modifier.align(Alignment.TopStart).fillMaxWidth().padding(start = HideoutDimens.Variants.Inset, end = HideoutDimens.Stage.HintEnd),
+            horizontalArrangement = Arrangement.spacedBy(HideoutDimens.Variants.Inset),
+        ) {
+            Box(Modifier.weight(1f)) {
+                Column(Modifier.padding(top = HideoutDimens.Variants.Inset).then(choreography.toolbar).blockStagePointerHit()) {
+                    if (content.variants.size > 1) {
+                        VariantsMenu(content.variants, content.selectedVariant, labels.variants, onPick = { file ->
+                            if (file != current?.file) actions.pickVariant(file)
+                        })
+                    }
+                    if (current != null && current.aliases.isNotEmpty()) SameModelFiles(current, content.selectedVariant, content.variants.size == 1, actions::pickVariant)
+                }
             }
-            if (current != null && current.aliases.isNotEmpty()) SameModelFiles(current, content.selectedVariant, content.variants.size == 1, actions::pickVariant)
+            if (hint != null && !failed) {
+                Hint(hint.first, hint.second, Modifier.padding(top = HideoutDimens.Stage.HintTop).graphicsLayer { alpha = hintAlpha }.then(choreography.resolve))
+            }
         }
         val strip = catalogue.abilities.isNotEmpty()
         val menuEnd = if (strip) stageWidth - HideoutDimens.AbilityStrip.End - StripWidth else stageWidth - HideoutDimens.AnimationMenu.StageInset

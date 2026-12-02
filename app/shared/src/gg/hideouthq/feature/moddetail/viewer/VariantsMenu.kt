@@ -4,6 +4,7 @@ import androidx.compose.animation.animateColorAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.defaultMinSize
@@ -13,7 +14,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
@@ -52,7 +52,7 @@ import gg.hideouthq.feature.moddetail.FileSelection
 import gg.hideouthq.resources.Res
 import gg.hideouthq.resources.same_model_files
 import gg.hideouthq.resources.scene_with_count
-import gg.hideouthq.resources.scene_with_files
+import gg.hideouthq.resources.selected_preview_file
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -62,27 +62,32 @@ internal fun SameModelFiles(group: StageVariant, selected: FileSelection?, showN
     val trigger = remember { FocusRequester() }
     val count = group.aliases.size
     val note = pluralStringResource(Res.plurals.same_model_files, count, count)
-    Box {
-        HideoutButton(
-            if (showName) stringResource(Res.string.scene_with_files, note, group.label) else note,
-            onClick = { open = true },
-            modifier = Modifier.focusRequester(trigger),
-            variant = ButtonVariant.Raised,
-            size = ButtonSize.Small,
-        )
-        if (open) HideoutMenu(
-            entries = (mapOf(group.file to group.label) + group.aliases).map { (file, label) ->
-                MenuEntry.Content {
-                    VariantRow(label, selected == file, maxLines = Int.MAX_VALUE) {
-                        open = false
-                        trigger.requestFocus()
-                        onPick(file)
+    Column {
+        if (showName) group.labelFor(selected)?.let { name ->
+            Text(stringResource(Res.string.selected_preview_file, name), style = HideoutTheme.typography.labelChip, color = MaterialTheme.colorScheme.onSurface)
+        }
+        Box {
+            HideoutButton(
+                note,
+                onClick = { open = true },
+                modifier = Modifier.focusRequester(trigger),
+                variant = ButtonVariant.Raised,
+                size = ButtonSize.Small,
+            )
+            if (open) HideoutMenu(
+                entries = (mapOf(group.file to group.label) + group.aliases).map { (file, label) ->
+                    MenuEntry.Content {
+                        VariantRow(label, selected == file, maxLines = Int.MAX_VALUE) {
+                            open = false
+                            trigger.requestFocus()
+                            onPick(file)
+                        }
                     }
-                }
-            },
-            onClose = { byKey -> open = false; if (byKey) trigger.requestFocus() },
-            label = note,
-        )
+                },
+                onClose = { byKey -> open = false; if (byKey) trigger.requestFocus() },
+                label = note,
+            )
+        }
     }
 }
 
@@ -101,7 +106,6 @@ internal fun VariantsMenu(variants: List<StageVariant>, selected: FileSelection?
     Box(modifier) {
         Row(
             Modifier
-                .widthIn(max = Menu.TriggerMaxWidth)
                 .height(HideoutDimens.Pill.Height)
                 .background(scheme.surfaceContainer, HideoutShapes.Row)
                 .focusRing(states.focusVisible, HideoutShapes.Row)
@@ -122,9 +126,9 @@ internal fun VariantsMenu(variants: List<StageVariant>, selected: FileSelection?
                 horizontalArrangement = Arrangement.spacedBy(HideoutDimens.Pill.Gap),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                variants.firstOrNull { it.file == selected }?.let { current ->
+                variants.firstNotNullOfOrNull { it.labelFor(selected) }?.let { currentLabel ->
                     Text(
-                        current.label,
+                        currentLabel,
                         Modifier.weight(1f, fill = false),
                         style = HideoutTheme.typography.labelChip,
                         color = content,
@@ -140,8 +144,10 @@ internal fun VariantsMenu(variants: List<StageVariant>, selected: FileSelection?
                 HideoutMenu(
                     entries = variants.map { variant ->
                         MenuEntry.Content {
-                            val label = if (variant.aliases.isEmpty()) variant.label else stringResource(Res.string.scene_with_count, variant.label, variant.aliases.size)
-                            VariantRow(label, variant.file == selected) {
+                            val selectedLabel = variant.labelFor(selected)
+                            val name = selectedLabel ?: variant.label
+                            val label = if (variant.aliases.isEmpty()) name else stringResource(Res.string.scene_with_count, name, variant.aliases.size)
+                            VariantRow(label, selectedLabel != null) {
                                 open = false
                                 trigger.requestFocus()
                                 onPick(variant.file)
