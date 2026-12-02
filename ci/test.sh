@@ -1,26 +1,45 @@
 #!/bin/sh
-# Usage: ci/test.sh [--all]
+# Usage: ci/test.sh [--all | --changed [base] | suite ...]
 set -eu
 repo=$(cd "$(dirname "$0")/.." && pwd)
 cd "$repo"
-passed=$repo/build/ci-cache/passed
-mkdir -p "$passed"
-find "$passed" -type f -mtime +30 -delete
-all=no
-[ "${1:-}" != --all ] || all=yes
+usage() {
+    echo 'Usage: ci/test.sh [--changed [base] | --all | suite ...]' >&2
+    exit 2
+}
+
+[ "$#" -gt 0 ] || set -- --changed
+if [ "$1" = --changed ]; then
+    shift
+    [ "$#" -le 1 ] || usage
+    case "${1:-}" in -*) usage ;; esac
+    suites=$(python3 -B ci/plan.py "$@")
+    # plan.py prints a space-separated list of suite names.
+    # shellcheck disable=SC2086
+    set -- $suites
+fi
+echo "Test suites: $*"
+case "$*" in
+    none) exit 0 ;;
+    --all) set -- kotlin link release ingame planner ;;
+esac
+modules=
+seen=
+for suite do
+    case " $seen " in *" $suite "*) echo "Duplicate suite: $suite" >&2; exit 2 ;; esac
+    case "$suite" in
+        core|shared|desktopApp|desktopTools) modules="$modules -m $suite" ;;
+        kotlin|link|release|ingame|planner) ;;
+        *) usage ;;
+    esac
+    seen="$seen $suite"
+done
+if [ -n "$modules" ]; then
+    case " $seen " in *" kotlin "*) echo "Choose kotlin or individual modules" >&2; exit 2 ;; esac
+    set -- "$@" kotlin
+fi
 logs=$(mktemp -d)
 trap 'rm -rf "$logs"' EXIT
-
-inputs() {
-    git ls-files -z --cached --others --exclude-standard -- "$@" ci/test.sh ':!.cache' ':!.skiko' ':!.steam-sdk-artifacts' \
-        > "$logs/files" || exit 1
-    xargs -0 -r sh -c 'for f; do [ ! -f "$f" ] || printf "%s\0" "$f"; done' sh < "$logs/files" > "$logs/found" || exit 1
-    sort -zu "$logs/found" > "$logs/existing" || exit 1
-    [ -s "$logs/existing" ] || { echo "no input files for $*" >&2; exit 1; }
-    xargs -0 sha256sum -- < "$logs/existing" > "$logs/hashes" || exit 1
-    xargs -0 stat -c '%a %n' -- < "$logs/existing" >> "$logs/hashes" || exit 1
-    sha256sum "$logs/hashes" | cut -c1-32
-}
 
 report() {
     if [ "$2" = passed ]; then
@@ -36,15 +55,9 @@ report() {
 part() {
     name=$1
     shift
-    marker=$passed/$name-$key
-    if [ $all = no ] && [ -e "$marker" ]; then
-        echo "$name: skipped, a run with the same inputs passed" | tee "$logs/$name.result"
-        return 0
-    fi
     echo "$name: started"
     began=$(date +%s)
     if "$@" > "$logs/$name.log" 2>&1; then
-        touch "$marker"
         echo "$name: passed in $(( $(date +%s) - began )) s" > "$logs/$name.result"
         (flock 9; report "$name" passed) 9> "$logs/print.lock"
     else
@@ -67,17 +80,24 @@ ingame_tests() {
         node --test 'test/*.test.ts'
 }
 
-packaging/linux/container.sh true
-
+# Prepare the shared image before Kotlin and Go can try to build it concurrently.
+case " $* " in
+    *" kotlin "*|*" link "*|*" ingame "*) packaging/linux/container.sh true ;;
+esac
 pids=
-key=$(inputs . ':!docs' ':!*.md' ':!.github' ':!release-notes' ':!tools')
-part kotlin packaging/linux/build.sh test & pids="$pids kotlin:$!"
-key=$(inputs tools/link packaging/linux/Containerfile packaging/linux/container.sh)
-part link packaging/linux/container.sh tools/link/test.sh & pids="$pids link:$!"
-key=$(inputs tools/release release-notes app/desktopApp/module.yaml)
-part release python_tests tools/release & pids="$pids release:$!"
-key=$(inputs ingame tools/link/ingame/dist packaging/linux/Containerfile packaging/linux/container.sh)
-part ingame ingame_tests & pids="$pids ingame:$!"
+for suite do
+    # Module flags above consist only of the supported module names.
+    # shellcheck disable=SC2086
+    case "$suite" in
+        kotlin) part kotlin packaging/linux/build.sh test $modules & ;;
+        link) part link packaging/linux/container.sh tools/link/test.sh & ;;
+        release) part release python_tests tools/release & ;;
+        ingame) part ingame ingame_tests & ;;
+        planner) part planner python3 -B -m unittest discover -s ci & ;;
+        *) continue ;;
+    esac
+    pids="$pids $suite:$!"
+done
 
 failed=no
 for entry in $pids; do

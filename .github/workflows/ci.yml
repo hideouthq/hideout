@@ -3,7 +3,6 @@ name: Tests
 on:
   push:
     branches: ['**']
-    paths-ignore: ['docs/**', '**.md']
   workflow_dispatch:
 
 permissions: {}
@@ -18,12 +17,27 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: read
+      actions: read
     timeout-minutes: 45
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/linux-caches
-      - run: ci/test.sh
-      - if: ${{ !cancelled() }}
+      - name: Select tests
+        id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B ci/plan.py --ci
+      - if: steps.plan.outputs.cache != 'none'
+        uses: ./.github/actions/linux-caches
+        with:
+          cache: ${{ steps.plan.outputs.cache }}
+      - name: Run the selected tests
+        env:
+          SUITES: ${{ steps.plan.outputs.suites }}
+        run: |
+          read -ra suites <<< "${SUITES:?missing test plan}"
+          ci/test.sh "${suites[@]}"
+      - if: ${{ !cancelled() && steps.plan.outcome == 'success' && steps.plan.outputs.cache != 'none' }}
         uses: ./.github/actions/linux-caches
         with:
           save: true
+          cache: ${{ steps.plan.outputs.cache }}

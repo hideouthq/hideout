@@ -24,9 +24,8 @@ jobs:
         if: startsWith(github.ref, 'refs/tags/v')
         run: python3 tools/release/make_feed.py --check --version "${GITHUB_REF_NAME#v}" --tag "$GITHUB_REF_NAME" --notes release-notes
       - uses: ./.github/actions/linux-caches
-      # Skips every part the Tests workflow already passed on this tree.
       - name: Run the tests
-        run: ci/test.sh
+        run: ci/test.sh --all
       - name: Build the packages
         env:
           HIDEOUT_BUILD_PREVIEW_URL: ${{ secrets.HIDEOUT_BUILD_PREVIEW_URL }}

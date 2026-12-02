@@ -1,9 +1,9 @@
 name: Linux build caches
-description: >-
-  Restores what ci/test.sh and packaging/linux/build.sh reuse between runs: the Kotlin and Go caches, the AlmaLinux build
-  image, the Steam Runtime adapters and the tests' pass markers. Run it again with save set to true at the end of the job,
-  whether the tests passed or not, to keep what changed. The Steam Runtime adapters are kept only when the job succeeds.
+description: Restore Linux build dependencies, or save them at the end of the job.
 inputs:
+  cache:
+    description: Languages to cache. Kotlin includes the Steam adapters.
+    default: kotlin go
   save:
     description: Save the caches instead of restoring them.
     default: 'false'
@@ -15,30 +15,35 @@ runs:
       id: keys
       shell: bash
       run: |
-        tree=$(git rev-parse 'HEAD^{tree}')
         {
-          echo "tree=$tree"
-          echo "markers=test-markers-$tree-${{ github.run_id }}-${{ github.run_attempt }}"
-          echo "kotlin=kotlin-linux-${{ hashFiles('kotlin', 'libs.versions.toml', 'project.yaml', 'common.module-template.yaml', '**/module.yaml', '**/plugin.yaml', 'tools/link/go.sum') }}"
+          echo "kotlin=kotlin-linux-${{ hashFiles('kotlin', 'libs.versions.toml', 'project.yaml', 'common.module-template.yaml', '**/module.yaml', '**/plugin.yaml') }}"
           echo "steam=steam-bridge-${{ hashFiles('native/steam-bridge/**') }}"
           echo "image=build-image-${{ hashFiles('packaging/linux/Containerfile') }}"
         } | tee -a "$GITHUB_OUTPUT" | sed 's/^/LINUX_CACHES_KEY_/' >> "$GITHUB_ENV"
 
-    - name: Restore the Kotlin and Go caches
-      if: inputs.save != 'true'
+    - name: Cache Go modules and build outputs
+      if: inputs.save != 'true' && contains(inputs.cache, 'go')
+      uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: ~/.cache/JetBrains/go
+        key: go-linux-${{ hashFiles('tools/link/go.*', 'ingame/go.*', 'packaging/linux/Containerfile') }}
+        restore-keys: go-linux-
+    - name: Restore the Kotlin caches
+      if: inputs.save != 'true' && contains(inputs.cache, 'kotlin')
       id: kotlin
       uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
-          ~/.cache/JetBrains
+          ~/.cache/JetBrains/*
           .cache/JetBrains
+          !~/.cache/JetBrains/go
           !~/.cache/JetBrains/Kotlin/telemetry
           !.cache/JetBrains/Kotlin/telemetry
         key: ${{ steps.keys.outputs.kotlin }}
         restore-keys: kotlin-linux-
     # Saved only when the job succeeds, since a failed build leaves a partial folder that build.sh would take as done.
     - name: Restore the Steam Runtime adapters
-      if: inputs.save != 'true'
+      if: inputs.save != 'true' && contains(inputs.cache, 'kotlin')
       uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: .steam-sdk-artifacts
@@ -63,16 +68,6 @@ runs:
           packaging/linux/container.sh true
           podman save -o "$archive" "$(podman images --format '{{.Repository}}:{{.Tag}}' localhost/hideout-native-build)"
         fi
-    # Markers from any earlier run are safe to reuse: each one names the hash of the inputs that passed.
-    - name: Restore the pass markers
-      if: inputs.save != 'true'
-      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: build/ci-cache/passed
-        key: ${{ steps.keys.outputs.markers }}
-        restore-keys: |
-          test-markers-${{ steps.keys.outputs.tree }}-
-          test-markers-
     - name: Remember which caches were found
       if: inputs.save != 'true'
       shell: bash
@@ -82,13 +77,14 @@ runs:
           echo "LINUX_CACHES_IMAGE_HIT=${{ steps.image.outputs.cache-hit }}"
         } >> "$GITHUB_ENV"
 
-    - name: Keep the Kotlin and Go caches
-      if: inputs.save == 'true' && env.LINUX_CACHES_KOTLIN_HIT != 'true'
+    - name: Keep the Kotlin caches
+      if: inputs.save == 'true' && contains(inputs.cache, 'kotlin') && env.LINUX_CACHES_KOTLIN_HIT != 'true'
       uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
       with:
         path: |
-          ~/.cache/JetBrains
+          ~/.cache/JetBrains/*
           .cache/JetBrains
+          !~/.cache/JetBrains/go
           !~/.cache/JetBrains/Kotlin/telemetry
           !.cache/JetBrains/Kotlin/telemetry
         key: ${{ env.LINUX_CACHES_KEY_kotlin }}
@@ -98,9 +94,3 @@ runs:
       with:
         path: ~/.cache/hideout-build-image.tar
         key: ${{ env.LINUX_CACHES_KEY_image }}
-    - name: Keep the pass markers
-      if: inputs.save == 'true'
-      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-      with:
-        path: build/ci-cache/passed
-        key: ${{ env.LINUX_CACHES_KEY_markers }}

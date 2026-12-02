@@ -80,10 +80,20 @@ The checked-in `kotlin` wrapper downloads the Kotlin toolchain and the JDK, so t
 ```sh
 ./kotlin run -m desktopApp
 ./kotlin run -m desktopApp --jvm-args="-Dhideout.data=fake"   # sample data, no network
-./kotlin test
 ```
 
-`ci/test.sh` runs everything CI runs: the Kotlin tests, the link helper's Go tests and the release tools' tests.
+**Testing a change.** Start with the check that exercises the behavior you edited. For example, when changing preview encoding, run its four tests; if you change the format itself, also test the modules that read it. For a README edit, review the diff (`git diff --check`); no app build is needed.
+
+```sh
+./kotlin test -m core --include-classes 'gg.hideouthq.preview.PreviewEncodingTest'
+./kotlin test -m core                      # every test in the preview-format module
+./kotlin test -m shared --include-classes 'gg.hideouthq.core.crash.*'  # crash detection and search
+python3 -B -m unittest discover -s tools/release -p 'test_*.py'   # release tooling only
+```
+
+On Linux with Podman, `ci/test.sh` runs the suites affected by staged, unstaged and untracked files. `ci/test.sh --changed` does the same. Give it a base commit to include committed work too, for example `ci/test.sh --changed origin/main`. Run `python3 ci/plan.py [base]` from the repository root to print the selection. Shared screens, UI strings and crash logic run the shared, desktopApp and desktopTools module tests. Changes to the in-game Kotlin protocol, build settings and unknown paths select the full gate.
+
+Branch CI uses the same selection when the previous push to that branch passed Tests. A new or force-pushed branch, a canceled or missing base run, or an unavailable comparison runs the full gate. Run `ci/test.sh --all` for broad changes or before release. Both a manual Tests run and the release workflow execute the full suite.
 
 Four features need more than the wrapper:
 
