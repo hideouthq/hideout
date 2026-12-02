@@ -309,6 +309,45 @@ class ModDetailViewModelTest {
     }
 
     @Test
+    fun siblingsWaitForTheSelectedManifestAndReadAtMostThreeAtOnce() = withViewModels { viewModels ->
+        val manifests = (101L..108L).map { PreviewFixtures.manifest(fileId = it) }
+        val entries = manifests.map { PreviewFixtures.entry(it) }
+        val gates = entries.associateWith { CompletableDeferred<Unit>() }
+        val reads = mutableListOf<IndexEntry>()
+        var active = 0
+        var peak = 0
+        val source = object : PreviewSource {
+            override suspend fun indexText(held: String?): String? = null
+            override suspend fun manifestText(entry: IndexEntry): String {
+                reads += entry
+                peak = maxOf(peak, ++active)
+                try {
+                    gates.getValue(entry).await()
+                    return PreviewFixtures.text(manifests[entries.indexOf(entry)])
+                } finally {
+                    active--
+                }
+            }
+        }
+        val variants = entries.map { PreviewVariant(it.fileId, it.fileMd5, "file-${it.fileId}.zip", null, it) }
+        val store = FakeStore(FakeConfig())
+        store.mods.update { mods -> mods.map { if (it.id == "lilith") it.copy(previewVariants = variants) else it } }
+        val selected = entries.last()
+        val vm = lilith(viewModels, FakeCatalogRepository(store), source, PreviewRequest(selected.fileId, selected.fileMd5, serial = 1))
+        runCurrent()
+        assertEquals(listOf(selected), reads)
+        gates.getValue(selected).complete(Unit)
+        runCurrent()
+        assertEquals(selected, vm.uiState.value.stageModel?.entry)
+        assertEquals(3, active)
+        gates.values.forEach { it.complete(Unit) }
+        runCurrent()
+        assertEquals(3, peak)
+        assertEquals(entries.size, reads.size)
+        assertEquals(entries.size - 1, vm.uiState.value.sceneChoices.single().aliases.size)
+    }
+
+    @Test
     fun aFileWithoutAPreviewKeepsItsFactsAndOnlyKnownMd5sMustAgree() {
         val md5 = "a".repeat(32)
         val sound = PreviewVariant(301, md5, "sound.zip", "Quiet", entry = null, sizeBytes = 2_000)

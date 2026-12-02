@@ -34,6 +34,7 @@ import gg.hideouthq.preview.IndexEntry
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -52,6 +53,8 @@ import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.launch
@@ -131,10 +134,15 @@ class ModDetailViewModel(
         }.transformLatest { sel ->
             emit(sel)
             if (sel.load == PreviewLoad.Wanted && sel.entry != null && sel.preview !is Loadable.Loading) {
-                for (variant in sel.content.header?.previewVariants.orEmpty()) {
-                    val entry = variant.entry ?: continue
-                    if (entry != sel.entry && entry !in checked.value) {
-                        catching({ checked.update { it + (entry to null) } }) { readModel(entry) }
+                coroutineScope {
+                    val slots = Semaphore(3)
+                    for (variant in sel.content.header?.previewVariants.orEmpty()) {
+                        val entry = variant.entry ?: continue
+                        if (entry != sel.entry && entry !in checked.value) launch {
+                            slots.withPermit {
+                                catching({ checked.update { it + (entry to null) } }) { readModel(entry) }
+                            }
+                        }
                     }
                 }
             }
