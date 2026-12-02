@@ -7,6 +7,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -310,18 +311,14 @@ fun ModelStage(
                     .graphicsLayer { alpha = timeline },
             )
         }
-        if (content.variants.size > 1) {
-            VariantsMenu(
-                variants = content.variants,
-                selected = content.selectedVariant,
-                title = labels.variants,
-                onPick = actions::pickVariant,
-                modifier = Modifier
-                    .align(Alignment.TopStart)
-                    .padding(HideoutDimens.Variants.Inset)
-                    .then(choreography.toolbar)
-                    .blockStagePointerHit(),
-            )
+        val current = content.variants.firstOrNull { it.file == content.selectedVariant || content.selectedVariant in it.aliases }
+        Column(Modifier.align(Alignment.TopStart).padding(HideoutDimens.Variants.Inset).then(choreography.toolbar).blockStagePointerHit()) {
+            if (content.variants.size > 1) {
+                VariantsMenu(content.variants, current?.file, labels.variants, onPick = { file ->
+                    if (file != current?.file) actions.pickVariant(file)
+                })
+            }
+            if (current != null && current.aliases.isNotEmpty()) SameModelFiles(current, content.selectedVariant, content.variants.size == 1, actions::pickVariant)
         }
         val strip = catalogue.abilities.isNotEmpty()
         val menuEnd = if (strip) stageWidth - HideoutDimens.AbilityStrip.End - StripWidth else stageWidth - HideoutDimens.AnimationMenu.StageInset

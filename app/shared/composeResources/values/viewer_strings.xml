@@ -29,6 +29,12 @@
     <string name="viewer_failed">This 3D preview couldn’t be loaded.</string>
     <string name="viewer_retry">Retry</string>
     <string name="viewer_see_images">See images instead</string>
+    <string name="scene_with_files">%1$s · %2$s</string>
+    <string name="scene_with_count">%1$s +%2$d</string>
+    <plurals name="same_model_files">
+        <item quantity="one">%1$d other file has the same 3D model</item>
+        <item quantity="other">%1$d other files have the same 3D model</item>
+    </plurals>
     <string name="variants_title">Variants</string>
     <string name="images_full_size">Full size</string>
     <string name="images_position">%1$d / %2$d</string>

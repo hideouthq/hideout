@@ -31,7 +31,10 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import gg.hideouthq.core.designsystem.component.ButtonSize
+import gg.hideouthq.core.designsystem.component.ButtonVariant
 import gg.hideouthq.core.designsystem.component.Eyebrow
+import gg.hideouthq.core.designsystem.component.HideoutButton
 import gg.hideouthq.core.designsystem.component.HideoutIcon
 import gg.hideouthq.core.designsystem.component.HideoutMenu
 import gg.hideouthq.core.designsystem.component.MenuEntry
@@ -41,11 +44,47 @@ import gg.hideouthq.core.designsystem.interaction.focusRing
 import gg.hideouthq.core.designsystem.interaction.hideoutClickable
 import gg.hideouthq.core.designsystem.interaction.hideoutSelectable
 import gg.hideouthq.core.designsystem.theme.HideoutDimens
+import gg.hideouthq.core.designsystem.theme.HideoutDimens.Variants as Menu
 import gg.hideouthq.core.designsystem.theme.HideoutShapes
 import gg.hideouthq.core.designsystem.theme.HideoutTheme
 import gg.hideouthq.core.designsystem.theme.HideoutWeights
-import gg.hideouthq.core.designsystem.theme.HideoutDimens.Variants as Menu
 import gg.hideouthq.feature.moddetail.FileSelection
+import gg.hideouthq.resources.Res
+import gg.hideouthq.resources.same_model_files
+import gg.hideouthq.resources.scene_with_count
+import gg.hideouthq.resources.scene_with_files
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+
+@Composable
+internal fun SameModelFiles(group: StageVariant, selected: FileSelection?, showName: Boolean, onPick: (FileSelection) -> Unit) {
+    var open by remember(group.file) { mutableStateOf(false) }
+    val trigger = remember { FocusRequester() }
+    val count = group.aliases.size
+    val note = pluralStringResource(Res.plurals.same_model_files, count, count)
+    Box {
+        HideoutButton(
+            if (showName) stringResource(Res.string.scene_with_files, note, group.label) else note,
+            onClick = { open = true },
+            modifier = Modifier.focusRequester(trigger),
+            variant = ButtonVariant.Raised,
+            size = ButtonSize.Small,
+        )
+        if (open) HideoutMenu(
+            entries = (mapOf(group.file to group.label) + group.aliases).map { (file, label) ->
+                MenuEntry.Content {
+                    VariantRow(label, selected == file, maxLines = Int.MAX_VALUE) {
+                        open = false
+                        trigger.requestFocus()
+                        onPick(file)
+                    }
+                }
+            },
+            onClose = { byKey -> open = false; if (byKey) trigger.requestFocus() },
+            label = note,
+        )
+    }
+}
 
 @Composable
 internal fun VariantsMenu(variants: List<StageVariant>, selected: FileSelection?, title: String, onPick: (FileSelection) -> Unit, modifier: Modifier = Modifier) {
@@ -101,7 +140,8 @@ internal fun VariantsMenu(variants: List<StageVariant>, selected: FileSelection?
                 HideoutMenu(
                     entries = variants.map { variant ->
                         MenuEntry.Content {
-                            VariantRow(variant.label, variant.file == selected) {
+                            val label = if (variant.aliases.isEmpty()) variant.label else stringResource(Res.string.scene_with_count, variant.label, variant.aliases.size)
+                            VariantRow(label, variant.file == selected) {
                                 open = false
                                 trigger.requestFocus()
                                 onPick(variant.file)
@@ -117,7 +157,7 @@ internal fun VariantsMenu(variants: List<StageVariant>, selected: FileSelection?
 }
 
 @Composable
-private fun VariantRow(label: String, selected: Boolean, onClick: () -> Unit) {
+private fun VariantRow(label: String, selected: Boolean, maxLines: Int = 3, onClick: () -> Unit) {
     val scheme = MaterialTheme.colorScheme
     val source = remember { MutableInteractionSource() }
     val states = source.collectInteractionStates()
@@ -151,7 +191,7 @@ private fun VariantRow(label: String, selected: Boolean, onClick: () -> Unit) {
             Modifier.weight(1f),
             style = HideoutTheme.typography.labelPill.copy(fontWeight = if (selected) HideoutWeights.Title else HideoutWeights.Value),
             color = if (selected) scheme.onPrimary else scheme.onSurfaceVariant,
-            maxLines = 3,
+            maxLines = maxLines,
             overflow = TextOverflow.Ellipsis,
         )
     }

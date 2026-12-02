@@ -50,7 +50,10 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.shareIn
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.decodeToImageBitmap
@@ -110,10 +113,31 @@ class ModDetailViewModel(
         Selected(content, file, content.header?.previewFor(file))
     }
 
+    // Only the active page retains these verified manifests. Failed sibling reads remain individual choices.
+    private val checked = MutableStateFlow<Map<IndexEntry, PreviewModel?>>(emptyMap())
+    private val reads = mutableMapOf<IndexEntry, Mutex>()
+
+    private suspend fun readModel(entry: IndexEntry): PreviewModel =
+        reads.getOrPut(entry) { Mutex() }.withLock {
+            checked.value[entry] ?: PreviewModel(entry, previews.manifest(entry)).also { model ->
+                checked.update { it + (entry to model) }
+            }
+        }
+
     private val previewed: Flow<Selected> = combine(selected.map { it.entry }.distinctUntilChanged(), previewAttempts, previewLoad) { entry, _, load -> entry to load }
         .flatMapLatest { (entry, load) ->
             val preview = if (load == PreviewLoad.Wanted) previewOf(entry) else flowOf(null)
             combine(selected.filter { it.entry == entry }, preview) { sel, loaded -> Selected(sel.content, sel.file, sel.entry, loaded, load) }
+        }.transformLatest { sel ->
+            emit(sel)
+            if (sel.load == PreviewLoad.Wanted && sel.entry != null && sel.preview !is Loadable.Loading) {
+                for (variant in sel.content.header?.previewVariants.orEmpty()) {
+                    val entry = variant.entry ?: continue
+                    if (entry != sel.entry && entry !in checked.value) {
+                        catching({ checked.update { it + (entry to null) } }) { readModel(entry) }
+                    }
+                }
+            }
         }
 
     val uiState: StateFlow<ModDetailUiState> = combine(previewed, installations.state, viewer, playback, staged) { sel, library, viewer, (playing, loop), staged ->
@@ -145,6 +169,7 @@ class ModDetailViewModel(
             picture = staged.picture,
         )
     }.combine(preferences?.favourites?.map { modId in it } ?: flowOf(false)) { state, favourite -> state.copy(favourite = favourite) }
+        .combine(checked) { state, models -> state.copy(sceneChoices = state.header?.sceneChoices(models).orEmpty()) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(StopTimeoutMillis), cachedState())
 
     init {
@@ -171,11 +196,12 @@ class ModDetailViewModel(
         emit(Loadable.Loading)
         val usage = analytics?.begin(UsageOperation.PreviewLoad)
         val preview = try {
-            Loadable.Ready(PreviewModel(entry, previews.manifest(entry)))
+            Loadable.Ready(readModel(entry))
         } catch (e: CancellationException) {
             usage?.finish(UsageOutcome.Cancelled, UsageStage.Manifest)
             throw e
         } catch (e: Exception) {
+            checked.update { it + (entry to null) }
             usage?.finish(UsageOutcome.Failed, UsageStage.Manifest, UsageFailure.Unavailable)
             Loadable.Failed(DataError.Unavailable)
         }

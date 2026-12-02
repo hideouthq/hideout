@@ -21,7 +21,6 @@ import gg.hideouthq.feature.moddetail.viewer.AbilityLabels
 import gg.hideouthq.feature.moddetail.viewer.LoadPreviewAction
 import gg.hideouthq.feature.moddetail.viewer.LoadingLabels
 import gg.hideouthq.feature.moddetail.viewer.SceneLabels
-import gg.hideouthq.feature.moddetail.viewer.StageVariant
 import gg.hideouthq.feature.moddetail.viewer.AnimationLabels
 import gg.hideouthq.feature.moddetail.viewer.ModelStage
 import gg.hideouthq.feature.moddetail.viewer.SoundStage
@@ -149,7 +148,7 @@ internal fun DetailStage(
                     canLoad = state.canLoadPreview,
                     pictureBundleId = header.previewFor(state.selectedFile)?.bundleId,
                     failed = state.preview is Loadable.Failed,
-                    variants = header.previewVariants.filter { it.entry != null }.map { StageVariant(it.selection(), names.getValue(it.fileId)) },
+                    variants = state.sceneChoices,
                     selectedVariant = state.selectedVersion?.selection(),
                     customBackdrop = state.customBackdrop,
                 ),

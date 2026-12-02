@@ -260,7 +260,14 @@ class ModDetailViewModelTest {
         val manifestB = PreviewFixtures.manifest(fileId = 102)
         val entryA = PreviewFixtures.entry(manifestA)
         val entryB = PreviewFixtures.entry(manifestB)
-        val source = FixturePreviewSource("", mapOf(entryA.bundleId to PreviewFixtures.text(manifestA), entryB.bundleId to PreviewFixtures.text(manifestB)))
+        val reads = mutableListOf<IndexEntry>()
+        val source = object : PreviewSource {
+            override suspend fun indexText(held: String?): String? = null
+            override suspend fun manifestText(entry: IndexEntry): String {
+                reads += entry
+                return PreviewFixtures.text(if (entry == entryA) manifestA else manifestB)
+            }
+        }
         val store = FakeStore(FakeConfig())
         val variants = listOf(
             PreviewVariant(101, manifestA.input.file.md5, "a.zip", null, entryA),
@@ -273,6 +280,12 @@ class ModDetailViewModelTest {
         assertEquals(FileSelection(102, manifestB.input.file.md5), vm.uiState.value.selectedFile, "the requested file is selected without waiting for an effect")
         assertEquals(PreviewModel(entryB, manifestB), vm.uiState.value.stageModel)
 
+        assertEquals(listOf(entryB, entryA), reads, "verify the requested file first and check the other possible scene")
+
+        val choice = vm.uiState.value.sceneChoices.single()
+        assertEquals(101L, choice.file.fileId)
+        assertEquals(listOf(102L), choice.aliases.keys.map { it.fileId })
+
         vm.show(opened)
         vm.pickVariant(FileSelection(101, manifestA.input.file.md5))
         vm.show(opened.copy(serial = 3))
@@ -283,6 +296,8 @@ class ModDetailViewModelTest {
         runCurrent()
         assertEquals(102L, vm.uiState.value.selectedFile?.fileId, "asking again for the same file still shows it")
         assertEquals(PreviewModel(entryB, manifestB), vm.uiState.value.stageModel)
+
+        assertEquals(listOf(entryB, entryA), reads, "switching between verified files needs no further reads")
 
         vm.show(PreviewRequest(102, "f".repeat(32), serial = 6))
         runCurrent()

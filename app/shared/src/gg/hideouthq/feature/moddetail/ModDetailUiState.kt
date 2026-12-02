@@ -14,6 +14,7 @@ import gg.hideouthq.core.model.PreviewVariant
 import gg.hideouthq.core.model.offeredFirst
 import gg.hideouthq.core.model.SceneSettings
 import gg.hideouthq.feature.moddetail.viewer.PreviewModel
+import gg.hideouthq.feature.moddetail.viewer.StageVariant
 import gg.hideouthq.feature.moddetail.viewer.SoundStageState
 import gg.hideouthq.feature.moddetail.viewer.ViewerCatalogue
 import gg.hideouthq.feature.moddetail.viewer.ViewerCategory
@@ -35,6 +36,7 @@ data class ModDetailUiState(
     val sound: SoundStageState? = null,
     /** The generated preview, its manifest verified against its own index entry; null when the mod has no preview. */
     val preview: Loadable<PreviewModel>? = null,
+    val sceneChoices: List<StageVariant> = emptyList(),
     val previewLoad: PreviewLoad = PreviewLoad.Wanted,
     /** The viewer's file selection; null uses the default display preview. Installation chooses its file separately. */
     val selectedFile: FileSelection? = null,
@@ -69,6 +71,22 @@ data class ModDetailUiState(
     /** The bundle the 3D viewer draws: a verified preview of exactly the entry this page's header and selection name. */
     val stageModel: PreviewModel?
         get() = (preview as? Loadable.Ready)?.value?.takeIf { it.entry == header?.previewFor(selectedFile) }
+}
+
+/** The first file in catalogue order represents a verified scene; an unreadable manifest stands alone. */
+private fun PreviewModel.storedModelHash(): String? = manifest.assets.firstOrNull { it.path == manifest.scene?.model }?.sha256
+
+internal fun ModHeader.sceneChoices(checked: Map<IndexEntry, PreviewModel?>): List<StageVariant> {
+    val files = previewVariants.filter { it.entry != null }
+    if (files.any { it.entry !in checked }) return emptyList()
+    return files.groupBy { checked[it.entry]?.storedModelHash() ?: it.fileId.toString() }.values.map { group ->
+        val first = group.first()
+        StageVariant(
+            file = first.selection(),
+            label = previewVariantNames.getValue(first.fileId),
+            aliases = group.drop(1).associate { it.selection() to previewVariantNames.getValue(it.fileId) },
+        )
+    }
 }
 
 /** Whether a mod page's 3D preview may load. Nothing of it is fetched, and no viewport exists, until it is [Wanted]. */

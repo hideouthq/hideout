@@ -77,9 +77,9 @@ data class StageContent(
     val customBackdrop: ImageBitmap? = null,
 )
 
-/** One of the mod's files in the variants menu, by its own label; picking it keeps its MD5. */
+/** One model choice, with the other exact files that share its verified model. */
 @Immutable
-data class StageVariant(val file: FileSelection, val label: String)
+data class StageVariant(val file: FileSelection, val label: String, val aliases: Map<FileSelection, String> = emptyMap())
 
 /** A bundle whose manifest was verified against its index [entry]: the scene, its real clips and its stills. */
 @Immutable
